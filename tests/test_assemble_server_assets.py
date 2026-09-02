@@ -44,6 +44,14 @@ class AssembleServerAssetsTest(unittest.TestCase):
         self._make_vehicle("tracks", "snowtuxpeak")
         (self.assets / "models" / "tire.spm").write_bytes(b"mesh")
         (self.assets / "models" / "tire.png").write_bytes(b"image")
+        (self.assets / "music" / "main_theme.music").write_text(
+            "<music/>", encoding="utf-8"
+        )
+        (self.assets / "music" / "main_theme.ogg").write_bytes(b"audio")
+        (self.assets / "sfx" / "sfx.xml").write_text(
+            "<sfx-config/>", encoding="utf-8"
+        )
+        (self.assets / "sfx" / "horn.ogg").write_bytes(b"audio")
         (self.assets / "textures" / "materials.xml").write_text("<materials/>", encoding="utf-8")
 
     def tearDown(self) -> None:
@@ -68,10 +76,14 @@ class AssembleServerAssetsTest(unittest.TestCase):
         self.assertIn("data/textures/materials.xml", destinations)
         self.assertIn("data/grandprix/cup.grandprix", destinations)
         self.assertIn("data/gfx/explosion.xml", destinations)
+        self.assertIn("data/music/main_theme.music", destinations)
+        self.assertIn("data/sfx/sfx.xml", destinations)
         self.assertIn("data/skins/classic/stkskin.xml", destinations)
         self.assertNotIn("data/karts/tux/tux.png", destinations)
         self.assertNotIn("data/skins/classic/background.png", destinations)
         self.assertNotIn("data/models/tire.png", destinations)
+        self.assertNotIn("data/music/main_theme.ogg", destinations)
+        self.assertNotIn("data/sfx/horn.ogg", destinations)
         self.assertNotIn("data/client.png", destinations)
 
     def test_selection_limits_tracks_and_karts(self) -> None:

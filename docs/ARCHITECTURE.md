@@ -13,6 +13,7 @@ The first milestone uses upstream's `SERVER_ONLY` compile-time path and introduc
 The runtime package contains:
 
 - startup, physics, item, kart, and network configuration;
+- audio descriptor metadata used by headless dummy objects, without encoded audio;
 - kart and track XML metadata;
 - SPM and B3D meshes used for kart dimensions and collision geometry;
 - track scripts, navigation data, library objects, and game-mode models;
@@ -21,12 +22,18 @@ The runtime package contains:
 It excludes:
 
 - textures and screenshots;
-- music and sound effects;
+- encoded music and sound effects;
 - skin images, fonts, translations, GUI layouts, and shaders (the small skin XML definitions remain because upstream initializes a dummy GUI skin in server builds);
 - replays and desktop/mobile packaging resources;
 - work-in-progress assets.
 
 The profile is named `headless-compatible-v1`. It is intentionally conservative because upstream still routes server physics through parts of Irrlicht's scene and mesh APIs.
+
+The build graph now omits translation units whose implementations are wholly
+disabled by `SERVER_ONLY`, including renderer backends, image codecs, desktop
+input devices, audio backends, and several GUI screens. Required dummy GUI,
+mesh, material, and scene implementations remain until their simulation-facing
+interfaces are separated.
 
 ## Dependency direction
 

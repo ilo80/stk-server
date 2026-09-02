@@ -6,6 +6,8 @@ The repository currently provides the first safe boundary:
 
 - the upstream headless `SERVER_ONLY` build;
 - a CMake preset dedicated to that build;
+- server-specific source filtering for translation units disabled by the
+  headless configuration;
 - a reproducible asset assembler that keeps simulation data and removes visual/audio media;
 - a content-addressed manifest for every generated runtime package.
 
@@ -13,7 +15,21 @@ This is an early development baseline, not yet a production release. Source-leve
 
 ## Build
 
-On a supported Linux build environment with Ninja and the upstream server dependencies installed:
+Install the minimal server build dependencies on Debian or Ubuntu:
+
+```sh
+sudo apt-get install build-essential cmake ninja-build \
+  libcurl4-openssl-dev libssl-dev pkg-config zlib1g-dev
+```
+
+On Fedora:
+
+```sh
+sudo dnf install cmake gcc-c++ ninja-build \
+  libcurl-devel openssl-devel pkgconf zlib-devel
+```
+
+Then configure and build:
 
 ```sh
 cmake --preset server-release
@@ -44,6 +60,10 @@ python tools/assemble_server_assets.py \
 
 The output layout is `<package>/data`. Point `SUPERTUXKART_DATADIR` at `<package>` when starting the binary. Existing output is never replaced unless `--replace` is passed, and replacement is refused unless the directory contains this tool's management manifest.
 
+The package contains `.music` and `sfx.xml` descriptors used to initialise
+headless dummy audio objects. It does not contain encoded audio, images, or
+font files.
+
 Validate a full package without writing it:
 
 ```sh
@@ -52,6 +72,22 @@ python tools/assemble_server_assets.py \
   --output build/runtime \
   --dry-run
 ```
+
+## Run a LAN server
+
+Keep writable state outside the immutable runtime package in production. For
+a local smoke test:
+
+```sh
+mkdir -p build/server-state
+SUPERTUXKART_DATADIR="$PWD/build/runtime" \
+SUPERTUXKART_SAVEDIR="$PWD/build/server-state" \
+  build/server-release/bin/supertuxkart \
+    --lan-server="STK Server" --port=2759
+```
+
+The first run creates `server_config.xml` below `SUPERTUXKART_SAVEDIR`. Stop
+the server with `Ctrl+C` after the log reports `Listening has been started`.
 
 ## Test
 

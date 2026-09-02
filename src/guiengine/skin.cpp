@@ -217,17 +217,23 @@ namespace SkinConfig
             m_render_params.clear();
             m_colors.clear();
             m_normal_ttf.clear();
+#ifndef SERVER_ONLY
             for (auto& p : stk_config->m_normal_ttf)
                 m_normal_ttf.push_back(file_manager->getAssetChecked(FileManager::TTF, p, true));
+#endif
             m_digit_ttf.clear();
+#ifndef SERVER_ONLY
             for (auto& p : stk_config->m_digit_ttf)
                 m_digit_ttf.push_back(file_manager->getAssetChecked(FileManager::TTF, p, true));
+#endif
             m_color_emoji_ttf.clear();
+#ifndef SERVER_ONLY
             if (!stk_config->m_color_emoji_ttf.empty())
             {
                 m_color_emoji_ttf = file_manager->getAssetChecked(FileManager::TTF,
                     stk_config->m_color_emoji_ttf, true);
             }
+#endif
             m_icon_theme_paths.clear();
             m_font = false;
         }

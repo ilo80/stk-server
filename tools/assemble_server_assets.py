@@ -46,7 +46,17 @@ SERVER_EXTENSIONS = {
     ".xml",
 }
 
-ASSET_DIRECTORIES = ("karts", "library", "models", "textures", "tracks")
+# Audio descriptor files are required to initialise the server-side dummy
+# audio objects. The extension allowlist keeps the actual media out.
+ASSET_DIRECTORIES = (
+    "karts",
+    "library",
+    "models",
+    "music",
+    "sfx",
+    "textures",
+    "tracks",
+)
 BUILTIN_DIRECTORIES = ("gfx", "skins")
 REQUIRED_DATA_DIRECTORIES = (
     "challenges",

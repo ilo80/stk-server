@@ -531,6 +531,42 @@ include/vector2d.h
 include/vector3d.h
 )
 
+# SERVER_ONLY disables every implementation in these translation units. Do
+# not compile empty renderer, image codec, or desktop device objects into the
+# headless Irrlicht support library.
+if(SERVER_ONLY)
+    list(REMOVE_ITEM IRRLICHT_SOURCES
+        source/Irrlicht/CD3D9Driver.cpp
+        source/Irrlicht/CD3D9HLSLMaterialRenderer.cpp
+        source/Irrlicht/CD3D9NormalMapRenderer.cpp
+        source/Irrlicht/CD3D9ParallaxMapRenderer.cpp
+        source/Irrlicht/CD3D9ShaderMaterialRenderer.cpp
+        source/Irrlicht/CD3D9Texture.cpp
+        source/Irrlicht/CImageLoaderBMP.cpp
+        source/Irrlicht/CImageLoaderJPG.cpp
+        source/Irrlicht/CImageLoaderPNG.cpp
+        source/Irrlicht/CImageWriterBMP.cpp
+        source/Irrlicht/CImageWriterJPG.cpp
+        source/Irrlicht/CImageWriterPNG.cpp
+        source/Irrlicht/CIrrDeviceSDL.cpp
+        source/Irrlicht/COGLES2Driver.cpp
+        source/Irrlicht/COGLES2ExtensionHandler.cpp
+        source/Irrlicht/COGLES2FixedPipelineRenderer.cpp
+        source/Irrlicht/COGLES2MaterialRenderer.cpp
+        source/Irrlicht/COGLES2NormalMapRenderer.cpp
+        source/Irrlicht/COGLES2ParallaxMapRenderer.cpp
+        source/Irrlicht/COGLES2Renderer2D.cpp
+        source/Irrlicht/COGLES2Texture.cpp
+        source/Irrlicht/COpenGLDriver.cpp
+        source/Irrlicht/COpenGLExtensionHandler.cpp
+        source/Irrlicht/COpenGLNormalMapRenderer.cpp
+        source/Irrlicht/COpenGLParallaxMapRenderer.cpp
+        source/Irrlicht/COpenGLShaderMaterialRenderer.cpp
+        source/Irrlicht/COpenGLSLMaterialRenderer.cpp
+        source/Irrlicht/COpenGLTexture.cpp
+    )
+endif()
+
 if(DLOPEN_MOLTENVK)
     set(IRRLICHT_SOURCES
         ${IRRLICHT_SOURCES}
