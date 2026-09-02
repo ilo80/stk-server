@@ -29,11 +29,12 @@ It excludes:
 
 The profile is named `headless-compatible-v1`. It is intentionally conservative because upstream still routes server physics through parts of Irrlicht's scene and mesh APIs.
 
-The build graph now omits translation units whose implementations are wholly
-disabled by `SERVER_ONLY`, including renderer backends, image codecs, desktop
-input devices, audio backends, and several GUI screens. Required dummy GUI,
-mesh, material, and scene implementations remain until their simulation-facing
-interfaces are separated.
+The repository no longer ships translation units whose implementations are
+wholly disabled by `SERVER_ONLY`, including renderer backends, image codecs,
+desktop input devices, audio backends, and several GUI screens. It also omits
+client-only third-party libraries, runtime data, mobile and console ports, and
+packaging tools. Required dummy GUI, mesh, material, and scene implementations
+remain until their simulation-facing interfaces are separated.
 
 ## Dependency direction
 
@@ -55,9 +56,9 @@ asset assembler
 
 1. Prove the generated package against LAN and WAN servers for every supported game mode.
 2. Record runtime file access and tighten the profile from extension-based filtering to an explicit dependency closure.
-3. Replace the globbed source list with explicit server targets and remove translation units that compile to empty or client-only objects.
+3. Replace the remaining globbed source list with explicit server targets.
 4. Isolate simulation from rendering interfaces, beginning with dummy textures and scene nodes.
-5. Remove client-only third-party libraries and platform packaging from the server build graph.
+5. Continue removing client-only interfaces still retained by simulation code.
 6. Add a stable server extension API only after compatibility tests cover deterministic simulation and protocol behavior.
 
 ## Non-goals for the first milestone

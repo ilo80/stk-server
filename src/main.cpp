@@ -276,7 +276,9 @@ extern "C" {
 #include "states_screens/online/register_screen.hpp"
 #include "states_screens/state_manager.hpp"
 #include "states_screens/options/user_screen.hpp"
+#ifdef MOBILE_STK
 #include "states_screens/dialogs/init_android_dialog.hpp"
+#endif
 #include "states_screens/dialogs/message_dialog.hpp"
 #include "tips/tips_manager.hpp"
 #include "tracks/arena_graph.hpp"

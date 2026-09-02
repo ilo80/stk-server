@@ -1,17 +1,19 @@
 # STK Server
 
-STK Server is a lightweight dedicated-server derivative of [SuperTuxKart](https://github.com/supertuxkart/stk-code). The project preserves upstream client compatibility while removing client-only runtime data and, incrementally, client-only code.
+STK Server is a lightweight dedicated-server derivative of [SuperTuxKart](https://github.com/supertuxkart/stk-code). The project preserves upstream client compatibility while removing client-only runtime data and code.
 
 The repository currently provides the first safe boundary:
 
 - the upstream headless `SERVER_ONLY` build;
 - a CMake preset dedicated to that build;
-- server-specific source filtering for translation units disabled by the
-  headless configuration;
+- a physically pruned source tree without client renderer, audio, input,
+  mobile, console, and packaging implementations;
 - a reproducible asset assembler that keeps simulation data and removes visual/audio media;
 - a content-addressed manifest for every generated runtime package.
 
-This is an early development baseline, not yet a production release. Source-level client removal and a modding API are later milestones described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+This is an early development baseline, not yet a production release. Further
+simulation/rendering separation and a modding API are later milestones
+described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Build
 
@@ -37,6 +39,10 @@ cmake --build --preset server-release
 ```
 
 The preset enables `SERVER_ONLY` and disables asset discovery during configuration. The current Windows checkout does not include STK's prebuilt dependency bundle, so a native Windows build requires that bundle or a separate dependency setup.
+
+This fork supports server-only configurations. CMake rejects client builds and
+mobile or console targets because their source and packaging trees are not
+shipped.
 
 ## Assemble runtime data
 

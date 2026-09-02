@@ -531,9 +531,9 @@ include/vector2d.h
 include/vector3d.h
 )
 
-# SERVER_ONLY disables every implementation in these translation units. Do
-# not compile empty renderer, image codec, or desktop device objects into the
-# headless Irrlicht support library.
+# The server fork does not ship these renderer, image codec, and desktop device
+# implementations. Remove their upstream paths before CMake validates the
+# headless Irrlicht source list.
 if(SERVER_ONLY)
     list(REMOVE_ITEM IRRLICHT_SOURCES
         source/Irrlicht/CD3D9Driver.cpp

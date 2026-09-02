@@ -2,6 +2,9 @@
 
 This repository is derived from SuperTuxKart and retains its Git history and copyright notices. The program remains licensed under the GNU General Public License, version 3 or any later version, as stated in `COPYING` and the upstream source headers.
 
+Removing files from the current server tree does not remove their copyright or
+license history: the unmodified upstream commits remain reachable in Git.
+
 The separate `stk-assets` checkout contains works under multiple licenses, primarily GPL-2.0-or-later and CC-BY-SA variants. Its root `licenses.txt` file is the authoritative per-file inventory. The asset assembler copies that inventory and nested license files into every generated runtime data package.
 
 When distributing a binary or container:

@@ -18,8 +18,8 @@ body:
       label: Steps to reproduce
       description: Outline the exact sequence of actions required to reproduce the issue.
       placeholder: |
-        1. Launch SuperTuxKart
-        2. Navigate to [specific menu/location]
+        1. Start the dedicated server with [arguments]
+        2. Connect [number] clients using [LAN/WAN]
         3. Perform [specific action]
         4. Observe unexpected behavior
     validations:
@@ -31,18 +31,17 @@ body:
       label: Configuration
       description: |
         Include the following details to help us diagnose the issue:
-        - SuperTuxKart version (visible in the "About" menu)
-        - Installation source (official website, package manager, etc.)
-        - Operating system and version
-        - CPU/GPU specifications
-        - Controller/keyboard type (if relevant)
+        - STK Server commit
+        - SuperTuxKart client version
+        - Installation method
+        - Server operating system and architecture
+        - LAN or WAN mode
       placeholder: |
-        SuperTuxKart version: 1.4
-        Installation source: Official repository
-        OS: Ubuntu 24.04
-        CPU: i5-10400
-        GPU: RX 580
-        Input device: USB keyboard
+        STK Server commit: abcdef0
+        Client version: 1.5
+        Installation method: Source build
+        Server OS: Ubuntu 24.04 x86_64
+        Network mode: LAN
     validations:
       required: true
   
@@ -74,16 +73,3 @@ body:
         [Paste contents of stdout.log here]
         ```
     
-  - type: textarea
-    id: input
-    attributes:
-      label: Input Configuration (input.xml)
-      description: |
-        If your issue is related to the input config (gamepads, keyboards), 
-        please provide your file input.xml located in the same directory as stdout.log.
-      value: |
-        ```
-        [Paste contents of input.xml here]
-        ```
-
-      

@@ -21,7 +21,7 @@ if(WIN32)
     option(USE_DIRECTX "Build DirectX 9 driver (requires DirectX SDK)" OFF)
 endif()
 
-option(SERVER_ONLY "Create a server only (i.e. no graphics or sound)" OFF)
+option(SERVER_ONLY "Create a server only (i.e. no graphics or sound)" ON)
 option(CHECK_ASSETS "Check if assets are installed in ../stk-assets" ON)
 option(USE_SYSTEM_ANGELSCRIPT "Use system angelscript instead of built-in angelscript. If you enable this option, make sure to use a compatible version." OFF)
 option(USE_SYSTEM_ENET "Use system ENet instead of the built-in version, when available." ON)
@@ -30,6 +30,17 @@ CMAKE_DEPENDENT_OPTION(USE_IPV6 "Allow create or connect to game server with IPv
   "NOT USE_SWITCH" OFF)
 option(USE_SYSTEM_WIIUSE "Use system WiiUse instead of the built-in version, when available." OFF)
 option(USE_SQLITE3 "Use sqlite to manage server stats and ban list." ON)
+
+if(NOT SERVER_ONLY)
+    message(FATAL_ERROR
+        "STK Server no longer ships the client-only source and data tree. "
+        "Configure with SERVER_ONLY=ON.")
+endif()
+
+if(ANDROID OR IOS OR USE_SWITCH)
+    message(FATAL_ERROR
+        "STK Server does not support Android, iOS, or Nintendo Switch targets.")
+endif()
 
 if(APPLE)
     CMAKE_DEPENDENT_OPTION(DLOPEN_MOLTENVK "Use dlopen to load MoltenVK for Apple." ON
@@ -409,7 +420,7 @@ if(USE_SYSTEM_ANGELSCRIPT)
             "-DUSE_SYSTEM_ANGELSCRIPT=0")
     endif()
 else()
-    add_subdirectory("${PROJECT_SOURCE_DIR}/lib/angelscript/projects/cmake")
+    add_subdirectory("${PROJECT_SOURCE_DIR}/lib/angelscript/projects/cmake" EXCLUDE_FROM_ALL)
     include_directories(BEFORE "${PROJECT_SOURCE_DIR}/lib/angelscript/include")
     set(Angelscript_LIBRARIES angelscript)
 endif()
@@ -540,7 +551,7 @@ else()
 endif()
 
 
-if(WIN32)
+if(WIN32 AND NOT SERVER_ONLY)
     configure_file("${STK_SOURCE_DIR}/../tools/windows_installer/icon_rc.template" "${PROJECT_BINARY_DIR}/tmp/icon.rc")
 endif()
 
@@ -577,7 +588,7 @@ include(cmake/SourceGroupFunctions.cmake)
 source_group_hierarchy(STK_SOURCES STK_HEADERS)
 
 
-if(APPLE AND NOT IOS)
+if(APPLE AND NOT IOS AND NOT SERVER_ONLY)
     # icon files to copy in the bundle
     set(OSX_ICON_FILES ${PROJECT_SOURCE_DIR}/data/supertuxkart.icns)
     set_source_files_properties(${OSX_ICON_FILES} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
@@ -881,26 +892,11 @@ if(MSVC OR MINGW)
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${PROJECT_SOURCE_DIR}/${DEPENDENCIES}/bin"
         $<TARGET_FILE_DIR:supertuxkart>)
-  add_custom_target(stkshaders SOURCES ${STK_SHADERS})
-endif()
-
-if(MSVC)
-  SET(CMAKE_SHARED_LINKER_FLAGS /MANIFEST:NO)
-  add_custom_command(
-    TARGET supertuxkart POST_BUILD COMMAND "mt.exe" 
-    -manifest \"${PROJECT_SOURCE_DIR}\\windows\\dpi_aware.manifest\" 
-    -inputresource:\"$<TARGET_FILE:supertuxkart>\"\;\#1
-    -outputresource:\"$<TARGET_FILE:supertuxkart>\"\;\#1)
-endif()
-
-if(MINGW)
-  SET(CMAKE_SHARED_LINKER_FLAGS /MANIFEST:NO)
-  target_sources(supertuxkart PRIVATE windows/windows_config.rc)
 endif()
 
 if(MINGW)
     target_link_libraries(supertuxkart -ldxguid -ldnsapi)
-    if (NOT CMAKE_BUILD_TYPE MATCHES Debug)
+    if (NOT SERVER_ONLY AND NOT CMAKE_BUILD_TYPE MATCHES Debug)
         target_link_libraries(supertuxkart -mwindows)
     endif()
     find_file(LIBGCC NAMES "libgcc_s_dw2-1.dll" "libgcc_s_sjlj-1.dll" "libgcc_s_seh-1.dll" PATHS ${CMAKE_FIND_ROOT_PATH})
@@ -919,7 +915,7 @@ endif()
 
 
 # Find LibGamerzilla library or build it if missing
-if (NOT APPLE)
+if (NOT APPLE AND NOT SERVER_ONLY)
     include(FindPkgConfig)
     pkg_search_module(GAMERZILLA OPTIONAL gamerzilla)
 
@@ -962,20 +958,6 @@ endif()
 
 # ==== Install target ====
 install(TARGETS supertuxkart RUNTIME DESTINATION ${STK_INSTALL_BINARY_DIR} BUNDLE DESTINATION .)
-install(DIRECTORY ${STK_DATA_DIR} DESTINATION ${STK_INSTALL_DATA_DIR} PATTERN ".svn" EXCLUDE PATTERN ".git" EXCLUDE)
-if(STK_ASSETS_DIR AND CHECK_ASSETS)
-  install(DIRECTORY ${STK_ASSETS_DIR} DESTINATION ${STK_INSTALL_DATA_DIR}/data PATTERN ".svn" EXCLUDE PATTERN ".git" EXCLUDE)
-endif()
-install(FILES ${STK_DATA_DIR}/supertuxkart.desktop DESTINATION share/applications)
-install(FILES data/supertuxkart_16.png DESTINATION share/icons/hicolor/16x16/apps RENAME supertuxkart.png)
-install(FILES data/supertuxkart_32.png DESTINATION share/icons/hicolor/32x32/apps RENAME supertuxkart.png)
-install(FILES data/supertuxkart_48.png DESTINATION share/icons/hicolor/48x48/apps RENAME supertuxkart.png)
-install(FILES data/supertuxkart_64.png DESTINATION share/icons/hicolor/64x64/apps RENAME supertuxkart.png)
-install(FILES data/supertuxkart_128.png DESTINATION share/icons/hicolor/128x128/apps RENAME supertuxkart.png)
-install(FILES data/supertuxkart_256.png DESTINATION share/icons/hicolor/256x256/apps RENAME supertuxkart.png)
-install(FILES data/supertuxkart_512.png DESTINATION share/icons/hicolor/512x512/apps RENAME supertuxkart.png)
-install(FILES data/supertuxkart_1024.png DESTINATION share/icons/hicolor/1024x1024/apps RENAME supertuxkart.png)
-install(FILES data/net.supertuxkart.SuperTuxKart.metainfo.xml DESTINATION share/metainfo)
 
 if(MINGW)
     install(DIRECTORY ${CMAKE_BINARY_DIR}/bin/ DESTINATION ${STK_INSTALL_BINARY_DIR}

@@ -1,0 +1,34 @@
+name: server
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v6
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes \
+            cmake \
+            g++ \
+            libcurl4-openssl-dev \
+            libssl-dev \
+            ninja-build \
+            pkg-config \
+            zlib1g-dev
+
+      - name: Configure dedicated server
+        run: cmake --preset server-release
+
+      - name: Build dedicated server
+        run: cmake --build --preset server-release
+
+      - name: Test asset assembler
+        run: python3 -m unittest discover -s tests -v
