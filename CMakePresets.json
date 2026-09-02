@@ -1,0 +1,26 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "server-release",
+      "displayName": "Dedicated server (release)",
+      "description": "Build the headless SuperTuxKart dedicated server.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/server-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "STKRelease",
+        "SERVER_ONLY": "ON",
+        "CHECK_ASSETS": "OFF",
+        "BUILD_RECORDER": "OFF",
+        "HAVE_OPUS": "OFF",
+        "USE_WIIUSE": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "server-release",
+      "configurePreset": "server-release"
+    }
+  ]
+}
