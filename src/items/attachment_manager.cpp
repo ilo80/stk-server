@@ -93,6 +93,7 @@ void AttachmentManager::loadModels()
         SP::uploadSPM(mesh);
 #endif
         m_attachments[iat[i].attachment] = mesh;
+#ifndef SERVER_ONLY
         if(iat[i].icon_file)
         {
             std::string full_icon_path     =
@@ -105,8 +106,8 @@ void AttachmentManager::loadModels()
                                               /*complain_if_not_found*/ true,
                                               /*strip_path*/            false);
         }
+#endif
         if (GUIEngine::isNoGraphics())
             mesh->freeMeshVertexBuffer();
     }   // for
 }   // reInit
-

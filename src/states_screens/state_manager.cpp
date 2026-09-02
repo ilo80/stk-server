@@ -155,6 +155,9 @@ void StateManager::resetActivePlayers()
 
 void StateManager::escapePressed()
 {
+#ifdef SERVER_ONLY
+    return;
+#else
     // in input sensing mode
     if(input_manager->isInMode(InputManager::INPUT_SENSE_KEYBOARD) ||
        input_manager->isInMode(InputManager::INPUT_SENSE_GAMEPAD) )
@@ -188,6 +191,7 @@ void StateManager::escapePressed()
         if (getCurrentScreen() != NULL &&
             getCurrentScreen()->onEscapePressed()) popMenu();
     }
+#endif
 }   // escapePressed
 
 // ----------------------------------------------------------------------------
@@ -249,8 +253,10 @@ void StateManager::onTopMostScreenChanged()
 
 void StateManager::onStackEmptied()
 {
+#ifndef SERVER_ONLY
     GUIEngine::cleanUp();
     GUIEngine::deallocate();
+#endif
     main_loop->abort();
 }   // onStackEmptied
 

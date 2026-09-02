@@ -674,10 +674,12 @@ void RaceManager::startNextRace()
     }
     else if(m_minor_mode==MINOR_MODE_SOCCER)
         World::setWorld(new SoccerWorld());
+#ifndef SERVER_ONLY
     else if(m_minor_mode==MINOR_MODE_OVERWORLD)
         World::setWorld(new OverWorld());
     else if(m_minor_mode==MINOR_MODE_CUTSCENE)
         World::setWorld(new CutsceneWorld());
+#endif
     else if(m_minor_mode==MINOR_MODE_EASTER_EGG)
         World::setWorld(new EasterEggHunt());
     else
@@ -922,6 +924,7 @@ void RaceManager::exitRace(bool delete_world)
     MessageQueue::discardStatic();
     ProcessType type = STKProcess::getType();
 
+#ifndef SERVER_ONLY
     if ( m_major_mode==MAJOR_MODE_GRAND_PRIX &&
          m_track_number==(int)m_tracks.size()   )
     {
@@ -1028,6 +1031,7 @@ void RaceManager::exitRace(bool delete_world)
 
         kart_properties_manager->onDemandLoadKartTextures(used_karts);
     }
+#endif
 
     if (delete_world)
     {

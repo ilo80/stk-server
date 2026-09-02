@@ -29,6 +29,7 @@
 #include "tracks/track.hpp"
 #include "tracks/track_object.hpp"
 #include "tracks/track_object_manager.hpp"
+#include "utils/log.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/translation.hpp"
 #include "guiengine/message_queue.hpp"
@@ -84,8 +85,12 @@ namespace Scripting
         /** Show the specified message in a popup */
         void displayModalMessage(std::string* input)
         {
+#ifdef SERVER_ONLY
+            Log::info("Script", "%s", input->c_str());
+#else
             irr::core::stringw out = StringUtils::utf8ToWide(*input);
             new DebugMessageDialog((out), true);
+#endif
         }
 
         /** Display a Message using MessageQueue (enum GUI::MsgType)*/
@@ -347,6 +352,7 @@ namespace Scripting
                                                mp ? WRAP_FN(proxy_translateAndInsertValues3)
                                                   : asFUNCTION(proxy_translateAndInsertValues3),
                                                call_conv); assert(r >= 0);
+            (void)r;
 
         }
 

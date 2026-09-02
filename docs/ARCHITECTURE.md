@@ -8,7 +8,7 @@ Compatibility comes before size. A smaller package that changes collision geomet
 
 ## Current boundary
 
-The first milestone uses upstream's `SERVER_ONLY` compile-time path and introduces a reproducible runtime-data boundary.
+The current milestone uses upstream's `SERVER_ONLY` compile-time path and introduces explicit headless code and runtime-data boundaries.
 
 The runtime package contains:
 
@@ -23,18 +23,20 @@ It excludes:
 
 - textures and screenshots;
 - encoded music and sound effects;
-- skin images, fonts, translations, GUI layouts, and shaders (the small skin XML definitions remain because upstream initializes a dummy GUI skin in server builds);
+- skins, fonts, translations, GUI layouts, and shaders;
 - replays and desktop/mobile packaging resources;
 - work-in-progress assets.
 
-The profile is named `headless-compatible-v1`. It is intentionally conservative because upstream still routes server physics through parts of Irrlicht's scene and mesh APIs.
+The profile is named `headless-compatible-v2`. It is intentionally conservative because server physics still uses parts of Irrlicht's scene and mesh APIs.
 
 The repository no longer ships translation units whose implementations are
 wholly disabled by `SERVER_ONLY`, including renderer backends, image codecs,
-desktop input devices, audio backends, and several GUI screens. It also omits
+desktop input devices, audio backends, menus, dialogs, widgets, skins,
+cutscenes, and race overlays. Small server adapters preserve the shared state
+and notification interfaces without constructing a GUI. It also omits
 client-only third-party libraries, runtime data, mobile and console ports, and
-packaging tools. Required dummy GUI, mesh, material, and scene implementations
-remain until their simulation-facing interfaces are separated.
+packaging tools. Mesh, material, and scene implementations remain where the
+simulation still depends on them.
 
 ## Dependency direction
 
@@ -57,7 +59,7 @@ asset assembler
 1. Prove the generated package against LAN and WAN servers for every supported game mode.
 2. Record runtime file access and tighten the profile from extension-based filtering to an explicit dependency closure.
 3. Replace the remaining globbed source list with explicit server targets.
-4. Isolate simulation from rendering interfaces, beginning with dummy textures and scene nodes.
+4. Continue isolating simulation from rendering interfaces, beginning with scene nodes and kart models.
 5. Continue removing client-only interfaces still retained by simulation code.
 6. Add a stable server extension API only after compatibility tests cover deterministic simulation and protocol behavior.
 

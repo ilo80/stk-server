@@ -313,8 +313,11 @@ void LinearWorld::updateGraphics(float dt)
 
     const GUIEngine::GameState gamestate = StateManager::get()->getGameState();
     
-    if (gamestate == GUIEngine::GAME &&
-        !GUIEngine::ModalDialog::isADialogActive())
+    if (gamestate == GUIEngine::GAME
+#ifndef SERVER_ONLY
+        && !GUIEngine::ModalDialog::isADialogActive()
+#endif
+       )
     {
         const unsigned int kart_amount = getNumKarts();
         for (unsigned int i = 0; i<kart_amount; i++)
@@ -415,9 +418,11 @@ void LinearWorld::newLap(unsigned int kart_index)
     {
         if (lap_count > 1 && !isLiveJoinWorld() && m_race_gui)
         {
+#ifndef SERVER_ONLY
             m_race_gui->addMessage(_("Final lap!"), kart,
                                3.0f, GUIEngine::getSkin()->getColor("font::normal"), true,
                                true /* big font */, true /* outline */);
+#endif
         }
         if(!m_last_lap_sfx_played && lap_count > 1)
         {
@@ -455,9 +460,11 @@ void LinearWorld::newLap(unsigned int kart_index)
     else if (raceHasLaps() && kart_info.m_finished_laps > 0 &&
              kart_info.m_finished_laps+1 < lap_count && !isLiveJoinWorld() && m_race_gui)
     {
+#ifndef SERVER_ONLY
         m_race_gui->addMessage(_("Lap %i", kart_info.m_finished_laps+1), kart,
                                2.0f, GUIEngine::getSkin()->getColor("font::normal"), true,
                                true /* big font */, true /* outline */);
+#endif
     }
 
     // The race positions must be updated here: consider the situation where

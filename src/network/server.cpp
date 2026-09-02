@@ -288,5 +288,7 @@ std::string Server::getBookmarkKey() const
 // ----------------------------------------------------------------------------
 void UserDefinedServer::saveServer() const
 {
+#ifndef SERVER_ONLY
     OnlineScreen::getInstance()->setEnteredServerName(m_name);
+#endif
 }   // saveServer

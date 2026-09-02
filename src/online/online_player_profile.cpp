@@ -160,7 +160,9 @@ namespace Online
     void PrivateRequest::SignInRequest::callback()
     {
         PlayerManager::getCurrentPlayer()->signIn(isSuccess(), getXMLData());
+#ifndef SERVER_ONLY
         GUIEngine::Screen *screen = GUIEngine::getCurrentScreen();
+#endif
 
         // If the login is successful, reset any saved session of other
         // local players using the same online account (which are now invalid)
@@ -516,7 +518,9 @@ namespace Online
                 }
                 else if (went_offline)
                 {
+#ifndef SERVER_ONLY
                     OnlineProfileFriends::getInstance()->refreshFriendsList();
+#endif
                 }
             }
 
@@ -599,7 +603,9 @@ namespace Online
             }
 
             MessageQueue::add(MessageQueue::MT_FRIEND, message);
+#ifndef SERVER_ONLY
             OnlineProfileFriends::getInstance()->refreshFriendsList();
+#endif
             PlayerManager::getCurrentPlayer()->getProfile()
                 ->unsetHasFetchedFriends();
         }

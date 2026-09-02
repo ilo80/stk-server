@@ -1947,13 +1947,17 @@ void clearGlobalVariables()
     wiimote_manager = NULL;
 #endif
     World::clear();
+#ifndef SERVER_ONLY
     GUIEngine::resetGlobalVariables();
+#endif
 }   // clearGlobalVariables
 
 //=============================================================================
 void initRest()
 {
+#ifndef SERVER_ONLY
     GUIEngine::reserveLoadingIcons(2);
+#endif
     SP::setMaxTextureSize();
     irr_driver = new IrrDriver();
 
@@ -1967,10 +1971,7 @@ void initRest()
     // Now create the actual non-null device in the irrlicht driver
     irr_driver->initDevice();
 
-    // Init GUI
-    IrrlichtDevice* device = irr_driver->getDevice();
-    video::IVideoDriver* driver = device->getVideoDriver();
-
+#ifndef SERVER_ONLY
     if (UserConfigParams::m_gamepad_visualisation)
     {
         gamepadVisualisation();
@@ -1978,6 +1979,7 @@ void initRest()
     }
 
     font_manager = new FontManager(); // Fonts are loaded in GUIEngine::init
+#endif
 
     input_manager = new InputManager();
 #ifdef __SWITCH__
@@ -1985,10 +1987,15 @@ void initRest()
 #endif
     // Get into menu mode initially.
     input_manager->setMode(InputManager::MENU);
+#ifndef SERVER_ONLY
+    // Init GUI
+    IrrlichtDevice* device = irr_driver->getDevice();
+    video::IVideoDriver* driver = device->getVideoDriver();
     // Input manager set first so it recieves SDL joystick event
     GUIEngine::init(device, driver, StateManager::get());
     GUIEngine::renderLoading(true, true, false);
     GUIEngine::flushRenderLoading(true/*launching*/);
+#endif
 
 #ifdef ANDROID
     JNIEnv* env = (JNIEnv*)SDL_AndroidGetJNIEnv();
@@ -2072,7 +2079,9 @@ void initRest()
     }
 
     track_manager->loadTrackList();
+#ifndef SERVER_ONLY
     stk_config->validateBenchmarkReplays();
+#endif
     music_manager->addMusicToTracks();
 
     GUIEngine::addLoadingIcon(irr_driver->getTexture(FileManager::GUI_ICON,
@@ -2104,6 +2113,9 @@ void initRest()
 //=============================================================================
 void askForInternetPermission()
 {
+#ifdef SERVER_ONLY
+    return;
+#else
     if (UserConfigParams::m_internet_status !=
         Online::RequestManager::IPERM_NOT_ASKED)
         return;
@@ -2155,6 +2167,7 @@ void askForInternetPermission()
     // GDPR compliant, see #3378).
     dialog->setFocusCancel();
     GUIEngine::DialogQueue::get()->pushDialog(dialog, false);
+#endif
 }   // askForInternetPermission
 
 //=============================================================================
@@ -2798,11 +2811,13 @@ static void cleanSuperTuxKart()
     PlayerManager::destroy();
     if(unlock_manager)          delete unlock_manager;
     Online::ProfileManager::destroy();
+#ifndef SERVER_ONLY
     GUIEngine::DialogQueue::deallocate();
     GUIEngine::clear();
     GUIEngine::cleanUp();
     GUIEngine::clearScreenCache();
     if(font_manager)            delete font_manager;
+#endif
     if(story_mode_timer)        delete story_mode_timer;
 
     // Now finish shutting down objects which a separate thread. The
@@ -2848,7 +2863,9 @@ static void cleanSuperTuxKart()
     cleanUserConfig();
 
     StateManager::deallocate();
+#ifndef SERVER_ONLY
     GUIEngine::EventHandler::deallocate();
+#endif
 }   // cleanSuperTuxKart
 
 //=============================================================================

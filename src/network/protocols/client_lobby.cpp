@@ -283,8 +283,10 @@ void ClientLobby::addAllPlayers(Event* event)
     }
 
     // In case the user opened a user info dialog
+#ifndef SERVER_ONLY
     GUIEngine::ModalDialog::dismiss();
     GUIEngine::ScreenKeyboard::dismiss();
+#endif
 
     if (!checkDataSize(event, 1))
     {
@@ -488,8 +490,10 @@ void ClientLobby::update(int ticks)
             m_received_server_result = true;
             m_auto_back_to_lobby_time = StkTime::getMonoTimeMs() + 5000;
             // In case someone opened paused race dialog or menu in network game
+#ifndef SERVER_ONLY
             GUIEngine::ModalDialog::dismiss();
             GUIEngine::ScreenKeyboard::dismiss();
+#endif
             if (StateManager::get()->getGameState() == GUIEngine::INGAME_MENU)
                 StateManager::get()->enterGameState();
             World::getWorld()->enterRaceOverState();
@@ -739,7 +743,9 @@ void ClientLobby::handleServerInfo(Event* event)
     data.decodeStringW(&str);
     str.removeChars(L"\n\r\t");
 
+#ifndef SERVER_ONLY
     NetworkingLobby::getInstance()->setHeader(str);
+#endif
 
     u_data = data.getUInt8();
     const core::stringw& difficulty_name =
@@ -1101,8 +1107,10 @@ void ClientLobby::startSelection(Event* event)
     }
 
     // In case the user opened a user info dialog
+#ifndef SERVER_ONLY
     GUIEngine::ModalDialog::dismiss();
     GUIEngine::ScreenKeyboard::dismiss();
+#endif
 
     if (!GUIEngine::isNoGraphics())
     {
@@ -1124,7 +1132,9 @@ void ClientLobby::startSelection(Event* event)
                 ->createActivePlayer(std::get<1>(p), std::get<0>(p));
         }
         input_manager->getDeviceManager()->setAssignMode(ASSIGN);
+#ifndef SERVER_ONLY
         NetworkingLobby::getInstance()->setAssignedPlayers(true);
+#endif
     }
     if (!GUIEngine::isNoGraphics())
     {
@@ -1231,8 +1241,10 @@ void ClientLobby::raceFinished(Event* event)
 void ClientLobby::backToLobby(Event *event)
 {
     // In case the user opened a user info dialog
+#ifndef SERVER_ONLY
     GUIEngine::ModalDialog::dismiss();
     GUIEngine::ScreenKeyboard::dismiss();
+#endif
 
     NetworkConfig::get()->clearActivePlayersForClient();
     setup();

@@ -14,7 +14,7 @@ from typing import Iterable, Sequence
 
 
 MANIFEST_NAME = ".stk-server-assets.json"
-PROFILE_NAME = "headless-compatible-v1"
+PROFILE_NAME = "headless-compatible-v2"
 
 # Root configuration read during startup or by dedicated-server game modes.
 CORE_FILES = {
@@ -57,7 +57,7 @@ ASSET_DIRECTORIES = (
     "textures",
     "tracks",
 )
-BUILTIN_DIRECTORIES = ("gfx", "skins")
+BUILTIN_DIRECTORIES = ("gfx",)
 REQUIRED_DATA_DIRECTORIES = (
     "challenges",
     "gfx",

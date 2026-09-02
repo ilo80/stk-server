@@ -30,9 +30,6 @@ class AssembleServerAssetsTest(unittest.TestCase):
         for directory in assets_tool.BUILTIN_DIRECTORIES:
             (self.code_data / directory).mkdir()
         (self.code_data / "gfx" / "explosion.xml").write_text("<particles/>", encoding="utf-8")
-        (self.code_data / "skins" / "classic").mkdir()
-        (self.code_data / "skins" / "classic" / "stkskin.xml").write_text("<skin/>", encoding="utf-8")
-        (self.code_data / "skins" / "classic" / "background.png").write_bytes(b"image")
 
         for directory in assets_tool.ASSET_DIRECTORIES:
             (self.assets / directory).mkdir()
@@ -78,9 +75,7 @@ class AssembleServerAssetsTest(unittest.TestCase):
         self.assertIn("data/gfx/explosion.xml", destinations)
         self.assertIn("data/music/main_theme.music", destinations)
         self.assertIn("data/sfx/sfx.xml", destinations)
-        self.assertIn("data/skins/classic/stkskin.xml", destinations)
         self.assertNotIn("data/karts/tux/tux.png", destinations)
-        self.assertNotIn("data/skins/classic/background.png", destinations)
         self.assertNotIn("data/models/tire.png", destinations)
         self.assertNotIn("data/music/main_theme.ogg", destinations)
         self.assertNotIn("data/sfx/horn.ogg", destinations)

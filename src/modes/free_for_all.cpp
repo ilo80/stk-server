@@ -280,7 +280,12 @@ void FreeForAll::terminateRace()
 // ----------------------------------------------------------------------------
 video::SColor FreeForAll::getColor(unsigned int kart_id) const
 {
+#ifdef SERVER_ONLY
+    (void)kart_id;
+    return video::SColor(255, 255, 255, 255);
+#else
     return GUIEngine::getSkin()->getColor("font::normal");
+#endif
 }   // getColor
 
 // ----------------------------------------------------------------------------

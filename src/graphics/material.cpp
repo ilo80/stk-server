@@ -77,6 +77,11 @@ Material::Material(const XMLNode *node, bool deprecated)
                                  "in file\n");
     }
 
+#ifdef SERVER_ONLY
+    // Keep the texture name as a material identity. Dedicated servers do not
+    // ship or inspect the corresponding image.
+    m_full_path = m_sampler_path[0] = m_texname;
+#else
     const std::string& relative_path = file_manager->searchTexture(m_texname);
     if (relative_path.empty())
     {
@@ -89,6 +94,7 @@ Material::Material(const XMLNode *node, bool deprecated)
             file_manager->getFileSystem()->getAbsolutePath
             (relative_path.c_str()).c_str();
     }
+#endif
 
     if (m_full_path.size() > 0)
     {
@@ -326,7 +332,10 @@ Material::Material(const XMLNode *node, bool deprecated)
             std::string("tex-layer-") + StringUtils::toString(i);
         node->get(key, &m_sampler_path[i]);
     }
-    // Convert to full path
+    // Convert client samplers to full paths. Servers retain their logical
+    // names so collision and surface metadata remain addressable without
+    // requiring image files.
+#ifndef SERVER_ONLY
     for (unsigned i = 1; i < m_sampler_path.size(); i++)
     {
         if (m_sampler_path[i].empty())
@@ -348,6 +357,7 @@ Material::Material(const XMLNode *node, bool deprecated)
             m_sampler_path[i] = "";
         }
     }
+#endif
     loadContainerId();
 
     core::stringc texfname(m_texname.c_str());
@@ -429,6 +439,9 @@ video::ITexture* Material::getTexture(bool srgb, bool premul_alpha)
 //-----------------------------------------------------------------------------
 void Material::loadContainerId()
 {
+#ifdef SERVER_ONLY
+    return;
+#else
     if (m_sampler_path[0] != "unicolor_white")
     {
         if (!file_manager->searchTextureContainerId(m_container_id, m_texname))
@@ -437,6 +450,7 @@ void Material::loadContainerId()
                 " compression for it will be done.", m_texname.c_str());
         }
     }
+#endif
 }   // loadContainerId
 
 //-----------------------------------------------------------------------------
@@ -465,6 +479,9 @@ Material::Material(const std::string& fname, bool is_full_path,
         m_texname = fname;
         if (m_texname != "unicolor_white")
         {
+#ifdef SERVER_ONLY
+            m_full_path = m_sampler_path[0] = m_texname;
+#else
             const std::string& relative_path =
                 file_manager->searchTexture(m_texname);
             if (!relative_path.empty())
@@ -478,6 +495,7 @@ Material::Material(const std::string& fname, bool is_full_path,
                 Log::warn("Material", "Cannot determine texture full path: %s",
                     fname.c_str());
             }
+#endif
         }
     }
     loadContainerId();

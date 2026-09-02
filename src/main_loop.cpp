@@ -469,7 +469,9 @@ void MainLoop::run()
         if ((STKHost::existHost() && STKHost::get()->requestedShutdown()) ||
             m_request_abort)
         {
+#ifndef SERVER_ONLY
             bool was_lan = NetworkConfig::get()->isLAN();
+#endif
             std::shared_ptr<Server> rejoin_server;
             if (auto cl = LobbyProtocol::get<ClientLobby>())
             {
@@ -509,8 +511,10 @@ void MainLoop::run()
 #endif
 
             // In case the user opened a race pause dialog
+#ifndef SERVER_ONLY
             GUIEngine::ModalDialog::dismiss();
             GUIEngine::ScreenKeyboard::dismiss();
+#endif
 
             if (World::getWorld())
             {
@@ -537,6 +541,7 @@ void MainLoop::run()
                 }
                 if (rejoin_server)
                 {
+#ifndef SERVER_ONLY
                     if (was_lan)
                         NetworkConfig::get()->setIsLAN();
                     else
@@ -545,6 +550,9 @@ void MainLoop::run()
                     ServerSelection::getInstance()->push();
                     rejoin_server->setReconnectWhenQuitLobby(false);
                     new ServerInfoDialog(rejoin_server);
+#else
+                    NetworkConfig::get()->unsetNetworking();
+#endif
                 }
                 else
                     NetworkConfig::get()->unsetNetworking();

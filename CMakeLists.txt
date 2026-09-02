@@ -206,6 +206,11 @@ endif()
 if(SERVER_ONLY)
     add_definitions(-DSERVER_ONLY)
     add_definitions(-DNO_IRR_COMPILE_WITH_X11_ -DNO_IRR_COMPILE_WITH_OPENGL_)
+    if(NOT APPLE AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        add_compile_options(-ffunction-sections -fdata-sections)
+        set(CMAKE_EXE_LINKER_FLAGS
+            "${CMAKE_EXE_LINKER_FLAGS} -Wl,--gc-sections")
+    endif()
 endif()
 
 if(UNIX OR MINGW)

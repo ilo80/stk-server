@@ -1072,7 +1072,9 @@ void World::updateWorld(int ticks)
             RaceManager::get()->exitRace(false);
             RaceManager::get()->setAIKartOverride("");
 
+#ifndef SERVER_ONLY
             StateManager::get()->resetAndGoToScreen(MainMenuScreen::getInstance());
+#endif
 
             if (m_schedule_tutorial)
             {
@@ -1086,7 +1088,9 @@ void World::updateWorld(int ticks)
 
                 if (RaceManager::get()->raceWasStartedFromOverworld())
                 {
+#ifndef SERVER_ONLY
                     OverWorld::enterOverWorld();
+#endif
                 }
 
             }
@@ -1517,6 +1521,7 @@ void World::unpause()
 //-----------------------------------------------------------------------------
 void World::escapePressed()
 {
+#ifndef SERVER_ONLY
     for (unsigned i = 0; i < m_karts.size(); i++)
     {
         for (unsigned j = 0; j < PA_PAUSE_RACE; j++)
@@ -1529,6 +1534,7 @@ void World::escapePressed()
     }
 
     new RacePausedDialog(0.8f, 0.6f);
+#endif
 }   // escapePressed
 
 // ----------------------------------------------------------------------------

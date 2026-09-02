@@ -326,6 +326,7 @@ void LocalPlayerController::setParticleEmitterPosition(const btTransform& t)
 void LocalPlayerController::displayPenaltyWarning()
 {
     PlayerController::displayPenaltyWarning();
+#ifndef SERVER_ONLY
     RaceGUIBase* m=World::getWorld()->getRaceGUI();
     if (m)
     {
@@ -336,6 +337,7 @@ void LocalPlayerController::displayPenaltyWarning()
             GUIEngine::getSkin()->getColor("font::normal"), true /* important */,
             false /*  big font */, true /* outline */);
     }
+#endif
     m_kart->playSound(m_bzzt_sound);
 }   // displayPenaltyWarning
 

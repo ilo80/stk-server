@@ -89,7 +89,9 @@ video::ITexture* STKTexManager::getTexture(const std::string& path,
 {
     if (path.empty())
     {
+#ifndef SERVER_ONLY
         Log::error("STKTexManager", "Texture name is empty.");
+#endif
         return NULL;
     }
 
@@ -97,6 +99,11 @@ video::ITexture* STKTexManager::getTexture(const std::string& path,
     if (ret != m_all_textures.end())
         return ret->second;
 
+#ifdef SERVER_ONLY
+    // Simulation code still uses texture identity to resolve surface
+    // materials. Preserve that identity without probing for client media.
+    return addTexture(new ServerDummyTexture(path));
+#else
     video::ITexture* new_texture = NULL;
     std::string full_path;
     if (path.find('/') == std::string::npos)
@@ -108,10 +115,6 @@ video::ITexture* STKTexManager::getTexture(const std::string& path,
             return new_texture;
     }
 
-#ifdef SERVER_ONLY
-    new_texture =
-        new ServerDummyTexture(full_path.empty() ? path : full_path);
-#else
     if (GUIEngine::isNoGraphics())
     {
         new_texture =
@@ -137,10 +140,10 @@ video::ITexture* STKTexManager::getTexture(const std::string& path,
         delete new_texture;
         return NULL;
     }
-#endif
 
     addTexture(new_texture);
     return new_texture;
+#endif
 }   // getTexture
 
 // ----------------------------------------------------------------------------

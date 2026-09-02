@@ -319,6 +319,7 @@ void KartProperties::load(const std::string &filename, const std::string &node)
     material_manager->addSharedMaterial(materials_file);
 
     // load the kart icon file
+#ifndef SERVER_ONLY
     if(Addon::isAddon(filename))
     {   // load the icon directly if addon karts
         m_icon_file = m_root+m_icon_file;
@@ -353,6 +354,10 @@ void KartProperties::load(const std::string &filename, const std::string &node)
     }
     else
         m_minimap_icon = NULL;
+#else
+    m_icon_material = NULL;
+    m_minimap_icon = NULL;
+#endif
 
     const bool success = m_kart_model->loadModels(*this);
     if (!success)
@@ -377,8 +382,12 @@ void KartProperties::load(const std::string &filename, const std::string &node)
     }
 
     setWheelBase(m_kart_model->getLength());
+#ifndef SERVER_ONLY
     m_shadow_material = material_manager->getMaterialSPM(m_shadow_file, "",
         "alphablend");
+#else
+    m_shadow_material = NULL;
+#endif
 
     STKTexManager::getInstance()->unsetTextureErrorMessage();
     file_manager->popTextureSearchPath();
@@ -1405,4 +1414,3 @@ bool KartProperties::getSkidEnabled() const
 
 
 /* <characteristics-end kpgetter> */
-

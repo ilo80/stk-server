@@ -7,7 +7,7 @@ The repository currently provides the first safe boundary:
 - the upstream headless `SERVER_ONLY` build;
 - a CMake preset dedicated to that build;
 - a physically pruned source tree without client renderer, audio, input,
-  mobile, console, and packaging implementations;
+  mobile, console, GUI, cutscene, and packaging implementations;
 - a reproducible asset assembler that keeps simulation data and removes visual/audio media;
 - a content-addressed manifest for every generated runtime package.
 
@@ -68,7 +68,7 @@ The output layout is `<package>/data`. Point `SUPERTUXKART_DATADIR` at `<package
 
 The package contains `.music` and `sfx.xml` descriptors used to initialise
 headless dummy audio objects. It does not contain encoded audio, images, or
-font files.
+font, skin, translation, shader, replay, or GUI files.
 
 Validate a full package without writing it:
 

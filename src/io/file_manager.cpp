@@ -798,10 +798,12 @@ std::string FileManager::getAssetChecked(FileManager::AssetType type,
 std::string FileManager::getAsset(FileManager::AssetType type,
                                   const std::string &name) const
 {
+#ifndef SERVER_ONLY
     if (type == GUI_ICON && GUIEngine::getSkin()->hasIconTheme())
     {
         return GUIEngine::getSkin()->getThemedIcon("gui/icons/" + name);
     }
+#endif
     return m_subdir_name[type] + name;
 }   // getAsset
 

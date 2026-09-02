@@ -458,6 +458,7 @@ void PowerupManager::loadPowerup(PowerupType type, const XMLNode &node)
 {
     std::string icon_file("");
     node.get("icon", &icon_file);
+#ifndef SERVER_ONLY
     icon_file = GUIEngine::getSkin()->getThemedIcon("gui/icons/" + icon_file);
 
 #ifdef DEBUG
@@ -478,6 +479,7 @@ void PowerupManager::loadPowerup(PowerupType type, const XMLNode &node)
 
     assert(m_all_icons[type] != nullptr);
     assert(m_all_icons[type]->getTexture() != nullptr);
+#endif
 
     std::string model("");
     node.get("model", &model);
