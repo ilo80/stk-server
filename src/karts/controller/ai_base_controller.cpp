@@ -20,7 +20,6 @@
 #include "karts/controller/ai_base_controller.hpp"
 
 #include "config/user_config.hpp"
-#include "graphics/camera/camera.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/kart_properties.hpp"
 #include "karts/controller/ai_properties.hpp"
@@ -30,6 +29,7 @@
 #include "utils/constants.hpp"
 
 #include <assert.h>
+#include <line2d.h>
 
 bool AIBaseController::m_ai_debug = false;
 int  AIBaseController::m_test_ai  = 0;

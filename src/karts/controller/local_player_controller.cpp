@@ -23,8 +23,6 @@
 #include "config/player_manager.hpp"
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
-#include "graphics/camera/camera.hpp"
-#include "graphics/camera/camera_normal.hpp"
 #include "graphics/irr_driver.hpp"
 #include "graphics/particle_emitter.hpp"
 #include "graphics/particle_kind.hpp"
@@ -80,14 +78,7 @@ LocalPlayerController::LocalPlayerController(AbstractKart *kart,
     if(m_player)
         m_player->setKart(kart);
 
-    // Keep a pointer to the camera to remove the need to search for
-    // the right camera once per frame later.
     m_camera_index = -1;
-    if (!GUIEngine::isNoGraphics())
-    {
-        Camera *camera = Camera::createCamera(kart, local_player_id);
-        m_camera_index = camera->getIndex();
-    }
 
     m_wee_sound    = SFXManager::get()->createSoundSource("wee");
     m_bzzt_sound   = SFXManager::get()->getBuffer("bzzt");
@@ -377,9 +368,7 @@ void LocalPlayerController::setPosition(int p)
  d*/
 void LocalPlayerController::finishedRace(float time)
 {
-    // This will implicitly trigger setting the first end camera to be active
-    if (!GUIEngine::isNoGraphics())
-        Camera::changeCamera(m_camera_index, Camera::CM_TYPE_END);
+    (void)time;
 }   // finishedRace
 
 //-----------------------------------------------------------------------------

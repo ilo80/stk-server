@@ -29,7 +29,7 @@
 #include "karts/abstract_kart.hpp"
 #include "modes/world.hpp"
 #include "network/network_config.hpp"
-#include "network/protocols/client_lobby.hpp"
+#include "network/protocols/lobby_protocol.hpp"
 #include "network/rewind_manager.hpp"
 #include "network/race_event_manager.hpp"
 #include "tracks/track.hpp"
@@ -170,11 +170,6 @@ void WorldStatus::setClockMode(const ClockType mode, const float initial_time)
  */
 void WorldStatus::enterRaceOverState()
 {
-    // Waiting for server result info
-    auto cl = LobbyProtocol::get<ClientLobby>();
-    if (cl && !cl->receivedServerResult())
-        return;
-
     // Don't enter race over if it's already race over
     if (m_phase == DELAY_FINISH_PHASE || m_phase == RESULT_DISPLAY_PHASE ||
         m_phase == FINISH_PHASE)
@@ -283,24 +278,6 @@ void WorldStatus::updateTime(int ticks)
         {
             if (m_live_join_world)
             {
-                m_auxiliary_ticks++;
-                // Add 3 seconds delay before telling server finish loading
-                // world, so previous (if any) disconnected player has left
-                // fully
-                if (m_auxiliary_ticks == stk_config->time2Ticks(3.0f))
-                {
-                    auto cl = LobbyProtocol::get<ClientLobby>();
-                    assert(cl);
-                    cl->finishedLoadingWorld();
-#ifndef MOBILE_STK
-                    static bool helper_msg_shown = false;
-                    if (!helper_msg_shown && cl->isSpectator())
-                    {
-                        helper_msg_shown = true;
-                        cl->addSpectateHelperMessage();
-                    }
-#endif
-                }
                 return;
             }
             return;   // Don't increase time

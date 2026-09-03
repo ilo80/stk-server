@@ -16,7 +16,6 @@
 //  along with this program; if not, write to the Free Software
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
-#include "graphics/camera/camera.hpp"
 #include "graphics/central_settings.hpp"
 #include "graphics/irr_driver.hpp"
 #include "graphics/lod_node.hpp"
@@ -80,39 +79,10 @@ int LODNode::getLevel()
         return m_current_level;
     m_current_level_dirty = false;
 
-    Camera* camera = Camera::getActiveCamera();
-    if (camera == NULL)
-        return (int)m_detail.size() - 1;
-    const Vec3 &pos = camera->getCameraSceneNode()->getAbsolutePosition();
-
-    const int squared_dist =
-        (int)((m_nodes[0]->getAbsolutePosition()).getDistanceFromSQ(pos.toIrrVector() ));
-
-    if (!m_lod_distances_updated)
-    {
-        for (unsigned int n=0; n<m_detail.size(); n++)
-        {
-            m_detail[n] = (int)((float)m_detail[n] * irr_driver->getLODMultiplier());
-        }
-        m_lod_distances_updated = true;
-    }
-
-    // The LoD levels are ordered from highest quality to lowest
-    for (unsigned int n=0; n<m_detail.size(); n++)
-    {
-        // Display this level if close enough.
-        // If a high-level of detail would only be triggered from too close,
-        // and there are lower levels available, skip it completely.
-        // It's better to display a low level than to have the high-level pop suddenly.
-        if (squared_dist < m_detail[n] &&
-            ((n + 1 >= m_detail.size()) || (m_min_switch_distance < m_detail[n])))
-        {
-            m_current_level = n;
-            return n;
-        }
-    }
-    m_current_level = -1;
-    return -1;
+    // Dedicated servers have no viewpoint. Keep the lowest-detail node so
+    // scene-backed collision metadata remains available without a camera.
+    m_current_level = (int)m_detail.size() - 1;
+    return m_current_level;
 }  // getLevel
 
 // ---------------------------------------------------------------------------

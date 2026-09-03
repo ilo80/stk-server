@@ -19,7 +19,7 @@
 #include "network/event.hpp"
 
 #include "network/crypto.hpp"
-#include "network/protocols/client_lobby.hpp"
+#include "network/protocols/lobby_protocol.hpp"
 #include "network/stk_peer.hpp"
 #include "utils/log.hpp"
 #include "utils/time.hpp"
@@ -69,9 +69,7 @@ Event::Event(ENetEvent* event, std::shared_ptr<STKPeer> peer)
             throw std::runtime_error("Invalid packet before validation.");
         }
 
-        auto cl = LobbyProtocol::get<ClientLobby>();
-        if (event->channelID == EVENT_CHANNEL_UNENCRYPTED && (!cl ||
-            (cl && !cl->waitingForServerRespond())))
+        if (event->channelID == EVENT_CHANNEL_UNENCRYPTED)
         {
             throw std::runtime_error("Unencrypted content at wrong state.");
         }
@@ -104,4 +102,3 @@ Event::~Event()
 {
     delete m_data;
 }   // ~Event
-

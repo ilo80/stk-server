@@ -53,8 +53,7 @@ private:
     std::unique_ptr<ParticleEmitter> m_sky_particles_emitter;
 #endif
 
-    /** The index of the camera attached to the kart for this controller. The
-     *  camera object is managed in the Camera class, so no need to free it. */
+    /** Legacy rendering slot used by guarded visual-effect code. */
     int  m_camera_index;
 
     int m_last_crash;

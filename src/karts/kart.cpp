@@ -25,9 +25,6 @@
 #include "challenges/unlock_manager.hpp"
 #include "config/player_manager.hpp"
 #include "config/user_config.hpp"
-#include "font/bold_face.hpp"
-#include "font/font_manager.hpp"
-#include "graphics/camera/camera.hpp"
 #include "graphics/central_settings.hpp"
 #include "graphics/explosion.hpp"
 #include "graphics/irr_driver.hpp"
@@ -38,9 +35,7 @@
 #include "graphics/shadow.hpp"
 #include "graphics/skid_marks.hpp"
 #include "graphics/slip_stream.hpp"
-#include "graphics/stk_text_billboard.hpp"
 #include "graphics/stars.hpp"
-#include "guiengine/scalable_font.hpp"
 #include "io/file_manager.hpp"
 #include "items/attachment.hpp"
 #include "items/item_manager.hpp"
@@ -68,7 +63,6 @@
 #include "modes/soccer_world.hpp"
 #include "network/compress_network_body.hpp"
 #include "network/network_config.hpp"
-#include "network/protocols/client_lobby.hpp"
 #include "network/race_event_manager.hpp"
 #include "network/rewind_info.hpp"
 #include "network/rewind_manager.hpp"
@@ -2056,18 +2050,6 @@ void Kart::handleMaterialGFX(float dt)
     if (material && isOnGround() && !material->isBelowSurface() &&
         !getKartAnimation()      && UserConfigParams::m_particles_effects > 1)
     {
-        // Make sure camera is reset if on ground, see #2916 and #4737
-        for (unsigned i = 0; i < Camera::getNumCameras(); i++)
-        {
-            if (material->isDriveReset())
-                break;
-            Camera *camera = Camera::getCamera(i);
-            if (camera->getKart() != this)
-                continue;
-            if (camera->getMode() == Camera::CM_FALLING)
-                camera->setMode(Camera::CM_NORMAL);
-        }   // for i in all cameras for this kart
-
         // Get the appropriate particle data depending on
         // wether the kart is skidding or driving.
         const ParticleKind* pk =
@@ -2088,35 +2070,6 @@ void Kart::handleMaterialGFX(float dt)
     // has the 'below surface' flag set. Detect if there is a surface
     // on top of the kart.
     // --------------------------------------------------------------
-    if (m_controller->isLocalPlayerController() && !hasFinishedRace())
-    {
-        bool falling = material && material->hasFallingEffect() && !m_flying;
-        if (falling)
-        {
-            m_falling_time -= dt;
-            if (m_falling_time < 0)
-                m_falling_time = 0;
-        }
-        else
-            m_falling_time = 0.35f;
-
-        for(unsigned int i=0; i<Camera::getNumCameras(); i++)
-        {
-            Camera *camera = Camera::getCamera(i);
-            if(camera->getKart()!=this) continue;
-
-            if (falling && m_falling_time <= 0)
-            {
-                camera->setMode(Camera::CM_FALLING);
-            }
-            else if (camera->getMode() != Camera::CM_NORMAL &&
-                     camera->getMode() != Camera::CM_REVERSE)
-            {
-                camera->setMode(Camera::CM_NORMAL);
-            }
-        }   // for i in all cameras for this kart
-    }   // camera != final camera
-
     if (UserConfigParams::m_particles_effects < 2)
         return;
 
@@ -3426,27 +3379,7 @@ btQuaternion Kart::getVisualRotation() const
  */
 void Kart::setOnScreenText(const core::stringw& text)
 {
-#ifndef SERVER_ONLY
-    if (GUIEngine::isNoGraphics())
-        return;
-        
-    BoldFace* bold_face = font_manager->getFont<BoldFace>();
-    STKTextBillboard* tb =
-        new STKTextBillboard(
-        GUIEngine::getSkin()->getColor("font::bottom"),
-        GUIEngine::getSkin()->getColor("font::top"),
-        getNode(), irr_driver->getSceneManager(), -1,
-        core::vector3df(0.0f, 1.5f, 0.0f),
-        core::vector3df(0.5f, 0.5f, 0.5f));
-    if (CVS->isGLSL())
-        tb->init(text, bold_face);
-    else
-        tb->initLegacy(text, bold_face);
-    tb->drop();
-    // No need to store the reference to the billboard scene node:
-    // It has one reference to the parent, and will get deleted
-    // when the parent is deleted.
-#endif
+    (void)text;
 }   // setOnScreenText
 
 // ------------------------------------------------------------------------

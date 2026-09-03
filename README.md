@@ -8,7 +8,8 @@ The repository currently provides the first safe boundary:
 - a CMake preset dedicated to that build;
 - a physically pruned source tree without client renderer and audio backends,
   local input devices, mobile and console ports, GUI, cutscene, local demo,
-  profiling, tutorial, and packaging implementations;
+  profiling, tutorial, client connection protocols, cameras, font rendering,
+  graphical debug tools, and packaging implementations;
 - a reproducible asset assembler that keeps simulation data and removes visual/audio media;
 - a content-addressed manifest for every generated runtime package.
 

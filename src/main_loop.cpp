@@ -44,7 +44,6 @@
 #endif
 #include "network/network_config.hpp"
 #include "network/network_timer_synchronizer.hpp"
-#include "network/protocols/client_lobby.hpp"
 #include "network/protocols/game_protocol.hpp"
 #include "network/protocol_manager.hpp"
 #include "network/race_event_manager.hpp"
@@ -378,9 +377,6 @@ void MainLoop::updateRace(int ticks, bool fast_forward)
  *      - update physics, i.e. taking the current steering and updating
  *        the bullet raycast vehicle with that data. The settings are actually
  *        only used in the next frame when the physics are updated.
- *    - Updates all cameras via `Camera::update()`. The camera position and
- *      rotation is adjusted according to the position etc of the kart (and
- *      special circumstances like rescue, falling).
  *    - Updates all projectiles using the projectile manager. Some of the
  *      projectiles are mostly handled by the physics (e.g. a cake will mainly
  *      check if it's out of bounds), others (like basket ball) do all
@@ -477,15 +473,6 @@ void MainLoop::run()
         if ((STKHost::existHost() && STKHost::get()->requestedShutdown()) ||
             m_request_abort)
         {
-#ifndef SERVER_ONLY
-            bool was_lan = NetworkConfig::get()->isLAN();
-#endif
-            std::shared_ptr<Server> rejoin_server;
-            if (auto cl = LobbyProtocol::get<ClientLobby>())
-            {
-                if (cl->getJoinedServer()->reconnectWhenQuitLobby())
-                    rejoin_server = cl->getJoinedServer();
-            }
             bool exist_host = STKHost::existHost();
             core::stringw msg = _("Server connection timed out.");
 
@@ -547,23 +534,7 @@ void MainLoop::run()
                         NetworkConfig::get()->getResetScreens().data());
                     MessageQueue::add(MessageQueue::MT_ERROR, msg);
                 }
-                if (rejoin_server)
-                {
-#ifndef SERVER_ONLY
-                    if (was_lan)
-                        NetworkConfig::get()->setIsLAN();
-                    else
-                        NetworkConfig::get()->setIsWAN();
-                    NetworkConfig::get()->setIsServer(false);
-                    ServerSelection::getInstance()->push();
-                    rejoin_server->setReconnectWhenQuitLobby(false);
-                    new ServerInfoDialog(rejoin_server);
-#else
-                    NetworkConfig::get()->unsetNetworking();
-#endif
-                }
-                else
-                    NetworkConfig::get()->unsetNetworking();
+                NetworkConfig::get()->unsetNetworking();
             }
 
             if (m_request_abort)

@@ -27,8 +27,6 @@
 #include "config/player_manager.hpp"
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
-#include "graphics/camera/camera_end.hpp"
-#include "graphics/camera/camera_normal.hpp"
 #include "graphics/CBatchingMesh.hpp"
 #include "graphics/central_settings.hpp"
 #include "graphics/cpu_particle_manager.hpp"
@@ -1934,7 +1932,6 @@ void Track::loadTrackModel(bool reverse_track, unsigned int mode_id)
 #endif
     }
 
-    CameraEnd::clearEndCameras();
     m_minimap_invert_x_z   = false;
     m_sky_type             = SKY_NONE;
     m_track_object_manager = new TrackObjectManager();
@@ -2492,14 +2489,6 @@ void Track::loadObjects(const XMLNode* root, const std::string& path,
         else if (name == "sky-dome" || name == "sky-box" || name == "sky-color")
         {
             handleSky(*node, path);
-        }
-        else if (name == "end-cameras")
-        {
-            CameraEnd::readEndCamera(*node);
-        }
-        else if (name == "tv-cameras")
-        {
-            CameraNormal::readTVCameras(*node);
         }
         else if (name == "light")
         {

@@ -16,7 +16,6 @@
 //  along with this program; if not, write to the Free Software
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
-#include "graphics/camera/camera_fps.hpp"
 #include "karts/controller/ghost_controller.hpp"
 #include "karts/controller/kart_control.hpp"
 #include "modes/world.hpp"
@@ -47,25 +46,6 @@ void GhostController::update(int ticks)
             m_current_index++;
         }
     }
-
-    // Watching replay use only
-    for(unsigned int i=0; i<Camera::getNumCameras(); i++)
-    {
-        Camera *camera = Camera::getCamera(i);
-        if(camera->getKart()!=m_kart) continue;
-        if (camera->getType() != Camera::CM_TYPE_END)
-        {
-            if (m_controls->getLookBack())
-            {
-                camera->setMode(Camera::CM_REVERSE);
-            }
-            else
-            {
-                if (camera->getMode() == Camera::CM_REVERSE)
-                    camera->setMode(Camera::CM_NORMAL);
-            }
-        }   // if camera mode != END
-    }   // for i in all cameras
 
 }   // update
 

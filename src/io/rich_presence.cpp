@@ -15,7 +15,6 @@
 #define STK_UTF8_GETTEXT 1
 #include "utils/translation.hpp"
 #undef STK_UTF8_GETTEXT
-#include "network/protocols/client_lobby.hpp"
 #include "network/protocols/lobby_protocol.hpp"
 #include "network/server.hpp"
 #include "online/request_manager.hpp"
@@ -481,14 +480,6 @@ void RichPresence::update(bool force)
         track = track_manager->getTrack(trackId);
         if (track)
             trackName = StringUtils::wideToUtf8(track->getName());
-    }
-
-    auto protocol = LobbyProtocol::get<ClientLobby>();
-    if (protocol != nullptr && protocol.get()->getJoinedServer() != nullptr)
-    {
-        trackName.append(" - ");
-        trackName.append(StringUtils::wideToUtf8(
-            protocol.get()->getJoinedServer().get()->getName()));
     }
 
     HardwareStats::Json assets;

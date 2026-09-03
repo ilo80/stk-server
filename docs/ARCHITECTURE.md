@@ -34,9 +34,12 @@ wholly disabled by `SERVER_ONLY`, including renderer backends, image codecs,
 audio backends, menus, dialogs, widgets, skins, cutscenes, race overlays,
 the graphical rescue referee, local input-device implementations, and local
 demo, profiling, and tutorial modes. The shared input action enumeration stays
-part of the simulation and wire-protocol boundary. Small server adapters
-preserve the shared state and notification interfaces without constructing a
-GUI. It also omits
+part of the simulation and wire-protocol boundary. Outgoing client connection
+and lobby protocols, cameras, font rasterization, text billboards, and the
+graphical debug menu are also absent. Incoming peer connection and server lobby
+protocols remain part of the dedicated networking boundary. Small server
+adapters preserve the shared state and notification interfaces without
+constructing a GUI. It also omits
 client-only third-party libraries, runtime data, mobile and console ports, and
 packaging tools. Irrlicht's built-in GUI environment and widget implementations
 are disabled in the headless library. Mesh, material, and scene implementations

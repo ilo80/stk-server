@@ -17,7 +17,6 @@
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "karts/controller/network_ai_controller.hpp"
-#include "graphics/camera/camera.hpp"
 #include "guiengine/engine.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/controller/kart_control.hpp"
@@ -37,10 +36,7 @@ NetworkAIController::NetworkAIController(AbstractKart *kart,
 {
     m_ai_controller = ai;
     m_ai_controls = new KartControl;
-    // We only need camera for real AI instance for debugging view
-    if (!GUIEngine::isNoGraphics() &&
-        NetworkConfig::get()->isNetworkAIInstance())
-        Camera::createCamera(kart, local_player_id);
+    (void)local_player_id;
     ai->setControls(m_ai_controls);
 }   // NetworkAIController
 

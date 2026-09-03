@@ -24,8 +24,6 @@
 #include "config/player_manager.hpp"
 #include "challenges/unlock_manager.hpp"
 #include "config/user_config.hpp"
-#include "graphics/camera/camera.hpp"
-#include "graphics/camera/camera_normal.hpp"
 #include "graphics/central_settings.hpp"
 #include "graphics/irr_driver.hpp"
 #include "graphics/material.hpp"
@@ -55,7 +53,6 @@
 #include "modes/tutorial_utils.hpp"
 #endif
 #include "network/child_loop.hpp"
-#include "network/protocols/client_lobby.hpp"
 #include "network/network_config.hpp"
 #include "network/rewind_manager.hpp"
 #include "network/stk_host.hpp"
@@ -138,7 +135,6 @@ World::World() : WorldStatus()
     m_schedule_exit_race = false;
     m_schedule_tutorial  = false;
     m_is_network_world   = false;
-    m_restart_camera        = false;
 
     m_stop_music_when_dialog_open = true;
 
@@ -286,22 +282,6 @@ void World::init()
         Weather::getInstance<Weather>();   // create Weather instance
     }
 
-    if (Camera::getNumCameras() == 0)
-    {
-        auto cl = LobbyProtocol::get<ClientLobby>();
-        if ((NetworkConfig::get()->isServer() &&
-            !GUIEngine::isNoGraphics()) ||
-            RaceManager::get()->isWatchingReplay() ||
-            (cl && cl->isSpectator()))
-        {
-            // In case that the server is running with gui, watching replay or
-            // spectating the game, create a camera and attach it to the first
-            // kart.
-            Camera::createCamera(World::getWorld()->getKart(0), 0);
-
-        }   // if server with graphics of is watching replay
-    } // if getNumCameras()==0
-
     const unsigned int kart_amount = (unsigned int)m_karts.size();
     for (unsigned int i = 0; i < kart_amount; i++)
         initTeamArrows(m_karts[i].get());
@@ -399,9 +379,6 @@ void World::reset(bool restart)
         }
     }
 
-    if (!GUIEngine::isNoGraphics())
-        Camera::resetAllCameras();
-
     if(RaceManager::get()->hasGhostKarts())
         ReplayPlay::get()->reset();
 
@@ -410,10 +387,6 @@ void World::reset(bool restart)
     ProjectileManager::get()->cleanup();
     resetAllKarts();
 
-    if (restart)
-    {
-        m_restart_camera = true;
-    }
     // Note: track reset must be called after all karts exist, since check
     // objects need to allocate data structures depending on the number
     // of karts.
@@ -678,9 +651,6 @@ World::~World()
     RaceManager::get()->setTimeTarget(0.0f);
     RaceManager::get()->setSpareTireKartNum(0);
 
-    if (!GUIEngine::isNoGraphics())
-        Camera::removeAllCameras();
-
     // In case that the track is not found, Physics was not instantiated,
     // but kill handles this correctly.
     Physics::destroy();
@@ -902,15 +872,6 @@ void World::resetAllKarts()
         (*i)->kartIsInRestNow();
     }
 
-    // Initialise the cameras, now that the correct kart positions are set
-    if (!GUIEngine::isNoGraphics())
-    {
-        for(unsigned int i=0; i<Camera::getNumCameras(); i++)
-        {
-            Camera* cam = Camera::getCamera(i);
-            cam->setInitialTransform();
-        }
-    }
 }   // resetAllKarts
 
 // ----------------------------------------------------------------------------
@@ -1117,14 +1078,6 @@ void World::scheduleTutorial()
  */
 void World::updateGraphics(float dt)
 {
-    if (auto cl = LobbyProtocol::get<ClientLobby>())
-    {
-        // Reset all smooth network body of rewinders so the rubber band effect
-        // of moveable does not exist during firstly live join.
-        if (cl->hasLiveJoiningRecently())
-            RewindManager::get()->resetSmoothNetworkBody();
-    }
-
     PROFILER_PUSH_CPU_MARKER("World::update (weather)", 0x80, 0x7F, 0x00);
     if (UserConfigParams::m_particles_effects > 1 && Weather::getInstance())
     {
@@ -1142,11 +1095,6 @@ void World::updateGraphics(float dt)
             m_karts[i]->updateGraphics(dt);
         }
     }
-
-    PROFILER_PUSH_CPU_MARKER("World::updateGraphics (camera)", 0x60, 0x7F, 0);
-    for (unsigned int i = 0; i < Camera::getNumCameras(); i++)
-        Camera::getCamera(i)->update(dt);
-    PROFILER_POP_CPU_MARKER();
 
     Scripting::ScriptEngine *script_engine =
         Scripting::ScriptEngine::getInstance();
@@ -1178,16 +1126,6 @@ void World::update(int ticks)
         printf("%i\n",irr_driver->getVideoDriver()->getFPS());
     }
 #endif
-
-    if (m_restart_camera)
-    {
-        m_restart_camera = false;
-        for(unsigned int i=0; i<Camera::getNumCameras(); i++)
-        {
-            Camera* cam = Camera::getCamera(i);
-            dynamic_cast<CameraNormal*>(cam)->restart();
-        }
-    }
 
     PROFILER_PUSH_CPU_MARKER("World::update (sub-updates)", 0x20, 0x7F, 0x00);
     WorldStatus::update(ticks);
@@ -1418,50 +1356,21 @@ AbstractKart *World::getPlayerKart(unsigned int n) const
  */
 AbstractKart *World::getLocalPlayerKart(unsigned int n) const
 {
-    if(n>=Camera::getNumCameras()) return NULL;
-    return Camera::getCamera(n)->getKart();
+    (void)n;
+    return NULL;
 }   // getLocalPlayerKart
 
 //-----------------------------------------------------------------------------
 /** Remove (eliminate) a kart from the race */
 void World::eliminateKart(int kart_id, bool notify_of_elimination)
 {
+    (void)notify_of_elimination;
     assert(kart_id < (int)m_karts.size());
     AbstractKart *kart = m_karts[kart_id].get();
     if (kart->isGhostKart()) return;
 
-    // Display a message about the eliminated kart in the race gui
-    if (m_race_gui && notify_of_elimination)
-    {
-        for(unsigned int i=0; i<Camera::getNumCameras(); i++)
-        {
-            Camera *camera = Camera::getCamera(i);
-            if(camera->getKart()==kart)
-                m_race_gui->addMessage(_("You have been eliminated!"), kart,
-                                       2.0f);
-            else
-            {
-                // Store the temporary string because clang would mess this up
-                // (remove the stringw before the wchar_t* is used).
-                const core::stringw &kart_name = kart->getController()->getName();
-                m_race_gui->addMessage(_("'%s' has been eliminated.",
-                                       kart_name),
-                                       camera->getKart(),
-                                       2.0f);
-            }
-        }  // for i < number of cameras
-    }   // if notify_of_elimination
-
     if(kart->getController()->isLocalPlayerController())
     {
-        for(unsigned int i=0; i<Camera::getNumCameras(); i++)
-        {
-            // Change the camera so that it will be attached to the leader
-            // and facing backwards.
-            Camera *camera = Camera::getCamera(i);
-            if(camera->getKart()==kart)
-                camera->setMode(Camera::CM_LEADER_MODE);
-        }
         m_eliminated_players++;
     }
 

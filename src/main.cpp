@@ -211,8 +211,6 @@ extern "C" {
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
 #include "font/font_manager.hpp"
-#include "graphics/camera/camera.hpp"
-#include "graphics/camera/camera_debug.hpp"
 #include "graphics/central_settings.hpp"
 #include "graphics/graphical_presets.hpp"
 #include "graphics/graphics_restrictions.hpp"
@@ -249,15 +247,10 @@ extern "C" {
 #include "modes/demo_world.hpp"
 #include "modes/profile_world.hpp"
 #endif
-#include "network/protocols/connect_to_server.hpp"
-#include "network/protocols/client_lobby.hpp"
 #include "network/protocols/server_lobby.hpp"
 #include "network/network.hpp"
 #include "network/network_config.hpp"
 #include "network/network_string.hpp"
-#include "network/protocols/connect_to_server.hpp"
-#include "network/protocols/client_lobby.hpp"
-#include "network/protocols/server_lobby.hpp"
 #include "network/race_event_manager.hpp"
 #include "network/rewind_manager.hpp"
 #include "network/rewind_queue.hpp"
@@ -1490,68 +1483,6 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
     if (CommandLine::has("--server-ai", &ai_num))
         NetworkConfig::get()->setNumFixedAI(ai_num);
 
-    std::string addr;
-    bool has_addr = CommandLine::has("--connect-now", &addr);
-    if (has_addr)
-    {
-        NetworkConfig::get()->setIsServer(false);
-        if (CommandLine::has("--network-ai", &n))
-        {
-            // We need an existing current player
-            PlayerManager::get()->enforceCurrentPlayer();
-            NetworkConfig::get()->setNetworkAIInstance(true);
-            PlayerManager::get()->createGuestPlayers(n);
-            for (int i = 0; i < n; i++)
-            {
-                NetworkConfig::get()->addNetworkPlayer(
-                    NULL, PlayerManager::get()->getPlayer(i),
-                    HANDICAP_NONE);
-            }
-        }
-        else
-        {
-            NetworkConfig::get()->addNetworkPlayer(
-#ifdef SERVER_ONLY
-                NULL,
-#else
-                input_manager->getDeviceManager()->getLatestUsedDevice(),
-#endif
-                PlayerManager::getCurrentPlayer(), HANDICAP_NONE);
-        }
-        SocketAddress server_addr(addr);
-        if (server_addr.getIP() == 0 && !server_addr.isIPv6())
-        {
-            Log::error("Main", "Invalid server address: %s", addr.c_str());
-            cleanSuperTuxKart();
-            return false;
-        }
-        SocketAddress ipv4_addr = server_addr;
-        if (server_addr.isIPv6())
-            ipv4_addr.setIP(0);
-        auto server = std::make_shared<UserDefinedServer>(
-            StringUtils::utf8ToWide(addr), ipv4_addr,
-            !server_password.empty());
-        if (server_addr.isIPv6())
-        {
-            server->setIPV6Address(server_addr);
-            server->setIPV6Connection(true);
-        }
-        NetworkConfig::get()->doneAddingNetworkPlayers();
-        if (server_id != 0)
-        {
-            NetworkConfig::get()->setIsWAN();
-            server->setServerId(server_id);
-            server->setSupportsEncryption(true);
-        }
-        else
-            NetworkConfig::get()->setIsLAN();
-        STKHost::create();
-        if (!GUIEngine::isNoGraphics())
-            NetworkingLobby::getInstance()->setJoinedServer(server);
-        else if (NetworkConfig::get()->isClient())
-            std::make_shared<ConnectToServer>(server)->requestStart();
-    }
-
     if (NetworkConfig::get()->isServer())
     {
         PlayerManager::get()->enforceCurrentPlayer();
@@ -2727,8 +2658,6 @@ int main(int argc, char *argv[])
 
     if (STKHost::existHost())
         STKHost::get()->shutdown();
-    ClientLobby::destroyBackgroundDownload();
-
     cleanSuperTuxKart();
     NetworkConfig::destroy();
 
@@ -2966,9 +2895,6 @@ void runUnitTests()
 
     Log::info("UnitTest", "Arena Graph");
     ArenaGraph::unitTesting();
-
-    Log::info("UnitTest", "Fonts for translation");
-    font_manager->unitTesting();
 
     Log::info("UnitTest", "RewindQueue");
     RewindQueue::unitTesting();

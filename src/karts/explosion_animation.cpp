@@ -19,7 +19,6 @@
 #include "karts/explosion_animation.hpp"
 
 #include "audio/sfx_manager.hpp"
-#include "graphics/camera/camera.hpp"
 #include "graphics/stars.hpp"
 #include "guiengine/engine.hpp"
 #include "items/attachment.hpp"
@@ -27,7 +26,6 @@
 #include "karts/kart_properties.hpp"
 #include "modes/follow_the_leader.hpp"
 #include "network/network_string.hpp"
-#include "network/protocols/client_lobby.hpp"
 #include "race/race_manager.hpp"
 #include "tracks/track.hpp"
 #include "mini_glm.hpp"
@@ -163,17 +161,6 @@ ExplosionAnimation::~ExplosionAnimation()
     {
         m_kart->getBody()->setLinearVelocity(btVector3(0,0,0));
         m_kart->getBody()->setAngularVelocity(btVector3(0,0,0));
-        // Don't reset spectate camera
-        auto cl = LobbyProtocol::get<ClientLobby>();
-        if (!GUIEngine::isNoGraphics() && (!cl || !cl->isSpectator()))
-        {
-            for (unsigned i = 0; i < Camera::getNumCameras(); i++)
-            {
-                Camera *camera = Camera::getCamera(i);
-                if (camera->getType() != Camera::CM_TYPE_END)
-                    camera->setMode(Camera::CM_NORMAL);
-            }
-        }
     }
 }   // ~ExplosionAnimation
 

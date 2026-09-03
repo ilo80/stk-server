@@ -20,12 +20,8 @@
 
 #include "animations/three_d_animation.hpp"
 #include "config/user_config.hpp"
-#include "font/digit_face.hpp"
-#include "font/font_manager.hpp"
 #include "graphics/central_settings.hpp"
 #include "graphics/irr_driver.hpp"
-#include "graphics/stk_text_billboard.hpp"
-#include "guiengine/scalable_font.hpp"
 #include "items/item_manager.hpp"
 #include "modes/world.hpp"
 #include "scriptengine/property_animator.hpp"
@@ -107,23 +103,8 @@ namespace Scripting
 
         void createTextBillboard(std::string* text, SimpleVec3* location)
         {
-            core::stringw wtext = StringUtils::utf8ToWide(*text);
-            DigitFace* digit_face = font_manager->getFont<DigitFace>();
-            core::vector3df xyz(location->getX(), location->getY(), location->getZ());
-#ifndef SERVER_ONLY
-            STKTextBillboard* tb = new STKTextBillboard(
-                GUIEngine::getSkin()->getColor("font::bottom"),
-                GUIEngine::getSkin()->getColor("font::top"),
-                irr_driver->getSceneManager()->getRootSceneNode(),
-                irr_driver->getSceneManager(), -1, xyz,
-                core::vector3df(1.5f, 1.5f, 1.5f));
-            if (CVS->isGLSL())
-                tb->init(wtext.c_str(), digit_face);
-            else
-                tb->initLegacy(wtext.c_str(), digit_face);
-            ::Track::getCurrentTrack()->addNode(tb);
-            tb->drop();
-#endif
+            (void)text;
+            (void)location;
         }
 
         /** Function for re-enable a trigger after a specific timeout*/

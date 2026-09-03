@@ -20,7 +20,6 @@
 #include "audio/music_manager.hpp"
 #include "challenges/unlock_manager.hpp"
 #include "config/user_config.hpp"
-#include "graphics/camera/camera.hpp"
 #include "items/powerup_manager.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/controller/controller.hpp"
@@ -176,20 +175,6 @@ void FollowTheLeaderRace::countdownReachedZero()
         // Time doesn't make any sense in FTL (and it is not displayed)
         kart->finishedRace(m_last_eliminated_time);
 
-        // Move any camera for this kart to the leader, facing backwards,
-        // so that the eliminated player has something to watch.
-        if (RaceManager::get()->getNumPlayers() > 1)
-        {
-            for(unsigned int i=0; i<Camera::getNumCameras(); i++)
-            {
-                Camera *camera = Camera::getCamera(i);
-                if(camera->getKart()==kart)
-                {
-                    camera->setMode(Camera::CM_LEADER_MODE);
-                    camera->setKart(getKart(0));
-                }
-            }   // for i<number of cameras
-        }
     }   // if kart to eliminate exists
 
     // almost over, use fast music
