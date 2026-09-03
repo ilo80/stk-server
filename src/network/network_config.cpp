@@ -19,7 +19,10 @@
 #include "network/network_config.hpp"
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
+#ifndef SERVER_ONLY
 #include "input/device_manager.hpp"
+#include "input/input_manager.hpp"
+#endif
 #include "modes/world.hpp"
 #include "network/network.hpp"
 #include "network/network_string.hpp"
@@ -264,6 +267,7 @@ void NetworkConfig::clearActivePlayersForClient() const
     if (!isClient())
         return;
     StateManager::get()->resetActivePlayers();
+#ifndef SERVER_ONLY
     if (input_manager)
     {
         input_manager->getDeviceManager()->setAssignMode(NO_ASSIGN);
@@ -271,6 +275,7 @@ void NetworkConfig::clearActivePlayersForClient() const
         input_manager->setMasterPlayerOnly(false);
         input_manager->getDeviceManager()->clearLatestUsedDevice();
     }
+#endif
 }   // clearActivePlayersForClient
 
 // ----------------------------------------------------------------------------

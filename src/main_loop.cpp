@@ -34,7 +34,9 @@
 #include "guiengine/message_queue.hpp"
 #include "guiengine/modaldialog.hpp"
 #include "guiengine/screen_keyboard.hpp"
+#ifndef SERVER_ONLY
 #include "input/input_manager.hpp"
+#endif
 #include "modes/linear_world.hpp"
 #include "modes/world.hpp"
 #ifndef SERVER_ONLY
@@ -589,7 +591,9 @@ void MainLoop::run()
                 PROFILER_POP_CPU_MARKER();
 
                 PROFILER_PUSH_CPU_MARKER("Input/GUI", 0x7F, 0x00, 0x00);
+#ifndef SERVER_ONLY
                 input_manager->update(frame_duration);
+#endif
                 GUIEngine::update(frame_duration);
                 PROFILER_POP_CPU_MARKER();
                 if (!m_download_assets)

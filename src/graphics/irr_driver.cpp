@@ -1095,8 +1095,10 @@ void IrrDriver::applyResolutionSettings(bool recreate_device)
     delete powerup_manager;
     powerup_manager = NULL;
     ParticleKindManager::get()->cleanup();
+#ifndef SERVER_ONLY
     delete input_manager;
     input_manager = NULL;
+#endif
     delete font_manager;
     font_manager = NULL;
     GUIEngine::clear();
@@ -1151,6 +1153,7 @@ void IrrDriver::applyResolutionSettings(bool recreate_device)
         SP::loadShaders();
 
     font_manager = new FontManager(); // Fonts are loaded in GUIEngine::init
+#ifndef SERVER_ONLY
     input_manager = new InputManager();
     input_manager->setMode(InputManager::MENU);
     // Input manager set first so it recieves SDL joystick event
@@ -1159,6 +1162,7 @@ void IrrDriver::applyResolutionSettings(bool recreate_device)
     // If not recreate device we need to add the previous joystick manually
     if (!recreate_device)
         input_manager->addJoystick();
+#endif
 
     setMaxTextureSize();
     material_manager = new MaterialManager();

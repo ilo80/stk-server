@@ -24,7 +24,9 @@
 
 #include "guiengine/abstract_top_level_container.hpp"
 #include "guiengine/skin.hpp"
+#ifndef SERVER_ONLY
 #include "input/input_manager.hpp"
+#endif
 #include "utils/leak_check.hpp"
 
 
@@ -99,7 +101,9 @@ namespace GUIEngine
         std::vector<ButtonWidget*> m_buttons;
         
         /** Remembered input mode that was used before keyboard creation */
+#ifndef SERVER_ONLY
         InputManager::InputDriverMode m_previous_mode;
+#endif
 
         void initButtons();
         void assignButtons(ButtonsType buttons_type);

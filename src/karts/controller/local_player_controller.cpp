@@ -28,7 +28,9 @@
 #include "graphics/irr_driver.hpp"
 #include "graphics/particle_emitter.hpp"
 #include "graphics/particle_kind.hpp"
+#ifndef SERVER_ONLY
 #include "input/input_manager.hpp"
+#endif
 #include "items/attachment.hpp"
 #include "items/item.hpp"
 #include "items/powerup.hpp"
@@ -51,9 +53,11 @@
 #include "utils/string_utils.hpp"
 #include "utils/translation.hpp"
 
+#ifndef SERVER_ONLY
 #include "input/device_manager.hpp"
 #include "input/gamepad_device.hpp"
 #include "input/sdl_controller.hpp"
+#endif
 
 #include "LinearMath/btTransform.h"
 

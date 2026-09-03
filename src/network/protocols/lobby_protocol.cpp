@@ -19,8 +19,10 @@
 
 #include "network/protocols/lobby_protocol.hpp"
 
+#ifndef SERVER_ONLY
 #include "input/input_manager.hpp"
 #include "input/device_manager.hpp"
+#endif
 #include "guiengine/engine.hpp"
 #include "guiengine/message_queue.hpp"
 #include "guiengine/modaldialog.hpp"
@@ -85,12 +87,14 @@ void LobbyProtocol::loadWorld()
 
     // Make sure that if there is only a single local player this player can
     // use all input devices.
+#ifndef SERVER_ONLY
     StateManager::ActivePlayer *ap = RaceManager::get()->getNumLocalPlayers()>1
                                    ? NULL
                                    : StateManager::get()->getActivePlayer(0);
     // We only need to use input manager in main process
     if (m_process_type == PT_MAIN)
         input_manager->getDeviceManager()->setSinglePlayer(ap);
+#endif
 
     // Load the actual world.
     m_game_setup->loadWorld();

@@ -11,6 +11,7 @@ if(SERVER_ONLY)
     # implementations.
     list(FILTER STK_SOURCES EXCLUDE REGEX "^src/states_screens/.+\\.cpp$")
     list(FILTER STK_SOURCES EXCLUDE REGEX "^src/guiengine/.+\\.cpp$")
+    list(FILTER STK_SOURCES EXCLUDE REGEX "^src/input/.+\\.cpp$")
     list(REMOVE_ITEM STK_SOURCES
         src/modes/demo_world.cpp
         src/modes/profile_world.cpp

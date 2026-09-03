@@ -26,8 +26,10 @@
 #include "guiengine/modaldialog.hpp"
 #include "guiengine/screen.hpp"
 #include "guiengine/screen_keyboard.hpp"
+#ifndef SERVER_ONLY
 #include "input/input_device.hpp"
 #include "input/input_manager.hpp"
+#endif
 #include "main_loop.hpp"
 #include "modes/world.hpp"
 #ifndef SERVER_ONLY
@@ -200,6 +202,9 @@ void StateManager::escapePressed()
 
 void StateManager::onGameStateChange(GameState new_state)
 {
+#ifdef SERVER_ONLY
+    return;
+#else
     if (GUIEngine::isNoGraphics())
         return;
 
@@ -225,6 +230,7 @@ void StateManager::onGameStateChange(GameState new_state)
             }
         }
     }
+#endif
 }   // onGameStateChange
 
 // ----------------------------------------------------------------------------
@@ -311,10 +317,14 @@ void StateManager::ActivePlayer::setDevice(InputDevice* device)
 #endif
 
     // unset player from previous device he was assigned to, if any
+#ifndef SERVER_ONLY
     if (m_device != NULL) m_device->setPlayer(NULL);
+#endif
 
     m_device = device;
 
     // inform the devce of its new owner
+#ifndef SERVER_ONLY
     if (device != NULL) device->setPlayer(this);
+#endif
 }   // setDevice

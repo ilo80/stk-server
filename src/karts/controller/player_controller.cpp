@@ -20,7 +20,6 @@
 #include "karts/controller/player_controller.hpp"
 
 #include "config/user_config.hpp"
-#include "input/input_manager.hpp"
 #include "items/attachment.hpp"
 #include "items/item.hpp"
 #include "items/powerup.hpp"

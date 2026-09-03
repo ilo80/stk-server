@@ -28,8 +28,11 @@
 #include "guiengine/modaldialog.hpp"
 #include "guiengine/message_queue.hpp"
 #include "guiengine/screen_keyboard.hpp"
+#ifndef SERVER_ONLY
 #include "input/device_manager.hpp"
 #include "input/input_device.hpp"
+#include "input/input_manager.hpp"
+#endif
 #include "io/file_manager.hpp"
 #include "items/network_item_manager.hpp"
 #include "items/powerup_manager.hpp"
@@ -369,7 +372,9 @@ void ClientLobby::addAllPlayers(Event* event)
     }
 
     // Switch to assign mode in case a player hasn't chosen any karts
+#ifndef SERVER_ONLY
     input_manager->getDeviceManager()->setAssignMode(ASSIGN);
+#endif
 }   // addAllPlayers
 
 //-----------------------------------------------------------------------------
@@ -1125,14 +1130,16 @@ void ClientLobby::startSelection(Event* event)
         skip_kart_screen = true;
     if (skip_kart_screen)
     {
+#ifndef SERVER_ONLY
         input_manager->setMasterPlayerOnly(true);
+#endif
         for (auto& p : NetworkConfig::get()->getNetworkPlayers())
         {
             StateManager::get()
                 ->createActivePlayer(std::get<1>(p), std::get<0>(p));
         }
-        input_manager->getDeviceManager()->setAssignMode(ASSIGN);
 #ifndef SERVER_ONLY
+        input_manager->getDeviceManager()->setAssignMode(ASSIGN);
         NetworkingLobby::getInstance()->setAssignedPlayers(true);
 #endif
     }
@@ -1656,6 +1663,9 @@ void ClientLobby::changeSpectateTarget(PlayerAction action, int value,
 // ----------------------------------------------------------------------------
 void ClientLobby::addSpectateHelperMessage() const
 {
+#ifdef SERVER_ONLY
+    return;
+#else
     auto& local_players = NetworkConfig::get()->getNetworkPlayers();
     if (local_players.empty())
         return;
@@ -1675,6 +1685,7 @@ void ClientLobby::addSpectateHelperMessage() const
     core::stringw msg = _("Press <%s> or <%s> to change the targeted player, "
         "<%s> or <%s> for the camera position.", left, right, back, accel);
     MessageQueue::add(MessageQueue::MT_GENERIC, msg);
+#endif
 }   // addSpectateHelperMessage
 
 // ----------------------------------------------------------------------------

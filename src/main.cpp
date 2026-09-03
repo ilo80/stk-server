@@ -225,10 +225,12 @@ extern "C" {
 #include "guiengine/event_handler.hpp"
 #include "guiengine/dialog_queue.hpp"
 #include "guiengine/message_queue.hpp"
+#ifndef SERVER_ONLY
 #include "input/device_manager.hpp"
 #include "input/input_manager.hpp"
 #include "input/keyboard_device.hpp"
 #include "input/wiimote_manager.hpp"
+#endif
 #include "io/file_manager.hpp"
 #include "items/attachment_manager.hpp"
 #include "items/item_manager.hpp"
@@ -512,6 +514,7 @@ void handleEasterEarMode()
 /** This function sets up all data structure for an immediate race start.
  *  It is used when the -N or -R command line options are used.
  */
+#ifndef SERVER_ONLY
 void setupRaceStart()
 {
     // Skip the start screen. This esp. means that no login screen is
@@ -571,6 +574,7 @@ void setupRaceStart()
     // is read.
     input_manager->getDeviceManager()->setAssignMode(ASSIGN);
 }   // setupRaceStart
+#endif
 
 // ----------------------------------------------------------------------------
 /** Prints help for command line options to stdout.
@@ -1507,7 +1511,11 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
         else
         {
             NetworkConfig::get()->addNetworkPlayer(
+#ifdef SERVER_ONLY
+                NULL,
+#else
                 input_manager->getDeviceManager()->getLatestUsedDevice(),
+#endif
                 PlayerManager::getCurrentPlayer(), HANDICAP_NONE);
         }
         SocketAddress server_addr(addr);
@@ -1989,13 +1997,13 @@ void initRest()
     font_manager = new FontManager(); // Fonts are loaded in GUIEngine::init
 #endif
 
+#ifndef SERVER_ONLY
     input_manager = new InputManager();
 #ifdef __SWITCH__
     input_manager->addJoystick();
 #endif
     // Get into menu mode initially.
     input_manager->setMode(InputManager::MENU);
-#ifndef SERVER_ONLY
     // Init GUI
     IrrlichtDevice* device = irr_driver->getDevice();
     video::IVideoDriver* driver = device->getVideoDriver();
@@ -2617,12 +2625,14 @@ int main(int argc, char *argv[])
 #endif
             askForInternetPermission();
         }
+#ifndef SERVER_ONLY
         else
         {
             setupRaceStart();
             // Go straight to the race
             StateManager::get()->enterGameState();
         }
+#endif
 
         // Reset the story mode timer before going in the main loop
         // as it needs to be able to run continuously
@@ -2707,11 +2717,13 @@ int main(int argc, char *argv[])
     // If the window was closed in the middle of a race, remove players,
     // so we don't crash later when StateManager tries to access input devices.
     StateManager::get()->resetActivePlayers();
+#ifndef SERVER_ONLY
     if (input_manager)
     {
         delete input_manager;
         input_manager = NULL;
     }
+#endif
 
     if (STKHost::existHost())
         STKHost::get()->shutdown();

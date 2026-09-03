@@ -32,9 +32,11 @@ The profile is named `headless-compatible-v3`. It is intentionally conservative 
 The repository no longer ships translation units whose implementations are
 wholly disabled by `SERVER_ONLY`, including renderer backends, image codecs,
 audio backends, menus, dialogs, widgets, skins, cutscenes, race overlays,
-the graphical rescue referee, and local demo, profiling, and tutorial modes.
-Small server adapters preserve the shared state and notification interfaces
-without constructing a GUI. It also omits
+the graphical rescue referee, local input-device implementations, and local
+demo, profiling, and tutorial modes. The shared input action enumeration stays
+part of the simulation and wire-protocol boundary. Small server adapters
+preserve the shared state and notification interfaces without constructing a
+GUI. It also omits
 client-only third-party libraries, runtime data, mobile and console ports, and
 packaging tools. Mesh, material, and scene implementations remain where the
 simulation still depends on them.

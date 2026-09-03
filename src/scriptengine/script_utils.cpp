@@ -19,9 +19,6 @@
 #include "script_utils.hpp"
 
 #include "animations/three_d_animation.hpp"
-#include "input/device_manager.hpp"
-#include "input/input_device.hpp"
-#include "input/input_manager.hpp"
 #include "network/crypto.hpp"
 #include "network/network_config.hpp"
 #include "scriptengine/aswrappedcall.hpp"

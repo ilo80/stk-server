@@ -22,9 +22,11 @@
 #include "audio/sfx_manager.hpp"
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
+#ifndef SERVER_ONLY
 #include "input/device_manager.hpp"
 #include "input/input_manager.hpp"
 #include "input/multitouch_device.hpp"
+#endif
 #include "modes/soccer_world.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/explosion_animation.hpp"
@@ -221,6 +223,7 @@ void CameraNormal::getCameraSettings(Mode mode,
             *smoothing           = UserConfigParams::m_camera_forward_smooth_position != 0.
                                 || UserConfigParams::m_camera_forward_smooth_rotation != 0.;
             *cam_roll_angle      = 0.0f;
+#ifndef SERVER_ONLY
             if (UserConfigParams::m_multitouch_controls == MULTITOUCH_CONTROLS_GYROSCOPE)
             {
                 MultitouchDevice* device = input_manager->getDeviceManager()->getMultitouchDevice();
@@ -229,6 +232,7 @@ void CameraNormal::getCameraSettings(Mode mode,
                     *cam_roll_angle = device->getOrientation();
                 }
             }
+#endif
             break;
         }   // CM_FALLING
     case CM_REVERSE: // Same as CM_NORMAL except it looks backwards
@@ -239,6 +243,7 @@ void CameraNormal::getCameraSettings(Mode mode,
             *distance   = UserConfigParams::m_camera_backward_distance;
             *smoothing  = false;
             *cam_roll_angle = 0.0f;
+#ifndef SERVER_ONLY
             if (UserConfigParams::m_multitouch_controls == MULTITOUCH_CONTROLS_GYROSCOPE)
             {
                 MultitouchDevice* device = input_manager->getDeviceManager()->getMultitouchDevice();
@@ -247,6 +252,7 @@ void CameraNormal::getCameraSettings(Mode mode,
                     *cam_roll_angle = -device->getOrientation();
                 }
             }
+#endif
             break;
         }
     case CM_CLOSEUP: // Lower to the ground and closer to the kart
@@ -259,6 +265,7 @@ void CameraNormal::getCameraSettings(Mode mode,
             *distance   = -0.5f*m_distance;
             *smoothing  = false;
             *cam_roll_angle = 0.0f;
+#ifndef SERVER_ONLY
             if (UserConfigParams::m_multitouch_controls == MULTITOUCH_CONTROLS_GYROSCOPE)
             {
                 MultitouchDevice* device = input_manager->getDeviceManager()->getMultitouchDevice();
@@ -267,6 +274,7 @@ void CameraNormal::getCameraSettings(Mode mode,
                     *cam_roll_angle = -device->getOrientation();
                 }
             }
+#endif
             break;
         }
     case CM_LEADER_MODE:
