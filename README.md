@@ -10,7 +10,8 @@ The repository currently provides the first safe boundary:
   local input devices, mobile and console ports, GUI, cutscene, local demo,
   profiling, tutorial, client connection protocols, cameras, font rendering,
   graphical debug tools, replay and ghost-kart support, local player and
-  client-side network-AI controllers, and packaging implementations;
+  client-side network-AI controllers, Discord presence, mobile asset
+  extraction, and packaging implementations;
 - a reproducible asset assembler that keeps simulation data and removes visual/audio media;
 - a content-addressed manifest for every generated runtime package.
 

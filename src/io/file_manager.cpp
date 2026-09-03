@@ -28,7 +28,6 @@
 #include "karts/kart_properties_manager.hpp"
 #include "tracks/track_manager.hpp"
 #include "utils/command_line.hpp"
-#include "utils/extract_mobile_assets.hpp"
 #include "utils/file_utils.hpp"
 #include "utils/log.hpp"
 #include "utils/mem_utils.hpp"
@@ -326,46 +325,6 @@ void FileManager::discoverPaths()
     // This must be done here since otherwise translations will not be found.
     std::vector<bool> dir_found;
     dir_found.resize(ASSET_COUNT, false);
-#ifdef MOBILE_STK
-    assert(!m_root_dirs.empty());
-    for (unsigned j = ASSET_MIN; j <= BUILTIN_ASSETS; j++)
-    {
-        if (!dir_found[j] && fileExists(m_root_dirs[0] + m_subdir_name[j]))
-        {
-            dir_found[j] = true;
-            m_subdir_name[j] = m_root_dirs[0] + m_subdir_name[j] + "/";
-        }
-    }
-
-    bool has_full_assets = ExtractMobileAssets::hasFullAssets();
-    // Clear previous assets version to free space
-    if (!has_full_assets && fileExists(m_stk_assets_download_dir))
-        removeDirectory(m_stk_assets_download_dir);
-
-    // Use stk-assets-full for karts, tracks, textures..., otherwise in data/
-    std::string assets_root = has_full_assets ?
-        m_stk_assets_download_dir : m_root_dirs[0];
-    for (unsigned j = LIBRARY; j <= ASSET_MAX; j++)
-    {
-        if (!dir_found[j] && fileExists(assets_root + m_subdir_name[j]))
-        {
-            dir_found[j] = true;
-            m_subdir_name[j] = assets_root + m_subdir_name[j] + "/";
-        }
-    }
-    if (fileExists(assets_root + "tracks/"))
-        TrackManager::addTrackSearchDir(assets_root + "tracks/");
-    if (fileExists(assets_root + "karts/"))
-        KartPropertiesManager::addKartSearchDir(assets_root + "karts/");
-
-    if (UserConfigParams::m_artist_debug_mode)
-    {
-        if (fileExists(assets_root + "wip-tracks/"))
-            TrackManager::addTrackSearchDir(assets_root + "wip-tracks/");
-        if (fileExists(assets_root + "wip-karts/"))
-            KartPropertiesManager::addKartSearchDir(assets_root + "wip-karts/");
-    }
-#else
     for(unsigned int i=0; i<m_root_dirs.size(); i++)
     {
         if(fileExists(m_root_dirs[i]+"tracks/"))
@@ -391,8 +350,6 @@ void FileManager::discoverPaths()
             }   // !dir_found && file_exist
         }   // for j=ASSET_MIN; j<=ASSET_MAX
     }   // for i<m_root_dirs
-#endif
-
     bool was_error = false;
     for(unsigned int i=ASSET_MIN; i<=ASSET_MAX; i++)
     {

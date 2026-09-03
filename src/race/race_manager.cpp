@@ -65,7 +65,6 @@
 #include "utils/stk_process.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/translation.hpp"
-#include "io/rich_presence.hpp"
 
 #include <IrrlichtDevice.h>
 
@@ -727,7 +726,6 @@ void RaceManager::startNextRace()
     appletSetCpuBoostMode(ApmCpuBoostMode_Normal);
 #endif
 
-    RichPresenceNS::RichPresence::get()->update(true);
 }   // startNextRace
 
 //---------------------------------------------------------------------------------------------
@@ -1034,7 +1032,6 @@ void RaceManager::exitRace(bool delete_world)
     m_saved_gp = NULL;
     m_track_number = 0;
 
-    RichPresenceNS::RichPresence::get()->update(true);
 }   // exitRace
 
 //---------------------------------------------------------------------------------------------

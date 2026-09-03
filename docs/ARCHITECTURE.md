@@ -42,7 +42,8 @@ been removed; network rewind and remote player controllers remain because they
 are part of authoritative online simulation. Incoming peer connection and
 server lobby protocols remain part of the dedicated networking boundary. Small
 server adapters preserve the shared state and notification interfaces without
-constructing a GUI. It also omits
+constructing a GUI. Discord presence and mobile asset extraction are also
+absent. It also omits
 client-only third-party libraries, runtime data, mobile and console ports, and
 packaging tools. Irrlicht's built-in GUI environment and widget implementations
 are disabled in the headless library. Mesh, material, and scene implementations

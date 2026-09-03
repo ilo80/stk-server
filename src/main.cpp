@@ -288,7 +288,6 @@ extern "C" {
 #include "utils/stk_process.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/translation.hpp"
-#include "io/rich_presence.hpp"
 
 #include <IrrlichtDevice.h>
 
@@ -2645,8 +2644,6 @@ int main(int argc, char *argv[])
         STKHost::get()->shutdown();
     cleanSuperTuxKart();
     NetworkConfig::destroy();
-
-    RichPresenceNS::RichPresence::destroy();
 
 #ifdef DEBUG
     MemoryLeaks::checkForLeaks();

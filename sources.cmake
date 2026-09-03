@@ -1,4 +1,4 @@
-# Update this marker when pruning sources so CMake refreshes the glob: 2026-09-03.
+# Source-pruning marker: 2026-09-03, dedicated client utilities removed.
 # This will then trigger a new cmake run automatically. 
 file(GLOB_RECURSE STK_HEADERS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} "src/*.hpp")
 file(GLOB_RECURSE STK_SOURCES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} "src/*.cpp")
