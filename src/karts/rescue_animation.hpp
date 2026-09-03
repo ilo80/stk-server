@@ -23,7 +23,6 @@
 #include "utils/vec3.hpp"
 
 class AbstractKart;
-class Referee;
 
 /** This triggers a rescue of the specified kart.
  * \ingroup karts
@@ -38,9 +37,6 @@ friend class KartRewinder;
     /** When world ticks > this, it will move the kart above the
      *  m_rescue_transform. */
     int m_rescue_moment;
-
-    /** The referee during a rescue operation. */
-    Referee* m_referee;
 
     /* Final transformation to place kart. */
     btTransform m_rescue_transform;
@@ -64,8 +60,6 @@ public:
     virtual ~RescueAnimation();
     // ------------------------------------------------------------------------
     virtual void update(int ticks);
-    // ------------------------------------------------------------------------
-    virtual void updateGraphics(float dt);
     // ------------------------------------------------------------------------
     virtual KartAnimationType getAnimationType() const   { return KAT_RESCUE; }
     // ------------------------------------------------------------------------

@@ -24,16 +24,17 @@ It excludes:
 - textures and screenshots;
 - encoded music and sound effects;
 - skins, fonts, translations, GUI layouts, and shaders;
-- replays and desktop/mobile packaging resources;
+- replays, tutorial definitions, and desktop/mobile packaging resources;
 - work-in-progress assets.
 
-The profile is named `headless-compatible-v2`. It is intentionally conservative because server physics still uses parts of Irrlicht's scene and mesh APIs.
+The profile is named `headless-compatible-v3`. It is intentionally conservative because server physics still uses parts of Irrlicht's scene and mesh APIs.
 
 The repository no longer ships translation units whose implementations are
 wholly disabled by `SERVER_ONLY`, including renderer backends, image codecs,
-desktop input devices, audio backends, menus, dialogs, widgets, skins,
-cutscenes, and race overlays. Small server adapters preserve the shared state
-and notification interfaces without constructing a GUI. It also omits
+audio backends, menus, dialogs, widgets, skins, cutscenes, race overlays,
+the graphical rescue referee, and local demo, profiling, and tutorial modes.
+Small server adapters preserve the shared state and notification interfaces
+without constructing a GUI. It also omits
 client-only third-party libraries, runtime data, mobile and console ports, and
 packaging tools. Mesh, material, and scene implementations remain where the
 simulation still depends on them.

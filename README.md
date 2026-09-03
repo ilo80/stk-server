@@ -6,8 +6,9 @@ The repository currently provides the first safe boundary:
 
 - the upstream headless `SERVER_ONLY` build;
 - a CMake preset dedicated to that build;
-- a physically pruned source tree without client renderer, audio, input,
-  mobile, console, GUI, cutscene, and packaging implementations;
+- a physically pruned source tree without client renderer and audio backends,
+  mobile and console ports, GUI, cutscene, local demo, profiling, tutorial,
+  and packaging implementations;
 - a reproducible asset assembler that keeps simulation data and removes visual/audio media;
 - a content-addressed manifest for every generated runtime package.
 

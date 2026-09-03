@@ -27,6 +27,9 @@ class AssembleServerAssetsTest(unittest.TestCase):
         (self.code_data / "client.png").write_bytes(b"image")
         (self.code_data / "grandprix").mkdir()
         (self.code_data / "grandprix" / "cup.grandprix").write_text("cup", encoding="utf-8")
+        (self.code_data / "grandprix" / "basic_drive.tutorial").write_text(
+            "tutorial", encoding="utf-8"
+        )
         for directory in assets_tool.BUILTIN_DIRECTORIES:
             (self.code_data / directory).mkdir()
         (self.code_data / "gfx" / "explosion.xml").write_text("<particles/>", encoding="utf-8")
@@ -41,6 +44,8 @@ class AssembleServerAssetsTest(unittest.TestCase):
         self._make_vehicle("tracks", "snowtuxpeak")
         (self.assets / "models" / "tire.spm").write_bytes(b"mesh")
         (self.assets / "models" / "tire.png").write_bytes(b"image")
+        (self.assets / "models" / "referee.xml").write_text("<referee/>", encoding="utf-8")
+        (self.assets / "models" / "thunderbird.spm").write_bytes(b"mesh")
         (self.assets / "music" / "main_theme.music").write_text(
             "<music/>", encoding="utf-8"
         )
@@ -72,11 +77,14 @@ class AssembleServerAssetsTest(unittest.TestCase):
         self.assertIn("data/karts/tux/licenses.txt", destinations)
         self.assertIn("data/textures/materials.xml", destinations)
         self.assertIn("data/grandprix/cup.grandprix", destinations)
+        self.assertNotIn("data/grandprix/basic_drive.tutorial", destinations)
         self.assertIn("data/gfx/explosion.xml", destinations)
         self.assertIn("data/music/main_theme.music", destinations)
         self.assertIn("data/sfx/sfx.xml", destinations)
         self.assertNotIn("data/karts/tux/tux.png", destinations)
         self.assertNotIn("data/models/tire.png", destinations)
+        self.assertNotIn("data/models/referee.xml", destinations)
+        self.assertNotIn("data/models/thunderbird.spm", destinations)
         self.assertNotIn("data/music/main_theme.ogg", destinations)
         self.assertNotIn("data/sfx/horn.ogg", destinations)
         self.assertNotIn("data/client.png", destinations)

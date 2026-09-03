@@ -19,7 +19,6 @@
 #include "karts/rescue_animation.hpp"
 
 #include "config/user_config.hpp"
-#include "graphics/referee.hpp"
 #include "items/attachment.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/kart_properties.hpp"
@@ -27,8 +26,6 @@
 #include "modes/three_strikes_battle.hpp"
 #include "network/network_string.hpp"
 #include "mini_glm.hpp"
-
-#include <IAnimatedMeshSceneNode.h>
 
 #include <algorithm>
 #include <cmath>
@@ -51,7 +48,6 @@ RescueAnimation* RescueAnimation::create(AbstractKart* kart,
 RescueAnimation::RescueAnimation(AbstractKart* kart, bool is_auto_rescue)
                : AbstractKartAnimation(kart, "RescueAnimation")
 {
-    m_referee = NULL;
     btTransform prev_trans = kart->getTrans();
     // Get the required final physical transform for network, then reset back
     // to the original transform
@@ -66,7 +62,7 @@ RescueAnimation::RescueAnimation(AbstractKart* kart, bool is_auto_rescue)
     // Determine maximum rescue height with up-raycast
     float max_height = m_kart->getKartProperties()->getRescueHeight();
     Vec3 up_vector = m_kart->getTrans().getBasis().getColumn(1);
-    float hit_dest = getMaximumHeight(up_vector, Referee::getHeight());
+    float hit_dest = getMaximumHeight(up_vector, 0.0f);
 
     max_height = std::min(hit_dest, max_height);
     float timer = m_kart->getKartProperties()->getRescueDuration();
@@ -108,7 +104,6 @@ RescueAnimation::RescueAnimation(AbstractKart* kart, bool is_auto_rescue)
 RescueAnimation::RescueAnimation(AbstractKart* kart, BareNetworkString* b)
                : AbstractKartAnimation(kart, "RescueAnimation")
 {
-    m_referee = NULL;
     restoreBasicState(b);
     restoreData(b);
 }   // RescueAnimation
@@ -148,11 +143,6 @@ RescueAnimation::~RescueAnimation()
 {
     m_kart->getBody()->setLinearVelocity(btVector3(0, 0, 0));
     m_kart->getBody()->setAngularVelocity(btVector3(0, 0, 0));
-    if (m_referee && m_kart->getNode())
-    {
-        m_kart->getNode()->removeChild(m_referee->getSceneNode());
-        delete m_referee;
-    }
 }   // ~RescueAnimation
 
 // ----------------------------------------------------------------------------
@@ -161,10 +151,16 @@ RescueAnimation::~RescueAnimation()
  */
 void RescueAnimation::update(int ticks)
 {
-    if (World::getWorld()->getTicksSinceStart() > m_rescue_moment)
+    const int now = World::getWorld()->getTicksSinceStart();
+    if (now >= m_end_ticks)
+    {
+        m_kart->setXYZ(m_rescue_transform.getOrigin());
+        m_kart->setRotation(m_rescue_transform.getRotation());
+    }
+    else if (now > m_rescue_moment)
     {
         float dur = stk_config->ticks2Time(m_end_ticks - m_rescue_moment -
-            (World::getWorld()->getTicksSinceStart() - m_rescue_moment));
+            (now - m_rescue_moment));
         Vec3 xyz = m_rescue_transform.getOrigin() +
             dur * m_velocity * m_rescue_transform.getBasis().getColumn(1);
         m_kart->setXYZ(xyz);
@@ -173,7 +169,7 @@ void RescueAnimation::update(int ticks)
     else
     {
         float dur = stk_config->ticks2Time(
-            World::getWorld()->getTicksSinceStart() - m_created_ticks);
+            now - m_created_ticks);
         Vec3 xyz = m_created_transform.getOrigin() +
             dur * m_velocity * m_created_transform.getBasis().getColumn(1);
         m_kart->setXYZ(xyz);
@@ -182,19 +178,6 @@ void RescueAnimation::update(int ticks)
     AbstractKartAnimation::update(ticks);
 }   // update
 
-// ----------------------------------------------------------------------------
-void RescueAnimation::updateGraphics(float dt)
-{
-    if (m_referee == NULL && m_kart->getNode())
-    {
-        m_referee = new Referee(*m_kart);
-        m_kart->getNode()->addChild(m_referee->getSceneNode());
-    }
-    m_referee->setAnimationFrameWithCreatedTicks(m_created_ticks);
-    AbstractKartAnimation::updateGraphics(dt);
-}   // updateGraphics
-
-// ----------------------------------------------------------------------------
 void RescueAnimation::saveState(BareNetworkString* buffer)
 {
     AbstractKartAnimation::saveState(buffer);

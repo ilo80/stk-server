@@ -36,7 +36,6 @@
 #include "graphics/material_manager.hpp"
 #include "graphics/particle_kind_manager.hpp"
 #include "graphics/per_camera_node.hpp"
-#include "graphics/referee.hpp"
 #include "graphics/render_target.hpp"
 #include "graphics/rtts.hpp"
 #include "graphics/shader.hpp"
@@ -1095,7 +1094,6 @@ void IrrDriver::applyResolutionSettings(bool recreate_device)
     kart_properties_manager->unloadAllKarts();
     delete powerup_manager;
     powerup_manager = NULL;
-    Referee::cleanup();
     ParticleKindManager::get()->cleanup();
     delete input_manager;
     input_manager = NULL;
@@ -1202,8 +1200,6 @@ void IrrDriver::commonInit()
 
     powerup_manager->loadPowerupsModels();
     ItemManager::loadDefaultItemMeshes();
-    Referee::init();
-
     GUIEngine::addLoadingIcon(irr_driver->getTexture(FileManager::GUI_ICON, "gift.png"));
 
     ProjectileManager::get()->loadData();

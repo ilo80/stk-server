@@ -14,7 +14,12 @@ from typing import Iterable, Sequence
 
 
 MANIFEST_NAME = ".stk-server-assets.json"
-PROFILE_NAME = "headless-compatible-v2"
+PROFILE_NAME = "headless-compatible-v3"
+
+SERVER_EXCLUDED_PATHS = {
+    "models/referee.xml",
+    "models/thunderbird.spm",
+}
 
 # Root configuration read during startup or by dedicated-server game modes.
 CORE_FILES = {
@@ -42,7 +47,6 @@ SERVER_EXTENSIONS = {
     ".music",
     ".spm",
     ".txt",
-    ".tutorial",
     ".xml",
 }
 
@@ -186,8 +190,12 @@ def collect_files(
 
         for selected_root in roots:
             for source in _iter_tree_files(selected_root):
-                if _is_server_file(source):
-                    add(source, Path("data") / source.relative_to(assets))
+                relative = source.relative_to(assets)
+                if (
+                    _is_server_file(source)
+                    and relative.as_posix() not in SERVER_EXCLUDED_PATHS
+                ):
+                    add(source, Path("data") / relative)
 
     return sorted(files.values(), key=lambda pair: pair[1].as_posix())
 

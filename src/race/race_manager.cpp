@@ -37,13 +37,16 @@
 #include "main_loop.hpp"
 #include "modes/capture_the_flag.hpp"
 #include "modes/cutscene_world.hpp"
+#ifndef SERVER_ONLY
 #include "modes/demo_world.hpp"
+#include "modes/profile_world.hpp"
+#include "modes/tutorial_world.hpp"
+#endif
 #include "modes/easter_egg_hunt.hpp"
 #include "modes/follow_the_leader.hpp"
 #include "modes/free_for_all.hpp"
 #include "modes/overworld.hpp"
 #include "modes/standard_race.hpp"
-#include "modes/tutorial_world.hpp"
 #include "modes/world.hpp"
 #include "modes/three_strikes_battle.hpp"
 #include "modes/soccer_world.hpp"
@@ -646,11 +649,14 @@ void RaceManager::startNextRace()
     // variable world. Admittedly a bit ugly, but simplifies
     // handling of objects which get created in the constructor
     // and need world to be defined.
+#ifndef SERVER_ONLY
     if(DemoWorld::isDemoMode())
         World::setWorld(new DemoWorld());
     else if(ProfileWorld::isProfileMode())
         World::setWorld(new ProfileWorld());
-    else if(m_minor_mode==MINOR_MODE_FOLLOW_LEADER)
+    else
+#endif
+    if(m_minor_mode==MINOR_MODE_FOLLOW_LEADER)
         World::setWorld(new FollowTheLeaderRace());
     else if(m_minor_mode==MINOR_MODE_NORMAL_RACE ||
             m_minor_mode==MINOR_MODE_TIME_TRIAL)
@@ -661,8 +667,10 @@ void RaceManager::startNextRace()
         if (m_major_mode == MAJOR_MODE_GRAND_PRIX)
             RaceManager::get()->setTimeTarget(m_gp_time_target);
     }
+#ifndef SERVER_ONLY
     else if(m_minor_mode==MINOR_MODE_TUTORIAL)
         World::setWorld(new TutorialWorld());
+#endif
     else if (isBattleMode())
     {
         if (m_minor_mode == MINOR_MODE_3_STRIKES)

@@ -125,7 +125,7 @@ void AbstractKartAnimation::update(int ticks)
     if (!w)
         return;
 
-    if (m_end_ticks - w->getTicksSinceStart() == 0)
+    if (w->getTicksSinceStart() >= m_end_ticks)
     {
         if (m_kart)
             m_kart->setKartAnimation(NULL);

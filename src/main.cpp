@@ -219,7 +219,6 @@ extern "C" {
 #include "graphics/irr_driver.hpp"
 #include "graphics/material_manager.hpp"
 #include "graphics/particle_kind_manager.hpp"
-#include "graphics/referee.hpp"
 #include "graphics/sp/sp_base.hpp"
 #include "graphics/sp/sp_shader.hpp"
 #include "guiengine/engine.hpp"
@@ -244,7 +243,10 @@ extern "C" {
 #include "karts/kart_properties_manager.hpp"
 #include "karts/official_karts.hpp"
 #include "modes/cutscene_world.hpp"
+#ifndef SERVER_ONLY
 #include "modes/demo_world.hpp"
+#include "modes/profile_world.hpp"
+#endif
 #include "network/protocols/connect_to_server.hpp"
 #include "network/protocols/client_lobby.hpp"
 #include "network/protocols/server_lobby.hpp"
@@ -1768,6 +1770,7 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
             RaceManager::get()->setNumLaps(n);
     }   // --laps
 
+#ifndef SERVER_ONLY
     if(CommandLine::has("--profile-laps",  &n))
     {
         if (n <= 0)
@@ -1872,6 +1875,7 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
 
     if(CommandLine::has("--demo-tracks", &s))
         DemoWorld::setTracks(StringUtils::split(s,','));
+#endif
 
 #ifdef ENABLE_WIIUSE
     if(CommandLine::has("--wii"))
@@ -1892,7 +1896,11 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
 
     CommandLine::reportInvalidParameters();
 
-    if (ProfileWorld::isProfileMode() || GUIEngine::isNoGraphics())
+    if (GUIEngine::isNoGraphics()
+#ifndef SERVER_ONLY
+        || ProfileWorld::isProfileMode()
+#endif
+       )
     {
         UserConfigParams::m_sfx = false;  // Disable sound effects
         UserConfigParams::m_music = false;// and music when profiling
@@ -2640,7 +2648,13 @@ int main(int argc, char *argv[])
 
         // Not replaying
         // =============
-        if(!ProfileWorld::isProfileMode())
+        if(
+#ifdef SERVER_ONLY
+            true
+#else
+            !ProfileWorld::isProfileMode()
+#endif
+          )
         {
             if(UserConfigParams::m_no_start_screen)
             {
@@ -2778,8 +2792,6 @@ static void cleanSuperTuxKart()
         SFXManager::get()->stopThread();
     irr_driver->updateConfigIfRelevant();
     AchievementsManager::destroy();
-    Referee::cleanup();
-
     if (SFXManager::get() &&
         !SFXManager::get()->waitForReadyToDeleted(2.0f))
     {

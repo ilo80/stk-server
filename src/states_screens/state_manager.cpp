@@ -30,7 +30,9 @@
 #include "input/input_manager.hpp"
 #include "main_loop.hpp"
 #include "modes/world.hpp"
+#ifndef SERVER_ONLY
 #include "modes/profile_world.hpp"
+#endif
 #include "utils/log.hpp"
 #include "utils/stk_process.hpp"
 

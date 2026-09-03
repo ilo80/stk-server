@@ -35,8 +35,11 @@
 #include "guiengine/modaldialog.hpp"
 #include "guiengine/screen_keyboard.hpp"
 #include "input/input_manager.hpp"
+#include "modes/linear_world.hpp"
 #include "modes/world.hpp"
+#ifndef SERVER_ONLY
 #include "modes/profile_world.hpp"
+#endif
 #include "network/network_config.hpp"
 #include "network/network_timer_synchronizer.hpp"
 #include "network/protocols/client_lobby.hpp"
@@ -222,8 +225,11 @@ double MainLoop::getLimitedDt()
 #endif
 
     // In profile mode without graphics, run with a fixed dt of 1/60
-    if ((ProfileWorld::isProfileMode() && GUIEngine::isNoGraphics()) ||
-        UserConfigParams::m_arena_ai_stats)
+    if (UserConfigParams::m_arena_ai_stats
+#ifndef SERVER_ONLY
+        || (ProfileWorld::isProfileMode() && GUIEngine::isNoGraphics())
+#endif
+       )
     {
         return 1.0f/60.0f;
     }
@@ -731,7 +737,10 @@ void MainLoop::run()
             // endScene handles fps according to monitor refresh rate
             if ((UserConfigParams::m_swap_interval == 0 ||
                 GUIEngine::isNoGraphics()) &&
-                m_throttle_fps && !ProfileWorld::isProfileMode() &&
+                m_throttle_fps &&
+#ifndef SERVER_ONLY
+                !ProfileWorld::isProfileMode() &&
+#endif
                 current_fps > max_fps)
             {
                 double wait_time = 1.0 / max_fps - 1.0 / current_fps;

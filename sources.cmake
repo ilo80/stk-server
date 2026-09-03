@@ -7,12 +7,17 @@ file(GLOB_RECURSE STK_RESOURCES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} "${PROJECT_
 
 if(SERVER_ONLY)
     # The dedicated runtime keeps the state coordinator used by networking,
-    # but it does not build menu, dialog, or race-overlay implementations.
+    # but it does not build menu, dialog, race-overlay, or referee rendering
+    # implementations.
     list(FILTER STK_SOURCES EXCLUDE REGEX "^src/states_screens/.+\\.cpp$")
     list(FILTER STK_SOURCES EXCLUDE REGEX "^src/guiengine/.+\\.cpp$")
     list(REMOVE_ITEM STK_SOURCES
+        src/modes/demo_world.cpp
+        src/modes/profile_world.cpp
         src/modes/cutscene_world.cpp
-        src/modes/overworld.cpp)
+        src/modes/overworld.cpp
+        src/modes/tutorial_utils.cpp
+        src/modes/tutorial_world.cpp)
     list(APPEND STK_SOURCES
         src/guiengine/server_abstract_state_manager.cpp
         src/guiengine/server_engine.cpp

@@ -38,7 +38,9 @@
 #include "karts/rescue_animation.hpp"
 #include "karts/skidding.hpp"
 #include "modes/linear_world.hpp"
+#ifndef SERVER_ONLY
 #include "modes/profile_world.hpp"
+#endif
 #include "physics/triangle_mesh.hpp"
 #include "race/race_manager.hpp"
 #include "tracks/drive_graph.hpp"
@@ -1914,7 +1916,11 @@ void SkiddingAI::computeNearestKarts()
         m_distance_to_player = 9999999.9f;
         return;
     }
-    unsigned int n = ProfileWorld::isProfileMode() ? 0 : RaceManager::get()->getNumPlayers();
+    unsigned int n = RaceManager::get()->getNumPlayers();
+#ifndef SERVER_ONLY
+    if (ProfileWorld::isProfileMode())
+        n = 0;
+#endif
 
     std::vector<float> overall_distance;
     // Get the players distances
@@ -1943,8 +1949,11 @@ void SkiddingAI::computeNearestKarts()
     }
 
     // Force best driving when profiling and for FTL leaders
-    if(   ProfileWorld::isProfileMode()
-       || ( RaceManager::get()->isFollowMode() && m_kart->getWorldKartId() == 0))
+    if(
+#ifndef SERVER_ONLY
+          ProfileWorld::isProfileMode() ||
+#endif
+          (RaceManager::get()->isFollowMode() && m_kart->getWorldKartId() == 0))
         target_overall_distance = 999999.9f;
 
     // In higher difficulties and in follow the leader, rubber band towards the first player,

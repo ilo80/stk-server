@@ -53,7 +53,9 @@
 #include "karts/kart_rewinder.hpp"
 #include "main_loop.hpp"
 #include "modes/overworld.hpp"
+#ifndef SERVER_ONLY
 #include "modes/tutorial_utils.hpp"
+#endif
 #include "network/child_loop.hpp"
 #include "network/protocols/client_lobby.hpp"
 #include "network/network_config.hpp"
@@ -1080,7 +1082,9 @@ void World::updateWorld(int ticks)
             {
                 m_schedule_tutorial = false;
                 delete this;
+#ifndef SERVER_ONLY
                 TutorialUtils::startTutorial(true /*from overworld*/);
+#endif
             }
             else
             {

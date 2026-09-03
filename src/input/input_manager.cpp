@@ -37,7 +37,10 @@
 #include "input/wiimote_manager.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/controller/controller.hpp"
+#ifndef SERVER_ONLY
 #include "modes/demo_world.hpp"
+#include "modes/profile_world.hpp"
+#endif
 #include "modes/world.hpp"
 #include "network/network_config.hpp"
 #include "network/protocols/client_lobby.hpp"
@@ -319,7 +322,7 @@ void InputManager::handleStaticAction(int key, int value)
 
     switch (key)
     {
-#ifdef DEBUG
+#if defined(DEBUG) && !defined(SERVER_ONLY)
         // Special debug options for profile mode: switch the
         // camera to show a different kart.
         case IRR_KEY_1:
@@ -656,6 +659,7 @@ void InputManager::dispatchInput(Input::InputType type, int deviceID,
 
     // Abort demo mode if a key is pressed during the race in demo mode,
     // if a dialog is not active
+#ifndef SERVER_ONLY
     if(dynamic_cast<DemoWorld*>(World::getWorld()) &&
        !GUIEngine::ModalDialog::isADialogActive() && value)
     {
@@ -663,6 +667,7 @@ void InputManager::dispatchInput(Input::InputType type, int deviceID,
         StateManager::get()->resetAndGoToScreen(MainMenuScreen::getInstance());
         return;
     }
+#endif
 
     StateManager::ActivePlayer*   player = NULL;
     PlayerAction    action;
@@ -1474,4 +1479,3 @@ void InputManager::setMode(InputDriverMode new_mode)
             assert(false);
     }
 }
-
