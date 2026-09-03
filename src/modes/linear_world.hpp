@@ -71,12 +71,6 @@ private:
     /* if set then the game will auto end after this time for networking */
     float       m_finish_timeout;
 
-    /** This calculate the time difference between the second kart in the race
-     *  (there must be at least two) and the first kart in the race
-     *  (who must be a ghost).
-     */
-    void  updateLiveDifference();
-
     // ------------------------------------------------------------------------
     /** Some additional info that needs to be kept for each kart
      * in this kind of race.

@@ -44,7 +44,6 @@
 #include "karts/abstract_characteristic.hpp"
 #include "karts/abstract_kart_animation.hpp"
 #include "karts/cached_characteristic.hpp"
-#include "karts/controller/local_player_controller.hpp"
 #include "karts/controller/end_controller.hpp"
 #include "karts/controller/spare_tire_ai.hpp"
 #include "karts/explosion_animation.hpp"
@@ -230,10 +229,6 @@ void Kart::changeKart(const std::string& new_ident,
     loadData(m_type, UserConfigParams::m_animated_characters);
     initSound();
     m_wheel_box = NULL;
-
-    if (LocalPlayerController* lpc =
-        dynamic_cast<LocalPlayerController*>(getController()))
-        lpc->initParticleEmitter();
 
     if (old_node)
         old_node->remove();

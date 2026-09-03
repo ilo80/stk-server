@@ -1,4 +1,4 @@
-# Modify this file to change the last-modified date when you add/remove a file.
+# Update this marker when pruning sources so CMake refreshes the glob: 2026-09-03.
 # This will then trigger a new cmake run automatically. 
 file(GLOB_RECURSE STK_HEADERS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} "src/*.hpp")
 file(GLOB_RECURSE STK_SOURCES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} "src/*.cpp")

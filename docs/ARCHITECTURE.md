@@ -36,9 +36,12 @@ the graphical rescue referee, local input-device implementations, and local
 demo, profiling, and tutorial modes. The shared input action enumeration stays
 part of the simulation and wire-protocol boundary. Outgoing client connection
 and lobby protocols, cameras, font rasterization, text billboards, and the
-graphical debug menu are also absent. Incoming peer connection and server lobby
-protocols remain part of the dedicated networking boundary. Small server
-adapters preserve the shared state and notification interfaces without
+graphical debug menu are also absent. Replay playback and recording, ghost
+karts, local player controllers, and client-side network-AI controllers have
+been removed; network rewind and remote player controllers remain because they
+are part of authoritative online simulation. Incoming peer connection and
+server lobby protocols remain part of the dedicated networking boundary. Small
+server adapters preserve the shared state and notification interfaces without
 constructing a GUI. It also omits
 client-only third-party libraries, runtime data, mobile and console ports, and
 packaging tools. Irrlicht's built-in GUI environment and widget implementations

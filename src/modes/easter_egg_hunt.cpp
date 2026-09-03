@@ -20,8 +20,6 @@
 #include "io/file_manager.hpp"
 #include "items/item.hpp"
 #include "karts/abstract_kart.hpp"
-#include "karts/ghost_kart.hpp"
-#include "replay/replay_play.hpp"
 #include "tracks/track.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/translation.hpp"
@@ -46,18 +44,12 @@ void EasterEggHunt::init()
     LinearWorld::init();
     m_display_rank = false;
 
-    unsigned int gk = 0;
-    if (RaceManager::get()->hasGhostKarts())
-        gk = ReplayPlay::get()->getNumGhostKart();
     // check for possible problems if AI karts were incorrectly added
-    if((getNumKarts() - gk) > RaceManager::get()->getNumPlayers())
+    if(getNumKarts() > RaceManager::get()->getNumPlayers())
     {
         Log::error("EasterEggHunt]", "No AI exists for this game mode");
         exit(1);
     }
-
-    if (getNumKarts() == gk)
-        m_only_ghosts = true;
 
     m_eggs_collected.resize(m_karts.size(), 0);
 
@@ -247,12 +239,6 @@ void EasterEggHunt::terminateRace()
  */
 float EasterEggHunt::estimateFinishTimeForKart(AbstractKart* kart)
 {
-    // For ghost karts, use the replay data
-    if (kart->isGhostKart())
-    {
-        GhostKart* gk = dynamic_cast<GhostKart*>(kart);
-        return gk->getGhostFinishTime();
-    }
-
+    (void)kart;
     return m_finish_time;
 }   // estimateFinishTimeForKart

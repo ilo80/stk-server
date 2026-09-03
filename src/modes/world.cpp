@@ -34,14 +34,11 @@
 #include "io/file_manager.hpp"
 #include "items/projectile_manager.hpp"
 #include "karts/controller/battle_ai.hpp"
-#include "karts/ghost_kart.hpp"
 #include "karts/controller/end_controller.hpp"
-#include "karts/controller/local_player_controller.hpp"
 #include "karts/controller/skidding_ai.hpp"
 #include "karts/controller/soccer_ai.hpp"
 #include "karts/controller/spare_tire_ai.hpp"
 #include "karts/controller/test_ai.hpp"
-#include "karts/controller/network_ai_controller.hpp"
 #include "karts/controller/network_player_controller.hpp"
 #include "karts/kart.hpp"
 #include "karts/kart_model.hpp"
@@ -62,8 +59,6 @@
 #include "race/highscore_manager.hpp"
 #include "race/history.hpp"
 #include "race/race_manager.hpp"
-#include "replay/replay_play.hpp"
-#include "replay/replay_recorder.hpp"
 #include "scriptengine/script_engine.hpp"
 #include "states_screens/dialogs/race_paused_dialog.hpp"
 #include "states_screens/race_gui_base.hpp"
@@ -156,10 +151,7 @@ void World::init()
     m_eliminated_karts    = 0;
     m_eliminated_players  = 0;
     m_num_players         = 0;
-    unsigned int gk       = 0;
     m_red_ai = m_blue_ai = 0;
-    if (RaceManager::get()->hasGhostKarts())
-        gk = ReplayPlay::get()->getNumGhostKart();
 
     // Create the race gui before anything else is attached to the scene node
     // (which happens when the track is loaded). This allows the race gui to
@@ -221,19 +213,6 @@ void World::init()
     }
 
     main_loop->renderGUI(6998);
-    if (gk > 0)
-    {
-        unsigned player_count = StateManager::get()->getActivePlayers().size();
-        for (unsigned p = 0; p < player_count; p++)
-        {
-            StateManager::ActivePlayer* pl = StateManager::get()->getActivePlayer(p);
-            if (pl)
-                pl->setKart(NULL);
-        }
-        ReplayPlay::get()->load();
-        for (unsigned int k = 0; k < gk; k++)
-            m_karts.push_back(ReplayPlay::get()->getGhostKart(k));
-    }
     main_loop->renderGUI(6999);
 
     // Assign team of AIs for team mode before createKart
@@ -379,9 +358,6 @@ void World::reset(bool restart)
         }
     }
 
-    if(RaceManager::get()->hasGhostKarts())
-        ReplayPlay::get()->reset();
-
     // Remove all (if any) previous game flyables before reset karts, so no
     // explosion animation will be created
     ProjectileManager::get()->cleanup();
@@ -406,12 +382,6 @@ void World::reset(bool restart)
     RaceManager::get()->reset();
     // Make sure to overwrite the data from the previous race.
     if(!history->replayHistory()) history->initRecording();
-    if(RaceManager::get()->isRecordingRace())
-    {
-        Log::info("World", "Start Recording race.");
-        ReplayRecorder::get()->init();
-    }
-
     // Reset all data structures that depend on number of karts.
     if (m_process_type == PT_MAIN)
         irr_driver->reset();
@@ -441,10 +411,7 @@ std::shared_ptr<AbstractKart> World::createKart
     int global_player_id, RaceManager::KartType kart_type,
     HandicapLevel handicap)
 {
-    unsigned int gk = 0;
-    if (RaceManager::get()->hasGhostKarts())
-        gk = ReplayPlay::get()->getNumGhostKart();
-
+    (void)local_player_id;
     std::shared_ptr<GE::GERenderInfo> ri = std::make_shared<GE::GERenderInfo>();
     core::stringw online_name;
     if (global_player_id > -1)
@@ -457,11 +424,7 @@ std::shared_ptr<AbstractKart> World::createKart
 
     int position           = index+1;
 
-    if (index - gk < 0)
-        Log::error("World",
-            "Attempt to create a kart with a ghost_kart index.");
-
-    btTransform init_pos   = getStartTransform(index - gk);
+    btTransform init_pos   = getStartTransform(index);
     std::shared_ptr<AbstractKart> new_kart;
     if (RewindManager::get()->isEnabled())
     {
@@ -481,41 +444,6 @@ std::shared_ptr<AbstractKart> World::createKart
     switch(kart_type)
     {
     case RaceManager::KT_PLAYER:
-    {
-        int local_player_count = 99999;
-        if (NetworkConfig::get()->isNetworking() &&
-            NetworkConfig::get()->isClient())
-        {
-            local_player_count =
-                (int)NetworkConfig::get()->getNetworkPlayers().size();
-        }
-        // local_player_id >= local_player_count for fixed AI defined in create
-        // server screen
-        if (NetworkConfig::get()->isNetworkAIInstance() ||
-            local_player_id >= local_player_count)
-        {
-            AIBaseController* ai = NULL;
-            if (RaceManager::get()->isBattleMode())
-                ai = new BattleAI(new_kart.get());
-            else
-                ai = new SkiddingAI(new_kart.get());
-            controller = new NetworkAIController(new_kart.get(),
-                local_player_id, ai);
-        }
-        else
-        {
-            controller = new LocalPlayerController(new_kart.get(),
-                local_player_id, handicap);
-            const PlayerProfile* p = StateManager::get()
-                ->getActivePlayer(local_player_id)->getConstProfile();
-            if (p && p->getDefaultKartColor() > 0.0f)
-            {
-                ri->setHue(p->getDefaultKartColor());
-            }
-        }
-        m_num_players ++;
-        break;
-    }
     case RaceManager::KT_NETWORK_PLAYER:
     {
         controller = new NetworkPlayerController(new_kart.get());
@@ -633,18 +561,6 @@ World::~World()
         Weather::kill();
 
     m_karts.clear();
-    if(RaceManager::get()->hasGhostKarts() || RaceManager::get()->isRecordingRace())
-    {
-        // Destroy the old replay object, which also stored the ghost
-        // karts, and create a new one (which means that in further
-        // races the usage of ghosts will still be enabled).
-        // It can allow auto recreation of ghost replay file lists
-        // when next time visit the ghost replay selection screen.
-        ReplayPlay::destroy();
-        ReplayPlay::create();
-    }
-    if(RaceManager::get()->isRecordingRace())
-        ReplayRecorder::get()->reset();
     RaceManager::get()->setRaceGhostKarts(false);
     RaceManager::get()->setRecordRace(false);
     RaceManager::get()->setWatchingReplay(false);
@@ -1155,8 +1071,6 @@ void World::update(int ticks)
             m_karts[i]->makeKartRest();
     }
     PROFILER_POP_CPU_MARKER();
-    if(RaceManager::get()->isRecordingRace()) ReplayRecorder::get()->update(ticks);
-
     PROFILER_PUSH_CPU_MARKER("World::update (projectiles)", 0xa0, 0x7F, 0x00);
     ProjectileManager::get()->update(ticks);
     PROFILER_POP_CPU_MARKER();
@@ -1417,16 +1331,6 @@ void World::unpause()
 
     WorldStatus::unpause();
 
-    for(unsigned int i=0; i<m_karts.size(); i++)
-    {
-        // Note that we can not test for isPlayerController here, since
-        // an EndController will also return 'isPlayerController' if the
-        // kart belonged to a player.
-        LocalPlayerController *pc =
-            dynamic_cast<LocalPlayerController*>(m_karts[i]->getController());
-        if(pc)
-            pc->resetInputState();
-    }
 }   // pause
 
 //-----------------------------------------------------------------------------
@@ -1472,6 +1376,7 @@ std::shared_ptr<AbstractKart> World::createKartWithTeam
     int global_player_id, RaceManager::KartType kart_type,
     HandicapLevel handicap)
 {
+    (void)local_player_id;
     int cur_red = getTeamNum(KART_TEAM_RED);
     int cur_blue = getTeamNum(KART_TEAM_BLUE);
     int pos_index = 0;
@@ -1546,9 +1451,6 @@ std::shared_ptr<AbstractKart> World::createKartWithTeam
     switch(kart_type)
     {
     case RaceManager::KT_PLAYER:
-        controller = new LocalPlayerController(new_kart.get(), local_player_id, handicap);
-        m_num_players ++;
-        break;
     case RaceManager::KT_NETWORK_PLAYER:
         controller = new NetworkPlayerController(new_kart.get());
         if (!online_name.empty())
@@ -1735,7 +1637,5 @@ void World::updateAchievementModeCounters(bool start)
     else // normal races
         PlayerManager::increaseAchievement(start ? ACS::NORMAL_STARTED : ACS::NORMAL_FINISHED,1);
 
-    if (RaceManager::get()->hasGhostKarts())
-        PlayerManager::increaseAchievement(start ? ACS::WITH_GHOST_STARTED : ACS::WITH_GHOST_FINISHED,1);
 } // updateAchievementModeCounters
 #undef ACS

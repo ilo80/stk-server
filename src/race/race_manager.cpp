@@ -52,7 +52,6 @@
 #include "network/protocol_manager.hpp"
 #include "network/network_config.hpp"
 #include "network/network_string.hpp"
-#include "replay/replay_play.hpp"
 #include "scriptengine/property_animator.hpp"
 #include "states_screens/grand_prix_cutscene.hpp"
 #include "states_screens/grand_prix_lose.hpp"
@@ -387,8 +386,7 @@ void RaceManager::computeRandomKartList()
 void RaceManager::startNew(bool from_overworld)
 {
     m_num_ghost_karts = 0;
-    if (m_has_ghost_karts)
-        m_num_ghost_karts = ReplayPlay::get()->getNumGhostKart();
+    m_has_ghost_karts = false;
 
     m_started_from_overworld = from_overworld;
     if (m_started_from_overworld) m_continue_saved_gp = false;
@@ -446,9 +444,6 @@ void RaceManager::startNew(bool from_overworld)
     // Create the kart status data structure to keep track of scores, times, ...
     // ==========================================================================
     m_kart_status.clear();
-    if (m_num_ghost_karts > 0)
-        m_num_karts += m_num_ghost_karts;
-
     Log::verbose("RaceManager", "Nb of karts=%u, ghost karts:%u ai:%lu players:%lu\n",
         (unsigned int) m_num_karts, m_num_ghost_karts, m_ai_kart_list.size(), m_player_karts.size());
     std::set<std::string> used_karts;
@@ -460,20 +455,8 @@ void RaceManager::startNew(bool from_overworld)
 
     assert((unsigned int)m_num_karts == m_num_ghost_karts+m_ai_kart_list.size()+m_player_karts.size());
 
-    // First add the ghost karts (if any)
-    // ----------------------------------------
     // GP ranks start with -1 for the leader.
     int init_gp_rank = getMinorMode()==MINOR_MODE_FOLLOW_LEADER ? -1 : 0;
-    if (m_num_ghost_karts > 0)
-    {
-        for(unsigned int i = 0; i < m_num_ghost_karts; i++)
-        {
-            m_kart_status.push_back(KartStatus(ReplayPlay::get()->getGhostKartName(i),
-                i, -1, -1, init_gp_rank, KT_GHOST, HANDICAP_NONE));
-            init_gp_rank ++;
-        }
-    }
-
     // Then add the AI karts (randomly chosen)
     // ----------------------------------------
     const unsigned int ai_kart_count = (unsigned int)m_ai_kart_list.size();
@@ -1193,29 +1176,10 @@ void RaceManager::setupPlayerKartInfo()
 void RaceManager::startWatchingReplay(const std::string &track_ident,
                                       const int num_laps)
 {
-    assert(m_watching_replay && m_has_ghost_karts && !m_is_recording_race);
-    StateManager::get()->enterGameState();
-    setTrack(track_ident);
-    setNumLaps(num_laps);
-    setMajorMode(RaceManager::MAJOR_MODE_SINGLE);
-    setCoinTarget(0);
-    m_num_karts = ReplayPlay::get()->getNumGhostKart();
-    m_kart_status.clear();
-
-    Log::verbose("RaceManager", "%u ghost kart(s) for watching replay only\n",
-        (unsigned int)m_num_karts);
-
-    int init_gp_rank = 0;
-
-    for(int i = 0; i < m_num_karts; i++)
-    {
-        m_kart_status.push_back(KartStatus(ReplayPlay::get()->getGhostKartName(i),
-            i, -1, -1, init_gp_rank, KT_GHOST, HANDICAP_NONE));
-        init_gp_rank ++;
-    }
-
-    m_track_number = 0;
-    startNextRace();
+    (void)track_ident;
+    (void)num_laps;
+    Log::error("RaceManager",
+        "Replay playback is unavailable in the dedicated server.");
 }   // startWatchingReplay
 
 //---------------------------------------------------------------------------------------------

@@ -18,6 +18,7 @@
 #define HEADER_NETWORK_PLAYER_CONTROLLER_HPP
 
 #include "karts/controller/player_controller.hpp"
+#include "karts/controller/kart_control.hpp"
 #include "network/network_config.hpp"
 
 class AbstractKart;

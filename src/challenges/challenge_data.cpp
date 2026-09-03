@@ -29,7 +29,6 @@
 #include "race/grand_prix_data.hpp"
 #include "race/grand_prix_manager.hpp"
 #include "race/race_manager.hpp"
-#include "replay/replay_play.hpp"
 #include "tracks/track.hpp"
 #include "tracks/track_manager.hpp"
 #include "utils/string_utils.hpp"
@@ -460,16 +459,6 @@ void ChallengeData::setRace(RaceManager::Difficulty d) const
         RaceManager::get()->setNumPlayers(1);
     }
 
-    if (m_is_ghost_replay)
-    {
-        const bool result = ReplayPlay::get()->addReplayFile(file_manager
-            ->getAsset(FileManager::REPLAY, m_replay_files[d]),
-            true/*custom_replay*/);
-        if (!result)
-            Log::fatal("ChallengeData", "Can't open replay for challenge!");
-        RaceManager::get()->setRaceGhostKarts(true);
-    }
-
     if (m_ai_kart_ident[d] != "")
     {
         RaceManager::get()->setAIKartOverride(m_ai_kart_ident[d]);
@@ -530,17 +519,6 @@ bool ChallengeData::isChallengeFulfilled(bool check_best) const
     }
     // too slow
     if (m_time[d] > 0.0f && kart->getFinishTime() > m_time[d]) return false;
-
-    // too slow
-    if (m_is_ghost_replay)
-    {
-        ReplayPlay::get()->addReplayFile(file_manager
-            ->getAsset(FileManager::REPLAY, m_replay_files[d]),
-            true/*custom_replay*/);
-        const ReplayPlay::ReplayData& rd = ReplayPlay::get()->getCurrentReplayData();
-        if (kart->getFinishTime() > rd.m_min_time)
-            return false;
-    }
 
     if (m_ai_superpower[d] != RaceManager::SUPERPOWER_NONE &&
         RaceManager::get()->getAISuperPower() != m_ai_superpower[d])

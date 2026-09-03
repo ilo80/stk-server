@@ -237,7 +237,6 @@ extern "C" {
 #include "items/projectile_manager.hpp"
 #include "karts/combined_characteristic.hpp"
 #include "karts/controller/ai_base_controller.hpp"
-#include "karts/controller/network_ai_controller.hpp"
 #include "karts/kart_model.hpp"
 #include "karts/kart_properties.hpp"
 #include "karts/kart_properties_manager.hpp"
@@ -266,8 +265,6 @@ extern "C" {
 #include "race/highscore_manager.hpp"
 #include "race/history.hpp"
 #include "race/race_manager.hpp"
-#include "replay/replay_play.hpp"
-#include "replay/replay_recorder.hpp"
 #include "states_screens/main_menu_screen.hpp"
 #include "states_screens/online/networking_lobby.hpp"
 #include "states_screens/online/register_screen.hpp"
@@ -650,8 +647,6 @@ void cmdLineHelp()
     "                          (in format x.x.x.x:xxx(optional port)), the port should be its\n"
     "                          public port, you can use [::] to replace x.x.x.x for IPv6 address.\n"
     "       --server-id=n      Server id in stk addons for --connect-now.\n"
-    "       --network-ai=n     Numbers of AI for connecting to linear race server, used\n"
-    "                          together with --connect-now.\n"
     "       --login=s          Automatically log in (set the login).\n"
     "       --password=s       Automatically log in (set the password).\n"
     "       --init-user        Save the above login and password (if set) in config.\n"
@@ -1239,11 +1234,6 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
         cleanSuperTuxKart();
         return false;
     }
-
-    if (CommandLine::has( "--network-ai-freq", &n))
-        NetworkAIController::setAIFrequency(n);
-    else
-        NetworkAIController::setAIFrequency(30);
 
     if (!can_wan && CommandLine::has("--login-id", &n) &&
         CommandLine::has("--token", &s))
@@ -1996,8 +1986,6 @@ void initRest()
     // The order here can be important, e.g. KartPropertiesManager needs
     // defaultKartProperties, which are defined in stk_config.
     history                 = new History              ();
-    ReplayPlay::create();
-    ReplayRecorder::create();
     material_manager        = new MaterialManager      ();
     track_manager           = new TrackManager         ();
     kart_properties_manager = new KartPropertiesManager();
@@ -2026,9 +2014,6 @@ void initRest()
     }
 
     track_manager->loadTrackList();
-#ifndef SERVER_ONLY
-    stk_config->validateBenchmarkReplays();
-#endif
     music_manager->addMusicToTracks();
 
     GUIEngine::addLoadingIcon(irr_driver->getTexture(FileManager::GUI_ICON,
@@ -2758,8 +2743,6 @@ static void cleanSuperTuxKart()
     if(track_manager)           delete track_manager;
     if(material_manager)        delete material_manager;
     if(history)                 delete history;
-    ReplayPlay::destroy();
-    ReplayRecorder::destroy();
     delete ParticleKindManager::get();
     PlayerManager::destroy();
     if(unlock_manager)          delete unlock_manager;

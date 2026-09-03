@@ -28,7 +28,6 @@
 #include "guiengine/scalable_font.hpp"
 #include "io/file_manager.hpp"
 #include "race/race_manager.hpp"
-#include "replay/replay_play.hpp"
 #include "tracks/track.hpp"
 #include "utils/file_utils.hpp"
 #include "utils/string_utils.hpp"
@@ -662,31 +661,8 @@ void Profiler::computeStableFPS()
 
 void Profiler::startBenchmark()
 {
-    if (stk_config->m_benchmark_files.empty())
-    {
-        Log::error("OptionsScreenVideo", "No benchmark replay available!");
-        return;
-    }
-
-    const std::string bench_file = stk_config->m_active_benchmark_file;
-    const bool result = ReplayPlay::get()->addReplayFile(file_manager
-        ->getAsset(FileManager::REPLAY, bench_file), true /*custom_replay */);
-
-    if (!result)
-        Log::fatal("OptionsScreenVideo", "Can't open replay %s for benchmarking!", bench_file.c_str());
-
-    RaceManager::get()->setRaceGhostKarts(true);
-    RaceManager::get()->setMinorMode(RaceManager::MINOR_MODE_TIME_TRIAL);
-    ReplayPlay::ReplayData bench_rd = ReplayPlay::get()->getCurrentReplayData();
-    RaceManager::get()->setReverseTrack(bench_rd.m_reverse);
-    RaceManager::get()->setRecordRace(false);
-    RaceManager::get()->setWatchingReplay(true);
-    RaceManager::get()->setDifficulty((RaceManager::Difficulty)bench_rd.m_difficulty);
-
-    // The race manager automatically adds karts for the ghosts
-    RaceManager::get()->setNumKarts(0);
-    RaceManager::get()->setBenchmarking(true); // Also turns off the scheduled benchmark if needed
-    RaceManager::get()->startWatchingReplay(bench_rd.m_track_name, bench_rd.m_laps);
+    Log::error("Profiler",
+        "Replay benchmarks are unavailable in the dedicated server.");
 } // startBenchmark
 
 //-----------------------------------------------------------------------------

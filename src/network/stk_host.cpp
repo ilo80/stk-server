@@ -223,15 +223,9 @@ std::shared_ptr<LobbyProtocol> STKHost::create(ChildLoop* cl)
  *  Then (state LOAD_GAME) the server will load the world and wait for all
  *  clients to finish loading (WAIT_FOR_WORLD_LOADED).
  *
- *  In LR::loadWorld all ActivePlayers for all non-local players are created.
- *  (on a server all karts are non-local). On a client, the ActivePlayer
- *  objects for each local players have been created (to store the device
- *  used by each player when joining), so they are used to create the
- *  LocalPlayerController for each kart. Each remote player gets a
- *  NULL ActivePlayer (the ActivePlayer is only used for assigning the input
- *  device to each kart, achievements and highscores, so it's not needed for
- *  remote players). It will also start the RaceEventManager and then load the
- *  world.
+ *  In LR::loadWorld all server-side karts are created as non-local players.
+ *  Their input is applied through the remote-player controller before the
+ *  RaceEventManager starts and the world is loaded.
  *
  *  Below you can see the definition of ping packet, it's a special packet that
  *  will be sent to each client waiting in lobby, the 1st byte is 255 so

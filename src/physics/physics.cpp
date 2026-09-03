@@ -19,8 +19,6 @@
 #include "physics/physics.hpp"
 
 #include "animations/three_d_animation.hpp"
-#include "config/player_manager.hpp"
-#include "config/player_profile.hpp"
 #include "config/user_config.hpp"
 #include "karts/abstract_kart.hpp"
 #include "graphics/irr_driver.hpp"
@@ -28,7 +26,6 @@
 #include "items/flyable.hpp"
 #include "karts/kart_properties.hpp"
 #include "karts/rescue_animation.hpp"
-#include "karts/controller/local_player_controller.hpp"
 #include "modes/soccer_world.hpp"
 #include "modes/world.hpp"
 #include "network/network_config.hpp"
@@ -381,24 +378,6 @@ void Physics::update(int ticks)
                 Flyable *f = p->getUserPointer(0)->getPointerFlyable();
                 f->hit(target_kart);
 
-                // Check for achievements
-                AbstractKart * kart = World::getWorld()->getKart(f->getOwnerId());
-                LocalPlayerController *lpc =
-                    dynamic_cast<LocalPlayerController*>(kart->getController());
-
-                // Check that it's not a kart hitting itself (this can
-                // happen at the time a flyable is shot - release too close
-                // to the kart, and it's the current player. At this stage
-                // only the current player can get achievements.
-                if (target_kart != kart && lpc && lpc->canGetAchievements())
-                {
-                    if (type == PowerupManager::POWERUP_BOWLING)
-                    {
-                        PlayerManager::increaseAchievement(AchievementsStatus::BOWLING_HIT, 1);
-                        if (RaceManager::get()->isLinearRaceMode())
-                            PlayerManager::increaseAchievement(AchievementsStatus::BOWLING_HIT_1RACE, 1);
-                    }   // is bowling ball
-                }   // if target_kart != kart && is a player kart and is current player
             }
 
         }
@@ -787,4 +766,3 @@ void Physics::draw()
 // ----------------------------------------------------------------------------
 
 /* EOF */
-
