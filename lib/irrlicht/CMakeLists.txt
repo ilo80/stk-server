@@ -28,6 +28,7 @@ else()
     add_definitions(-DNO_IRR_COMPILE_WITH_SDL_DEVICE_)
     add_definitions(-DNO_IRR_COMPILE_WITH_DIRECT3D_9_)
     add_definitions(-DNO_IRR_COMPILE_WITH_VULKAN_)
+    add_definitions(-DNO_IRR_COMPILE_WITH_GUI_)
 endif()
 
 if(APPLE AND NOT IOS)
@@ -531,10 +532,12 @@ include/vector2d.h
 include/vector3d.h
 )
 
-# The server fork does not ship these renderer, image codec, and desktop device
-# implementations. Remove their upstream paths before CMake validates the
-# headless Irrlicht source list.
+# The server fork does not ship these renderer, GUI, image codec, and desktop
+# device implementations. Remove their upstream paths before CMake validates
+# the headless Irrlicht source list.
 if(SERVER_ONLY)
+    list(FILTER IRRLICHT_SOURCES EXCLUDE REGEX
+        "^source/Irrlicht/(CDefaultGUIElementFactory|CGUI.*)\\.(cpp|h)$")
     list(REMOVE_ITEM IRRLICHT_SOURCES
         source/Irrlicht/CD3D9Driver.cpp
         source/Irrlicht/CD3D9HLSLMaterialRenderer.cpp

@@ -38,8 +38,9 @@ part of the simulation and wire-protocol boundary. Small server adapters
 preserve the shared state and notification interfaces without constructing a
 GUI. It also omits
 client-only third-party libraries, runtime data, mobile and console ports, and
-packaging tools. Mesh, material, and scene implementations remain where the
-simulation still depends on them.
+packaging tools. Irrlicht's built-in GUI environment and widget implementations
+are disabled in the headless library. Mesh, material, and scene implementations
+remain where the simulation still depends on them.
 
 ## Dependency direction
 

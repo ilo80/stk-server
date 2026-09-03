@@ -39,7 +39,9 @@
 #include <ge_texture.hpp>
 #endif
 
+#ifndef SERVER_ONLY
 #include "../lib/irrlicht/source/Irrlicht/CGUISpriteBank.h"
+#endif
 
 #ifndef SERVER_ONLY
 extern "C"
@@ -56,7 +58,11 @@ extern "C"
  */
 FontWithFace::FontWithFace(const std::string& name)
 {
+#ifdef SERVER_ONLY
+    m_spritebank = NULL;
+#else
     m_spritebank = new irr::gui::CGUISpriteBank(irr_driver->getGUI());
+#endif
     m_fallback_font = NULL;
     m_fallback_font_scale = 1.0f;
     m_glyph_max_height = 0;
@@ -70,12 +76,14 @@ FontWithFace::FontWithFace(const std::string& name)
  */
 FontWithFace::~FontWithFace()
 {
+#ifndef SERVER_ONLY
     for (unsigned int i = 0; i < m_spritebank->getTextureCount(); i++)
     {
         STKTexManager::getInstance()->removeTexture(
             m_spritebank->getTexture(i));
     }
     m_spritebank->drop();
+#endif
 
     delete m_face_ttf;
 }   // ~FontWithFace
@@ -124,12 +132,14 @@ void FontWithFace::reset()
 {
     m_new_char_holder.clear();
     m_character_glyph_info_map.clear();
+#ifndef SERVER_ONLY
     for (unsigned int i = 0; i < m_spritebank->getTextureCount(); i++)
     {
         STKTexManager::getInstance()->removeTexture(
             m_spritebank->getTexture(i));
     }
     m_spritebank->clear();
+#endif
     m_face_ttf->reset();
     createNewGlyphPage();
 }   // reset
