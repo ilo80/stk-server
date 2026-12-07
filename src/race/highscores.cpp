@@ -293,32 +293,6 @@ int Highscores::addGPData(const std::string& kart_name,
 }
 
 // -----------------------------------------------------------------------------
-int Highscores::getNumberEntries() const
-{
-    for(int i=HIGHSCORE_LEN-1; i>=0; i--)
-    {
-        if(m_time[i]>0) return i+1;
-    }
-    return 0;
-}   // getNumberEntries
-
-// -----------------------------------------------------------------------------
-void Highscores::getEntry(int number, std::string &kart_name,
-                          core::stringw &name, float *const time) const
-{
-    if(number<0 || number>getNumberEntries())
-    {
-        Log::warn("Highscores", "Accessing undefined highscore entry:");
-        Log::warn("Highscores", "Number %d, but %d entries are defined.", number,
-                  getNumberEntries());
-        Log::warn("Highscores", "This error can be ignored, but no highscores are available.");
-        return;
-    }
-    kart_name = m_kart_name[number];
-    name      = m_name[number];
-    *time     = m_time[number];
-
-}   // getEntry
 
 // -----------------------------------------------------------------------------
 bool Highscores::operator < (const Highscores& hi) const

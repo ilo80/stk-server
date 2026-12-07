@@ -426,35 +426,6 @@ KartModel* KartModel::makeCopy(std::shared_ptr<GE::GERenderInfo> ri)
 // ----------------------------------------------------------------------------
 
 // ----------------------------------------------------------------------------
-/** Add a light node emitted from the center mass the headlight.
- */
-void HeadlightObject::setLight(scene::ISceneNode* parent)
-{
-    bool is_vk = irr_driver->getVideoDriver()->getDriverType() == video::EDT_VULKAN;
-    m_node = irr_driver->addLight(core::vector3df(0.0f, 0.0f, 0.0f),
-        m_energy, m_radius, m_headlight_color.getRed() / 255.f,
-        m_headlight_color.getGreen() / 255.f,
-        m_headlight_color.getBlue() / 255.f, false/*sun*/, parent);
-
-    if (is_vk && m_headlight_type == HLT_SPOT)
-    {
-        scene::ILightSceneNode* ln = static_cast<scene::ILightSceneNode*>(m_node);
-        ln->setLightType(video::ELT_SPOT);
-        video::SLight& data = ln->getLightData();
-        data.InnerCone = m_inner_cone;
-        data.OuterCone = m_outer_cone;
-    }
-    else if (m_headlight_type == HLT_SPOT)
-    {
-        LightNode* ln = static_cast<LightNode*>(m_node);
-        Spotlight& sl = ln->getSpotlightData();
-        sl.m_inner_cone = m_inner_cone;
-        sl.m_outer_cone = m_outer_cone;
-    }
-    m_node->grab();
-}   // setLight
-
-// ----------------------------------------------------------------------------
 /** Loads the 3d model and all wheels.
  */
 bool KartModel::loadModels(const KartProperties &kart_properties)
@@ -1227,15 +1198,4 @@ void KartModel::initInverseBoneMatrices()
 }   // initInverseBoneMatrices
 
 //-----------------------------------------------------------------------------
-const core::matrix4& KartModel::getInverseBoneMatrix
-                                           (const std::string& bone_name) const
-{
-    // Remove after GESPM animation is done
-    static core::matrix4 unused;
-    assert(m_version >= 3);
-    auto ret = m_inverse_bone_matrices.find(bone_name);
-    if (ret == m_inverse_bone_matrices.end())
-        return unused;
-    return ret->second;
-}   // getInverseBoneMatrix
 

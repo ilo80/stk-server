@@ -68,7 +68,6 @@ public:
     void              resumeMusic();
     void              switchToFastMusic();
     void              setMasterMusicVolume(float gain);
-    void              resetTemporaryVolume();
     void              setTemporaryVolume(float gain);
     // ------------------------------------------------------------------------
     /** Returns the master volume. */

@@ -536,7 +536,6 @@ void PhysicalObject::init(const PhysicalObject::Settings& settings)
                              btVector3(0, extend.getY()*0.5f, 0));
     }
 
-
     // If this object has a parent, apply the parent's rotation
     if (m_object->getParentLibrary() != NULL)
     {
@@ -702,20 +701,6 @@ bool PhysicalObject::isSoccerBall() const
 {
     return m_object->isSoccerBall();
 }   // is SoccerBall
-
-// ----------------------------------------------------------------------------
-/** Sets interaction type for object*/
-void PhysicalObject::setInteraction(std::string interaction){
-    if ( interaction == "flatten") m_flatten_kart = true;
-    if ( interaction == "reset") m_crash_reset = true;
-    if ( interaction == "explode") m_explode_kart = true;
-    if ( interaction == "none" )
-    {
-        m_flatten_kart = false;
-        m_crash_reset = false;
-        m_explode_kart = false;
-    }
-}   // set interaction
 
 // ----------------------------------------------------------------------------
 /** Remove body from physics dynamic world interaction type for object*/

@@ -74,20 +74,6 @@ void KartPropertiesManager::addKartSearchDir(const std::string &s)
 }   // addKartSearchDir
 
 //-----------------------------------------------------------------------------
-/** Removes all karts from the KartPropertiesManager, so that they can be
- *  reloade. This is necessary after a change of the screen resolution.
- */
-void KartPropertiesManager::unloadAllKarts()
-{
-    m_karts_properties.clearAndDeleteAll();
-    m_selected_karts.clear();
-    m_kart_available.clear();
-    m_groups_2_indices.clear();
-    m_groups_2_indices_no_custom.clear();
-    m_all_groups.clear();
-}   // unloadAllKarts
-
-//-----------------------------------------------------------------------------
 /** Remove a kart from the kart manager.
  *  \param id The kart id (i.e. name of the directory) to remove.
  */
@@ -151,7 +137,6 @@ void KartPropertiesManager::removeKart(const std::string &ident)
             m_all_groups.erase(its);
         }   // if m_groups_2_indices[groups[i]].size()==0)
     }   // for i in all groups the kart belongs to
-
 
     // Adjust the indices of all kart properties in the 'group name to
     // kart property index' mapping: all kart properties with an index
@@ -440,130 +425,10 @@ std::vector<std::string> KartPropertiesManager::getAllAvailableKarts() const
 }   // getAllAvailableKarts
 
 //-----------------------------------------------------------------------------
-/** Marks all karts except the ones listed in the string vector to be
- *  unavailable. This function is used on a client when receiving the list of
- *  karts from a client to mark all other karts as unavailable.
- *  \param karts List of karts that are available on a client.
- */
-void KartPropertiesManager::setUnavailableKarts(std::vector<std::string> karts)
-{
-    for (unsigned int i=0; i<m_karts_properties.size(); i++)
-    {
-        if (!m_kart_available[i]) continue;
-
-        if (std::find(karts.begin(), karts.end(),
-                      m_karts_properties[i].getIdent())
-            == karts.end())
-        {
-            m_kart_available[i] = false;
-
-            Log::error("[Kart_Properties_Manager]",
-                       "Kart '%s' not available on all clients, disabled.",
-                       m_karts_properties[i].getIdent().c_str());
-        }   // kart not in list
-    }   // for i in m_kart_properties
-
-}   // setUnavailableKarts
-//-----------------------------------------------------------------------------
-/** Returns the (global) index of the n-th kart of a given group. If there is
-  * no such kart, -1 is returned.
-  */
-int KartPropertiesManager::getKartByGroup(const std::string& group,
-                                          int n) const
-{
-    int count=0;
-    for (unsigned int i=0; i<m_karts_properties.size(); i++)
-    {
-        std::vector<std::string> groups = m_karts_properties[i].getGroups();
-        if (std::find(groups.begin(), groups.end(), group) == groups.end())
-            continue;
-        if (count == n) return i;
-        count = count + 1;
-    }
-    return -1;
-}   // getKartByGroup
 
 //-----------------------------------------------------------------------------
-bool KartPropertiesManager::testAndSetKart(int kartid)
-{
-    if(!kartAvailable(kartid)) return false;
-    m_selected_karts.push_back(kartid);
-    return true;
-}   // kartAvailable
 
 //-----------------------------------------------------------------------------
-void KartPropertiesManager::setFavoriteKartStatus(FavoriteStatus *status)
-{
-    m_groups_2_indices = m_groups_2_indices_no_custom;
-
-    m_current_favorite_status = status;
-
-    if (status)
-    {
-        // Add all user-defined groups
-        for (auto it = status->getAllFavorites().begin(); it != status->getAllFavorites().end(); it++)
-        {
-            for (auto it_name = it->second.begin(); it_name != it->second.end(); it_name++)
-            {
-                for (unsigned int i=0; i<m_karts_properties.size(); i++)
-                {
-                    if (m_karts_properties[i].getIdent() == *it_name)
-                    {
-                        m_groups_2_indices[it->first].push_back(i);
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    
-    std::map<std::string, std::vector<int> > &g2i = m_groups_2_indices;
-    std::vector<std::string> &gn = m_all_groups;
-    gn.clear();
-
-    for (auto it = g2i.begin(); it != g2i.end(); it++)
-    {
-        std::sort(it->second.begin(), it->second.end());
-        auto unique_end = std::unique(it->second.begin(), it->second.end());
-        it->second.erase(unique_end, it->second.end());
-        gn.push_back(it->first);
-    }
-    // Make sure the order of groups are correct
-    std::sort(gn.begin(), gn.end(), [&, g2i](std::string &a, std::string &b)->bool{
-        int x = g2i.find(a)->second[0], y = g2i.find(b)->second[0];
-        return x == y ? a < b : x < y;
-    });
-}   // setFavoriteKartStatus
-
-//-----------------------------------------------------------------------------
-/** Returns true if a kart is available to be selected. A kart is available to
- *  be selected if it is available on all clients (i.e. m_kart_available is
- *  true), not yet selected, and not locked.
- */
-bool KartPropertiesManager::kartAvailable(int kartid)
-{
-    if(kartid<0 || kartid>=(int)m_kart_available.size()) return false;
-    if(!m_kart_available[kartid]) return false;
-    std::vector<int>::iterator it;
-    for (it = m_selected_karts.begin(); it < m_selected_karts.end(); it++)
-    {
-        if ( kartid == *it) return false;
-    }
-    const KartProperties *kartprop = getKartById(kartid);
-    if( PlayerManager::getCurrentPlayer()->isLocked(kartprop->getIdent()) )
-        return false;
-    return true;
-}   // kartAvailable
-
-//-----------------------------------------------------------------------------
-/** Sets a kart to be selected by specifying the identifier (name) of the kart.
- *  \param kart_name Name of the kart.
- */
-void KartPropertiesManager::selectKartName(const std::string &kart_name)
-{
-    int kart_id = getKartId(kart_name);
-    selectKart(kart_id);
-}   // selectKartName
 
 //-----------------------------------------------------------------------------
 /** Returns a vector with the indices of all karts in the specified group.
@@ -706,6 +571,5 @@ void KartPropertiesManager::onDemandLoadKartTextures(
                                                             bool unload_unused)
 {
 }   // onDemandLoadKartTextures
-
 
 /* EOF */

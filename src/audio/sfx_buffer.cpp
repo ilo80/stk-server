@@ -103,14 +103,4 @@ void SFXBuffer::unload()
 }   // unload
 
 //----------------------------------------------------------------------------
-/** Load a vorbis file into an OpenAL buffer
- *  based on a routine by Peter Mulholland, used with permission (quote :
- *  "Feel free to use")
- */
-bool SFXBuffer::loadVorbisBuffer(const std::string &name, ALuint buffer)
-{
-    return false;
-}   // loadVorbisBuffer
-
-//----------------------------------------------------------------------------
 

@@ -126,7 +126,6 @@ PlayerProfile::~PlayerProfile()
 #endif
 }   // ~PlayerProfile
 
-
 //------------------------------------------------------------------------------
 /** This function loads the achievement, story mode and favorites data.
  *  These can only be loaded after the karts and tracks.
@@ -210,7 +209,6 @@ void PlayerProfile::save(UTFWriter &out)
     out << "    </player>\n";
 }   // save
 
-//------------------------------------------------------------------------------
 // ------------------------------------------------------------------------
 /** Saves the online data, so that it will automatically re-connect
 *  next time this profile is loaded.
@@ -235,15 +233,6 @@ void PlayerProfile::clearSession(bool save)
     if(save)
         PlayerManager::get()->save();
 }   // clearSession
-
-//------------------------------------------------------------------------------
-/** Increments how often that account was used. Guest accounts are not counted.
- */
-void PlayerProfile::incrementUseFrequency()
-{
-    if (m_is_guest_account) m_use_frequency = -1;
-    else m_use_frequency++;
-}   // incrementUseFrequency
 
 // ------------------------------------------------------------------------
 /** Notification of a finished race, which can trigger fulfilling

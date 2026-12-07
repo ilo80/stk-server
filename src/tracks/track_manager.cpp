@@ -70,19 +70,6 @@ void TrackManager::addTrackSearchDir(const std::string &dir)
 }   // addTrackDir
 
 //-----------------------------------------------------------------------------
-/** Returns the number of racing tracks. Those are tracks that are not
- *  internal (like cut scenes), arenas, or soccer fields.
- */
-int TrackManager::getNumberOfRaceTracks() const
-{
-    int n=0;
-    for(unsigned int i=0; i<m_tracks.size(); i++)
-        if(m_tracks[i]->isRaceTrack())
-            n++;
-    return n;
-}   // getNumberOfRaceTracks
-
-//-----------------------------------------------------------------------------
 /** Get TrackData by the track identifier.
  *  \param ident Identifier = basename of the directory the track is in.
  *  \return      The corresponding track object, or NULL if not found
@@ -100,35 +87,6 @@ Track* TrackManager::getTrack(const std::string& ident) const
 }   // getTrack
 
 //-----------------------------------------------------------------------------
-/** Removes all cached data from all tracks. This is called when the screen
- *  resolution is changed and all textures need to be bound again.
- */
-void TrackManager::removeAllCachedData()
-{
-    for(Tracks::const_iterator i = m_tracks.begin(); i != m_tracks.end(); ++i)
-        (*i)->removeCachedData();
-}   // removeAllCachedData
-//-----------------------------------------------------------------------------
-/** Sets all tracks that are not in the list a to be unavailable. This is used
- *  by the network manager upon receiving the list of available tracks from
- *  a client.
- *  \param tracks List of all track identifiere (available on a client).
- */
-void TrackManager::setUnavailableTracks(const std::vector<std::string> &tracks)
-{
-    for(Tracks::const_iterator i = m_tracks.begin(); i != m_tracks.end(); ++i)
-    {
-        if(!m_track_avail[i-m_tracks.begin()]) continue;
-        const std::string id=(*i)->getIdent();
-        if (std::find(tracks.begin(), tracks.end(), id)==tracks.end())
-        {
-            m_track_avail[i-m_tracks.begin()] = false;
-            Log::warn("TrackManager", "Track '%s' not available on all clients, disabled.",
-                      id.c_str());
-        }   // if id not in tracks
-    }   // for all available tracks in track manager
-
-}   // setUnavailableTracks
 
 //-----------------------------------------------------------------------------
 /** Returns a list with all track identifiert.
@@ -235,133 +193,6 @@ bool TrackManager::loadTrack(const std::string& dirname)
 }   // loadTrack
 
 // ----------------------------------------------------------------------------
-/** Removes a track.
- *  \param ident Identifier of the track (i.e. the name of the directory).
- */
-void TrackManager::removeTrack(const std::string &ident)
-{
-    Track *track = getTrack(ident);
-    if (track == NULL)
-        Log::fatal("TrackManager", "There is no track named '%s'!!", ident.c_str());
-
-    if (track->isInternal()) return;
-
-    std::vector<Track*>::iterator it = std::find(m_tracks.begin(), m_tracks.end(), track);
-    if (it == m_tracks.end())
-        Log::fatal("TrackManager", "Cannot find track '%s' in map!!", ident.c_str());
-
-    // A map may be both battle arena and soccer arena.
-    if(track->isArena())
-        removeTrackFromGroups(BATTLE_ARENA, track);
-    if(track->isSoccer())
-        removeTrackFromGroups(SOCCER_ARENA, track);
-    // Currently, racing tracks are handled as the default if a track is not
-    // a battle or soccer arena.
-    if (!track->isArena() && !track->isSoccer())
-        removeTrackFromGroups(RACING_TRACK, track);
-
-    // Adjust all indices of tracks with an index number higher than
-    // the removed track, since they have been moved down. This must
-    // be done for all tracks and all arenas
-    int index = int(it - m_tracks.begin());
-
-    for(unsigned int i=0; i<3; i++)  // i=0: soccer arenas, i=1: arenas, i=2: tracks
-    {
-        Group2Indices &g2i = (i==0 ? m_soccer_arena_groups :
-                               (i==1 ? m_arena_groups :
-                                 m_track_groups));
-        Group2Indices &g2i_nc = (i==0 ? m_soccer_arena_groups_no_custom :
-                                (i==1 ? m_arena_groups_no_custom :
-                                 m_track_groups_no_custom));
-        Group2Indices::iterator j;
-        for(j = g2i.begin(); j != g2i.end(); j++)
-        {
-            for(unsigned int i = 0; i < (*j).second.size(); i++)
-                if((*j).second[i] > index) (*j).second[i]--;
-        }   // for j in group_2_indices
-        for(j = g2i_nc.begin(); j != g2i_nc.end(); j++)
-        {
-            for(unsigned int i = 0; i < (*j).second.size(); i++)
-                if((*j).second[i] > index) (*j).second[i]--;
-        }   // for j in group_2_indices
-    }   // for i in arenas, tracks
-
-    m_tracks.erase(it);
-    m_all_track_dirs.erase(m_all_track_dirs.begin()+index);
-    m_track_avail.erase(m_track_avail.begin()+index);
-    delete track;
-}   // removeTrack
-
-// ----------------------------------------------------------------------------
-/** Remove the track from all groups it belongs to in a group type.
- *  \param type The type of track groups (battle arena, soccer arena, racing track)
- *  \param track The track to be removed
- */
-void TrackManager::removeTrackFromGroups(TrackGroupType type, const Track* track)
-{
-    Group2Indices &group_2_indices = (type == BATTLE_ARENA) ? m_arena_groups :
-                                     (type == SOCCER_ARENA) ? m_soccer_arena_groups :
-                                                              m_track_groups;
-
-    Group2Indices &group_2_indices_no_custom = (type == BATTLE_ARENA) ? m_arena_groups_no_custom :
-                                               (type == SOCCER_ARENA) ? m_soccer_arena_groups_no_custom :
-                                                                        m_track_groups_no_custom;
-
-    std::vector<std::string> &group_names = (type == BATTLE_ARENA) ? m_arena_group_names :
-                                            (type == SOCCER_ARENA) ? m_soccer_arena_group_names :
-                                                                     m_track_group_names;
-
-    std::vector<std::string> groups = track->getGroups();
-    if (m_current_favorite_status)
-    {
-        for (auto it = m_current_favorite_status->getAllFavorites().begin();
-                it != m_current_favorite_status->getAllFavorites().end(); it++)
-        { // User-defined groups
-            if (it->second.find(track->getIdent()) != it->second.end())
-            {
-                groups.push_back(it->first);
-            }
-        }
-    }
-
-    std::vector<Track*>::iterator it = std::find(m_tracks.begin(), m_tracks.end(), track);
-    int index = int(it - m_tracks.begin());
-
-    // Loop over all the groups the track was part of
-    for(unsigned int i=0; i<groups.size(); i++)
-    {
-        std::vector<int> &indices_no_custom = group_2_indices_no_custom[groups[i]];
-        std::vector<int>::iterator j;
-        j = std::find(indices_no_custom.begin(), indices_no_custom.end(), index);
-        if (j != indices_no_custom.end())
-            indices_no_custom.erase(j);
-
-        // If the track was the last member of a group,
-        // completely remove the group
-        if(indices_no_custom.size()==0)
-        {
-            group_2_indices_no_custom.erase(groups[i]);
-        }   // if complete group must be removed
-
-        // We check the vector by reference, so we must use a new variable here
-        std::vector<int> &indices = group_2_indices[groups[i]];
-        j = std::find(indices.begin(), indices.end(), index);
-        assert(j != indices.end());
-        indices.erase(j);
-
-        // If the track was the last member of a group,
-        // completely remove the group
-        if(indices.size()==0)
-        {
-            group_2_indices.erase(groups[i]);
-            std::vector<std::string>::iterator it_g;
-            it_g = std::find(group_names.begin(), group_names.end(),
-                            groups[i]);
-            assert(it_g!=group_names.end());
-            group_names.erase(it_g);
-        }   // if complete group must be removed
-    }   // for i in groups
-}   // removeTrackFromGroups
 
 // ----------------------------------------------------------------------------
 /** \brief Updates the groups after a track was read in.
@@ -429,82 +260,6 @@ void TrackManager::updateGroups(TrackGroupType type, const Track* track)
 }   // updateGroups
 
 // ----------------------------------------------------------------------------
-/** \brief Adds a player's favorite track status to define the custom group
-  */
-void TrackManager::setFavoriteTrackStatus(FavoriteStatus *status)
-{
-    m_track_groups = m_track_groups_no_custom;
-    m_arena_groups = m_arena_groups_no_custom;
-    m_soccer_arena_groups = m_soccer_arena_groups_no_custom;
-
-    m_current_favorite_status = status;
-
-    if (status)
-    {
-        // Add all user-defined groups
-        for (auto it = status->getAllFavorites().begin(); it != status->getAllFavorites().end(); it++)
-        {
-            for (auto it_name = it->second.begin(); it_name != it->second.end(); it_name++)
-            {
-                int id = getTrackIndexByIdent(*it_name);
-                if (id >= 0) // The index is negative if a track matching the index is missing
-                {
-                    Track *track = m_tracks[id];
-
-                    if(track->isArena())
-                        m_arena_groups[it->first].push_back(id);
-                    if(track->isSoccer())
-                        m_soccer_arena_groups[it->first].push_back(id);
-                    if(!track->isArena() && !track->isSoccer())
-                        m_track_groups[it->first].push_back(id);
-                }
-            }
-        }
-    }
-    
-    for (int i = 0; i < 3; i++)
-    {
-        Group2Indices &g2i = (i==0 ? m_soccer_arena_groups :
-                             (i==1 ? m_arena_groups :
-                                m_track_groups));
-        std::vector<std::string> &gn = (i==0 ? m_soccer_arena_group_names :
-                                        (i==1 ? m_arena_group_names :
-                                            m_track_group_names));
-        gn.clear();
-        for (auto it = g2i.begin(); it != g2i.end(); it++)
-        {
-            std::sort(it->second.begin(), it->second.end());
-            auto unique_end = std::unique(it->second.begin(), it->second.end());
-            it->second.erase(unique_end, it->second.end());
-            gn.push_back(it->first);
-        }
-        // Make sure the order of groups are correct
-        std::sort(gn.begin(), gn.end(), [&, g2i](std::string &a, std::string &b)->bool{
-            int x = g2i.find(a)->second[0], y = g2i.find(b)->second[0];
-            return x == y ? a < b : x < y;
-        });
-    }
-}   // addFavorite
-
-// ----------------------------------------------------------------------------
-/** \brief Clears the list of active favorite tracks, used e.g. when switching
- * between player profiles.
-  */
-void TrackManager::clearFavoriteTrackStatus()
-{
-    setFavoriteTrackStatus(NULL);
-}   // clearFavorites
-
-// ----------------------------------------------------------------------------
-int TrackManager::getTrackIndexByIdent(const std::string& ident) const
-{
-    for (unsigned i = 0; i < m_tracks.size(); i++)
-    {
-        if (m_tracks[i]->getIdent() == ident)
-            return i;
-    }
-    return -1;
-}   // getTrackIndexByIdent
 
 // ----------------------------------------------------------------------------
 void TrackManager::onDemandLoadTrackScreenshots()

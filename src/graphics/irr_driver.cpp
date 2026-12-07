@@ -144,14 +144,6 @@ void IrrDriver::reset()
 }   // reset
 
 // --------------------------------------------------------------------------------------------
-core::array<video::IRenderTarget> &IrrDriver::getMainSetup()
-{
-  return m_mrt;
-}   // getMainSetup
-
-// --------------------------------------------------------------------------------------------
-
-// --------------------------------------------------------------------------------------------
 
 // --------------------------------------------------------------------------------------------
 /** If the position of the window should be remembered, store it in the config
@@ -161,42 +153,6 @@ core::array<video::IRenderTarget> &IrrDriver::getMainSetup()
 void IrrDriver::updateConfigIfRelevant()
 {
 }   // updateConfigIfRelevant
-
-// --------------------------------------------------------------------------------------------
-core::recti IrrDriver::getSplitscreenWindow(int window_num)
-{
-    // Determine the number of columns and rows needed
-    int total_players = RaceManager::get()->getNumLocalPlayers();
-    if (total_players < 1)
-        total_players = 1;
-    int columns = (int)(std::ceil(std::sqrt(total_players)));
-    int rows = (int)(std::ceil((double)(total_players) / columns));
-    if (UserConfigParams::m_split_screen_horizontally)
-        std::swap(columns, rows);
-
-    // Calculate the base dimensions of each viewport
-    int base_viewport_width = irr_driver->getActualScreenSize().Width / columns;
-    int base_viewport_height = irr_driver->getActualScreenSize().Height / rows;
-
-    // Calculate remaining pixels to distribute
-    int extra_width = irr_driver->getActualScreenSize().Width % columns;
-    int extra_height = irr_driver->getActualScreenSize().Height % rows;
-
-    // Determine the row and column for the given player index
-    int row = window_num / columns;
-    int col = window_num % columns;
-
-    // Calculate the top-left corner of the viewport
-    int viewport_x = col * base_viewport_width;
-    int viewport_y = row * base_viewport_height;
-
-    // Adjust width and height to fully occupy the remaining pixels
-    int viewport_width = base_viewport_width + (col == columns - 1 ? extra_width : 0);
-    int viewport_height = base_viewport_height + (row == rows - 1 ? extra_height : 0);
-
-    return core::recti(core::position2di(viewport_x, viewport_y),
-        core::dimension2du(viewport_width, viewport_height));
-}   // getSplitscreenWindow
 
 // --------------------------------------------------------------------------------------------
 /** This creates the actualy OpenGL device. This is called
@@ -286,49 +242,9 @@ void IrrDriver::unsetMaxTextureSize()
 }   // unsetMaxTextureSize
 
 // --------------------------------------------------------------------------------------------
-void IrrDriver::cleanSunInterposer()
-{
-    delete m_sun_interposer;
-    m_sun_interposer = NULL;
-}   // cleanSunInterposer
-
-// --------------------------------------------------------------------------------------------
-void IrrDriver::createSunInterposer()
-{
-}
-
-// --------------------------------------------------------------------------------------------
-void IrrDriver::getOpenGLData(std::string *vendor, std::string *renderer,
-                              std::string *version)
-{
-}   // getOpenGLData
-
-// --------------------------------------------------------------------------------------------
-void IrrDriver::showPointer()
-{
-}   // showPointer
-
-// --------------------------------------------------------------------------------------------
-void IrrDriver::hidePointer()
-{
-}   // hidePointer
 
 // --------------------------------------------------------------------------------------------
 
-core::position2di IrrDriver::getMouseLocation()
-{
-    return this->getDevice()->getCursorControl()->getPosition();
-}
-
-// --------------------------------------------------------------------------------------------
-/** Moves the STK main window to coordinates (x,y)
- *  \return true on success, false on failure
- *          (always true on Linux at the moment)
- */
-bool IrrDriver::moveWindow(int x, int y)
-{
-    return true;
-}
 // --------------------------------------------------------------------------------------------
 
 // --------------------------------------------------------------------------------------------
@@ -363,28 +279,6 @@ void IrrDriver::commonInit()
         { UserConfigParams::m_default_kart }, false/*unload_unused*/);
     kart_properties_manager->setHatMeshName();
 }   // commonInit
-
-// --------------------------------------------------------------------------------------------
-/** Prints statistics about rendering, e.g. number of drawn and culled
- *  triangles etc. Note that printing this information will also slow
- *  down STK.
- */
-void IrrDriver::printRenderStats()
-{
-    io::IAttributes * attr = m_scene_manager->getParameters();
-    Log::verbose("irr_driver",
-           "[%ls], FPS:%3d Tri:%.03fm Cull %d/%d nodes (%d,%d,%d)\n",
-           m_video_driver->getName(),
-           m_video_driver->getFPS (),
-           (f32) m_video_driver->getPrimitiveCountDrawn( 0 ) * ( 1.f / 1000000.f ),
-           attr->getAttributeAsInt ( "culled" ),
-           attr->getAttributeAsInt ( "calls" ),
-           attr->getAttributeAsInt ( "drawn_solid" ),
-           attr->getAttributeAsInt ( "drawn_transparent" ),
-           attr->getAttributeAsInt ( "drawn_transparent_effect" )
-           );
-
-}   // printRenderStats
 
 // --------------------------------------------------------------------------------------------
 /** Loads an animated mesh and returns a pointer to it.
@@ -510,15 +404,6 @@ scene::ISceneNode* IrrDriver::addWaterNode(scene::IMesh *mesh,
 }   // addWaterNode
 
 // --------------------------------------------------------------------------------------------
-/** Adds a mesh that will be optimised using an oct tree.
- *  \param mesh Mesh to add.
- */
-scene::IMeshSceneNode *IrrDriver::addOctTree(scene::IMesh *mesh)
-{
-    return m_scene_manager->addOctreeSceneNode(mesh);
-}   // addOctTree
-
-// --------------------------------------------------------------------------------------------
 /** Adds a sphere with a given radius and color.
  *  \param radius The radius of the sphere.
  *  \param color The color to use (default (0,0,0,0)
@@ -544,14 +429,6 @@ scene::ISceneNode *IrrDriver::addSphere(float radius,
 }   // addSphere
 
 // --------------------------------------------------------------------------------------------
-/** Adds a particle scene node.
- */
-scene::IParticleSystemSceneNode *IrrDriver::addParticleNode(bool default_emitter)
-{
-    return m_scene_manager->addParticleSystemSceneNode(default_emitter);
-}   // addParticleNode
-
-// --------------------------------------------------------------------------------------------
 /** Adds a static mesh to scene. This should be used for smaller objects,
  *  since the node is not optimised.
  *  \param mesh The mesh to add.
@@ -563,17 +440,6 @@ scene::ISceneNode *IrrDriver::addMesh(scene::IMesh *mesh,
 {
     return m_scene_manager->addMeshSceneNode(mesh, parent);
 }   // addMesh
-
-// --------------------------------------------------------------------------------------------
-
-PerCameraNode *IrrDriver::addPerCameraNode(scene::ISceneNode* node,
-                                           scene::ICameraSceneNode* camera,
-                                           scene::ISceneNode *parent)
-{
-    return new PerCameraNode((parent ? parent
-                                     : m_scene_manager->getRootSceneNode()),
-                             m_scene_manager, -1, camera, node);
-}   // addNode
 
 // --------------------------------------------------------------------------------------------
 /** Adds a billboard node to scene.
@@ -609,109 +475,6 @@ scene::ISceneNode *IrrDriver::addBillboard(const core::dimension2d< f32 > size,
 }   // addBillboard
 
 // --------------------------------------------------------------------------------------------
-/** Creates a quad mesh with a given material.
- *  \param material The material to use (NULL if no material).
- *  \param create_one_quad If true creates one quad in the mesh.
- */
-scene::IMesh *IrrDriver::createQuadMesh(const video::SMaterial *material,
-                                        bool create_one_quad)
-{
-    scene::SMeshBuffer *buffer = new scene::SMeshBuffer();
-    if(create_one_quad)
-    {
-        video::S3DVertex v;
-        v.Pos    = core::vector3df(0,0,0);
-        v.Normal = core::vector3df(1/sqrt(2.0f), 1/sqrt(2.0f), 0);
-
-        // Add the vertices
-        // ----------------
-        buffer->Vertices.push_back(v);
-        buffer->Vertices.push_back(v);
-        buffer->Vertices.push_back(v);
-        buffer->Vertices.push_back(v);
-
-        // Define the indices for the triangles
-        // ------------------------------------
-        buffer->Indices.push_back(0);
-        buffer->Indices.push_back(1);
-        buffer->Indices.push_back(2);
-
-        buffer->Indices.push_back(0);
-        buffer->Indices.push_back(2);
-        buffer->Indices.push_back(3);
-    }
-    if(material)
-        buffer->Material = *material;
-    scene::SMesh *mesh   = new scene::SMesh();
-    mesh->addMeshBuffer(buffer);
-    mesh->recalculateBoundingBox();
-    buffer->drop();
-    return mesh;
-}   // createQuadMesh
-
-// --------------------------------------------------------------------------------------------
-/** Creates a quad mesh buffer with a given width and height (z coordinate is
- *  0).
- *  \param material The material to use for this quad.
- *  \param w Width of the quad.
- *  \param h Height of the quad.
- */
-scene::IMesh *IrrDriver::createTexturedQuadMesh(const video::SMaterial *material,
-                                                const double w, const double h)
-{
-    scene::SMeshBuffer *buffer = new scene::SMeshBuffer();
-
-    const float w_2 = (float)w/2.0f;
-    const float h_2 = (float)h/2.0f;
-
-    video::S3DVertex v1;
-    v1.Pos    = core::vector3df(-w_2,-h_2,0);
-    v1.Normal = core::vector3df(0, 0, 1);
-    v1.TCoords = core::vector2d<f32>(1,1);
-    v1.Color = video::SColor(255, 255, 255, 255);
-
-    video::S3DVertex v2;
-    v2.Pos    = core::vector3df(w_2,-h_2,0);
-    v2.Normal = core::vector3df(0, 0, 1);
-    v2.TCoords = core::vector2d<f32>(0,1);
-    v2.Color = video::SColor(255, 255, 255, 255);
-
-    video::S3DVertex v3;
-    v3.Pos    = core::vector3df(w_2,h_2,0);
-    v3.Normal = core::vector3df(0, 0, 1);
-    v3.TCoords = core::vector2d<f32>(0,0);
-    v3.Color = video::SColor(255, 255, 255, 255);
-
-    video::S3DVertex v4;
-    v4.Pos    = core::vector3df(-w_2,h_2,0);
-    v4.Normal = core::vector3df(0, 0, 1);
-    v4.TCoords = core::vector2d<f32>(1,0);
-    v4.Color = video::SColor(255, 255, 255, 255);
-
-    // Add the vertices
-    // ----------------
-    buffer->Vertices.push_back(v1);
-    buffer->Vertices.push_back(v2);
-    buffer->Vertices.push_back(v3);
-    buffer->Vertices.push_back(v4);
-
-    // Define the indices for the triangles
-    // ------------------------------------
-    buffer->Indices.push_back(0);
-    buffer->Indices.push_back(1);
-    buffer->Indices.push_back(2);
-
-    buffer->Indices.push_back(0);
-    buffer->Indices.push_back(2);
-    buffer->Indices.push_back(3);
-
-    if (material) buffer->Material = *material;
-    scene::SMesh *mesh = new scene::SMesh();
-    mesh->addMeshBuffer(buffer);
-    mesh->recalculateBoundingBox();
-    buffer->drop();
-    return mesh;
-}   // createQuadMesh
 
 // --------------------------------------------------------------------------------------------
 /** Removes a scene node from the scene.
@@ -762,25 +525,6 @@ scene::IAnimatedMeshSceneNode *IrrDriver::addAnimatedMesh(scene::IAnimatedMesh *
     return node;
 
 }   // addAnimatedMesh
-
-// --------------------------------------------------------------------------------------------
-/** Adds a skybox using. Irrlicht documentation:
- *  A skybox is a big cube with 6 textures on it and is drawn around the camera
- *  position.
- *  \param top: Texture for the top plane of the box.
- *  \param bottom: Texture for the bottom plane of the box.
- *  \param left: Texture for the left plane of the box.
- *  \param right: Texture for the right plane of the box.
- *  \param front: Texture for the front plane of the box.
- *  \param back: Texture for the back plane of the box.
- */
-scene::ISceneNode *IrrDriver::addSkyBox(const std::vector<video::ITexture*> &texture,
-    const std::vector<video::ITexture*> &spherical_harmonics_textures)
-{
-    return m_scene_manager->addSkyBoxSceneNode(texture[0], texture[1],
-                                               texture[2], texture[3],
-                                               texture[4], texture[5]);
-}   // addSkyBox
 
 // --------------------------------------------------------------------------------------------
 void IrrDriver::suppressSkyBox()
@@ -902,44 +646,10 @@ void IrrDriver::setAmbientLight(const video::SColorf &light, bool force_SH_compu
 }   // setAmbientLight
 
 // --------------------------------------------------------------------------------------------
-video::SColorf IrrDriver::getAmbientLight() const
-{
-    return m_scene_manager->getAmbientLight();
-}
-
-// --------------------------------------------------------------------------------------------
-/** Displays the FPS on the screen.
- */
-void IrrDriver::displayFPS()
-{
-}   // updateFPS
-
-// --------------------------------------------------------------------------------------------
-/** Displays the timer for Story Mode on the screen.
- *  This can't be done in race or overworld GUIs as
- *  the speedrun timer has to be displayed on all screens.
- */
-void IrrDriver::displayStoryModeTimer()
-{
-} // displayStoryModeTimer
-
-// --------------------------------------------------------------------------------------------
-void IrrDriver::renderNetworkDebug()
-{
-}   // renderNetworkDebug
-
-// --------------------------------------------------------------------------------------------
-void IrrDriver::setRecording(bool val)
-{
-    Log::error("Recorder", "Recording unavailable, STK was compiled without "
-               "recording support.  Please re-compile STK with libopenglrecorder "
-               "to enable recording.  If you got SuperTuxKart from your distribution's "
-               "repositories, please use the official binaries, or contact your "
-               "distributions's package mantainers.");
-}   // setRecording
 
 // --------------------------------------------------------------------------------------------
 
+// --------------------------------------------------------------------------------------------
 
 // --------------------------------------------------------------------------------------------
 /** This is not really used to process events, it's only used to shut down
@@ -1018,24 +728,6 @@ GLuint IrrDriver::getDepthStencilTexture()
 }   // getDepthStencilTexture
 
 // --------------------------------------------------------------------------------------------
-void IrrDriver::resetDebugModes()
-{
-    m_ssaoviz = false;
-    m_shadowviz = false;
-    m_lightviz = false;
-    m_boundingboxesviz = false;
-}
-
-// --------------------------------------------------------------------------------------------
-void IrrDriver::resizeWindow()
-{
-}
-
-// --------------------------------------------------------------------------------------------
-const core::dimension2d<u32>& IrrDriver::getFrameSize() const
-{
-    return m_video_driver->getCurrentRenderTargetSize();
-}
 
 // --------------------------------------------------------------------------------------------
 unsigned int IrrDriver::getRealTime()
@@ -1044,7 +736,3 @@ unsigned int IrrDriver::getRealTime()
 }
 
 // --------------------------------------------------------------------------------------------
-u32 IrrDriver::getDefaultFramebuffer() const
-{
-    return m_video_driver->getDefaultFramebuffer();
-}

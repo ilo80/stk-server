@@ -64,7 +64,6 @@ public:
         OS_SIGNING_OUT
     };
 
-
 private:
     LEAK_CHECK()
 
@@ -129,7 +128,6 @@ public:
     void save(UTFWriter &out);
     void loadRemainingData(const XMLNode *node);
     void initRemainingData();
-    void incrementUseFrequency();
     int getUseFrequency() const { return m_use_frequency; }
     bool operator<(const PlayerProfile &other);
     void raceFinished();

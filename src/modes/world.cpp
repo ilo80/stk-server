@@ -322,7 +322,6 @@ void World::reset(bool restart)
     m_unfair_team = false;
 }   // reset
 
-
 //-----------------------------------------------------------------------------
 /** Creates a kart, having a certain position, starting location, and local
  *  and global player id (if applicable).
@@ -577,7 +576,6 @@ void World::terminateRace()
         PlayerManager::getCurrentPlayer()->raceFinished();
     }
 
-
     WorldStatus::terminateRace();
 }   // terminateRace
 
@@ -617,7 +615,6 @@ void World::resetAllKarts()
             // transforms, positions, motion state is a bit of a hassle.
             m_karts[kart_id]->reset();
         }   // for kart_id<m_karts.size()
-
 
     }   // if m_track_debug
 
@@ -747,31 +744,6 @@ void World::updateTimeTargetSound()
 }  // updateTimeTargetSound
 
 // ----------------------------------------------------------------------------
-void World::schedulePause(Phase phase)
-{
-    if (m_schedule_unpause)
-    {
-        m_schedule_unpause = false;
-    }
-    else
-    {
-        m_schedule_pause = true;
-        m_scheduled_pause_phase = phase;
-    }
-}   // schedulePause
-
-// ----------------------------------------------------------------------------
-void World::scheduleUnpause()
-{
-    if (m_schedule_pause)
-    {
-        m_schedule_pause = false;
-    }
-    else
-    {
-        m_schedule_unpause = true;
-    }
-}   // scheduleUnpause
 
 //-----------------------------------------------------------------------------
 /** This is the main interface to update the world. This function calls
@@ -853,14 +825,6 @@ void World::updateWorld(int ticks)
 }   // updateWorld
 
 #define MEASURE_FPS 0
-
-//-----------------------------------------------------------------------------
-
-void World::scheduleTutorial()
-{
-    m_schedule_exit_race = true;
-    m_schedule_tutorial = true;
-}   // scheduleTutorial
 
 //-----------------------------------------------------------------------------
 /** Updates the physics, all karts, the track, and projectile manager.
@@ -1102,18 +1066,6 @@ AbstractKart *World::getPlayerKart(unsigned int n) const
     }
     return NULL;
 }   // getPlayerKart
-
-//-----------------------------------------------------------------------------
-/** Returns the nth local player kart, i.e. a kart that has a camera.
- *  Note that in profile mode this means a non player kart could be returned
- *  (since an AI kart will have the camera).
- *  \param n Index of player kart to return.
- */
-AbstractKart *World::getLocalPlayerKart(unsigned int n) const
-{
-    (void)n;
-    return NULL;
-}   // getLocalPlayerKart
 
 //-----------------------------------------------------------------------------
 /** Remove (eliminate) a kart from the race */

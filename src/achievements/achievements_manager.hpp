@@ -31,7 +31,6 @@ class AchievementsStatus;
 #include <string>
 #include <map>
 
-
 /** This class manages the list of all achievements. It reads the
  *  data/achievements.xml file, which contains the conditions for
  *  each achievement.
@@ -72,7 +71,6 @@ public:
     }   // destroy
     // ========================================================================
 
-    AchievementInfo* getAchievementInfo(uint32_t id) const;
     AchievementsStatus* createAchievementsStatus(const XMLNode *node=NULL, bool updateWeb = false);
     // ------------------------------------------------------------------------
     const std::map<uint32_t, AchievementInfo *> & getAllInfo()

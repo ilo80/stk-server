@@ -52,7 +52,6 @@ namespace SP
     class SPDynamicDrawCall;
 }
 
-
 namespace irr
 {
     namespace scene { class ISceneManager; class IMesh; class IAnimatedMeshSceneNode; class IAnimatedMesh;
@@ -109,19 +108,13 @@ private:
     /** Matrixes used in several places stored here to avoid recomputation. */
     core::matrix4 m_ViewMatrix, m_InvViewMatrix, m_ProjMatrix, m_InvProjMatrix, m_ProjViewMatrix, m_InvProjViewMatrix;
 
-
 private:
-
 
 public:
     struct BloomData {
         scene::ISceneNode * node;
         float power;
     };
-
-    video::SColorf getAmbientLight() const;
-
-
 
 private:
     int                   m_screen_orientation;
@@ -136,7 +129,6 @@ private:
     /** Used for auto-LoD adjustment in low-complexity scenes */
     float                m_lod_multiplier;
 
-
     bool                 m_ssaoviz;
     bool                 m_shadowviz;
     bool                 m_lightviz;
@@ -147,14 +139,12 @@ private:
     /** Background colour to reset a buffer. Can be changed by each track. */
     irr::video::SColor m_clear_color;
 
-
     unsigned             m_last_light_bucket_distance;
     unsigned             m_skinning_joint;
 
     SP::SPDynamicDrawCall* m_sun_interposer;
     core::vector3df m_sun_direction;
     video::SColorf m_suncolor;
-
 
     std::vector<LightNode *> m_lights;
 
@@ -171,8 +161,6 @@ private:
     std::vector<irr::scene::IAnimatedMeshSceneNode*> m_debug_meshes;
 #endif
     // ------------------------------------------------------------------------
-    // ------------------------------------------------------------------------
-    void resizeWindow();
 public:
     void commonInit();
 public:
@@ -182,18 +170,12 @@ public:
     void reset();
     void setMaxTextureSize();
     void unsetMaxTextureSize();
-    void getOpenGLData(std::string *vendor, std::string *renderer,
-                       std::string *version);
 
     void increaseObjectCount();
-    core::array<video::IRenderTarget> &getMainSetup();
     void updateConfigIfRelevant();
-    core::recti getSplitscreenWindow(int window_num);
     void setAllMaterialFlags(scene::IMesh *mesh) const;
     scene::IAnimatedMesh *getAnimatedMesh(const std::string &name);
     scene::IMesh         *getMesh(const std::string &name);
-    void displayFPS();
-    void displayStoryModeTimer();
     bool                  OnEvent(const irr::SEvent &event);
     void                  setAmbientLight(const video::SColorf &light,
                                           bool force_SH_computation = true);
@@ -202,30 +184,18 @@ public:
     video::ITexture      *getTexture(const std::string &filename);
     void                  grabAllTextures(const scene::IMesh *mesh);
     void                  dropAllTextures(const scene::IMesh *mesh);
-    scene::IMesh         *createQuadMesh(const video::SMaterial *material=NULL,
-                                         bool create_one_quad=false);
-    scene::IMesh         *createTexturedQuadMesh(const video::SMaterial *material,
-                                                 const double w, const double h);
     scene::ISceneNode    *addWaterNode(scene::IMesh *mesh, scene::IMesh **welded,
                                        float wave_height,
                                        float wave_speed, float wave_length);
-    scene::IMeshSceneNode*addOctTree(scene::IMesh *mesh);
     scene::ISceneNode* addSphere(float radius,
                  const video::SColor &color=video::SColor(128, 255, 255, 255));
     scene::ISceneNode* addMesh(scene::IMesh *mesh,
                                const std::string& debug_name,
                                scene::ISceneNode *parent = NULL,
                                std::shared_ptr<GE::GERenderInfo> render_info = nullptr);
-    PerCameraNode        *addPerCameraNode(scene::ISceneNode* node,
-                                           scene::ICameraSceneNode* cam,
-                                           scene::ISceneNode *parent = NULL);
     scene::ISceneNode    *addBillboard(const core::dimension2d< f32 > size,
                                        const std::string& tex_name,
                                        scene::ISceneNode* parent=NULL);
-    scene::IParticleSystemSceneNode
-                         *addParticleNode(bool default_emitter=true);
-    scene::ISceneNode    *addSkyBox(const std::vector<video::ITexture*> &texture_names,
-                                    const std::vector<video::ITexture*> &spherical_harmonics_textures);
     void suppressSkyBox();
     void                  removeNode(scene::ISceneNode *node);
     void                  removeMeshFromCache(scene::IMesh *mesh);
@@ -241,16 +211,10 @@ public:
     void                  removeCameraSceneNode(scene::ICameraSceneNode *camera);
     void                  removeCamera(Camera *camera);
 
-    bool                  moveWindow(int x, int y);
-
-    void                  showPointer();
-    void                  hidePointer();
     void                  setLastLightBucketDistance(unsigned d) { m_last_light_bucket_distance = d; }
     void                  setSkinningJoint(unsigned d) { m_skinning_joint = d; }
     bool                  isPointerShown() const { return m_pointer_shown; }
-    core::position2di     getMouseLocation();
 
-    void                  printRenderStats();
     class GPUTimer        &getGPUTimer(unsigned);
     const char*           getGPUQueryPhaseName(unsigned);
 
@@ -264,11 +228,7 @@ public:
         m_clear_color = color;
     }   // setClearbackBufferColor
 
-
     /** Returns a list of all video modes supports by the graphics card. */
-    // ------------------------------------------------------------------------
-    /** Returns the frame size. */
-    const core::dimension2d<u32>& getFrameSize() const;
     // ------------------------------------------------------------------------
     /** Returns the irrlicht device. */
     IrrlichtDevice       *getDevice()       const { return m_device;        }
@@ -312,8 +272,6 @@ public:
     GLuint getRenderTargetTexture(TypeRTT which);
     GLuint getDepthStencilTexture();
     // ------------------------------------------------------------------------
-    void resetDebugModes();
-    // ------------------------------------------------------------------------
     void toggleSSAOViz()          { m_ssaoviz = !m_ssaoviz;         }
     // ------------------------------------------------------------------------
     bool getSSAOViz()             { return m_ssaoviz;               }
@@ -327,8 +285,6 @@ public:
     void toggleRenderNetworkDebug() { m_render_nw_debug = !m_render_nw_debug; }
     // ------------------------------------------------------------------------
     bool getRenderNetworkDebug() const            { return m_render_nw_debug; }
-    // ------------------------------------------------------------------------
-    void renderNetworkDebug();
     // ------------------------------------------------------------------------
     bool getBoundingBoxesViz()    { return m_boundingboxesviz;      }
     // ------------------------------------------------------------------------
@@ -346,8 +302,6 @@ public:
     void  setLODMultiplier(float multiplier) { m_lod_multiplier = multiplier; }
     // ------------------------------------------------------------------------
     bool isRecording() const { return m_recording; }
-    // ------------------------------------------------------------------------
-    void setRecording(bool val);
     // ------------------------------------------------------------------------
     std::vector<LightNode *> getLights() { return m_lights; }
     // ------------------------------------------------------------------------
@@ -390,10 +344,6 @@ public:
     void clearLights();
     // ------------------------------------------------------------------------
     SP::SPDynamicDrawCall* getSunInterposer() { return m_sun_interposer; }
-    // ------------------------------------------------------------------------
-    
-    void cleanSunInterposer();
-    void createSunInterposer();
     // ------------------------------------------------------------------------
     void setViewMatrix(core::matrix4 matrix)
     {
@@ -493,8 +443,6 @@ public:
                                                          size_t height);
 
     void uploadLightingData();
-    // ------------------------------------------------------------------------
-    u32 getDefaultFramebuffer() const;
     // ------------------------------------------------------------------------
 };   // IrrDriver
 

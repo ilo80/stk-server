@@ -123,15 +123,11 @@ public:
          /** Initialises the object from an XML node. */
          Addon(const XMLNode &xml);
 
-    void deleteInvalidIconFile();
     // ------------------------------------------------------------------------
     /** Sets the sort order used in the comparison function. It is static, so
      *  that each instance can access the sort order. */
     static void setSortOrder(SortOrder so) { m_sort_order = so; }
     // ------------------------------------------------------------------------
-    void writeXML(std::ofstream *out_stram);
-    // ------------------------------------------------------------------------
-    void copyInstallData(const Addon &addon);
     // ------------------------------------------------------------------------
     /** Returns the name of the addon. */
     const core::stringw& getName() const { return m_name; }
@@ -166,9 +162,6 @@ public:
     /** Returns the date (in seconds since epoch) when the addon was
      *  uploaded. */
     StkTime::TimeType getDate() const { return m_date; }
-    // ------------------------------------------------------------------------
-    /** Returns a user readable date as a string. */
-    std::string getDateAsString() const;
     // ------------------------------------------------------------------------
     /** Returns if the addon is installed. */
     bool  isInstalled() const { return m_installed; }
@@ -251,15 +244,9 @@ public:
     }   // getTypeDirectory
 
     // ------------------------------------------------------------------------
-    /** Returns if the current version is between min and max versions */
-    bool testIncluded(const std::string &min_ver, const std::string &max_ver);
-    // ------------------------------------------------------------------------
     /** Returns if a certain status flag is set. */
     bool testStatus(AddonStatus n) const {return (m_status & n) !=0; }
     // ------------------------------------------------------------------------
-    std::string getDataDir() const;
-    // ------------------------------------------------------------------------
-    bool filterByWords(const core::stringw words) const;
     // ------------------------------------------------------------------------
     
     /** Compares two addons according to the sort order currently defined.
@@ -289,6 +276,5 @@ public:
     // ------------------------------------------------------------------------
     const std::string& getDirName() const { return m_dir_name; }
 };   // Addon
-
 
 #endif

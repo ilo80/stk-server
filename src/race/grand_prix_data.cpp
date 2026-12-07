@@ -36,7 +36,6 @@
 #include <memory>
 #include <stdexcept>
 
-
 // ----------------------------------------------------------------------------
 /** Loads a grand prix definition from a file.
  *  \param filename Name of the file to load.
@@ -53,124 +52,6 @@ GrandPrixData::GrandPrixData(const std::string& filename, enum GPGroupType group
 }   // GrandPrixData
 
 // ----------------------------------------------------------------------------
-/** Creates a random grand prix from the specified parameters.
- *  \param number_of_tracks How many tracks to select.
- *  \param track_group From which track group to select the tracks.
- *  \param use_reverse How the reverse setting is to be determined.
- *  \param new_tracks If true, new tracks are selected, otherwise existing
- *         tracks will not be changed (used to e.g. increase the number of
- *         tracks in an already existing random grand prix).
- *
- */
-void GrandPrixData::createRandomGP(const unsigned int number_of_tracks,
-                                   const std::string &track_group,
-                                   const GPReverseType use_reverse,
-                                   bool new_tracks)
-{
-    m_filename = "Random GP - Not loaded from a file!";
-    m_id       = getRandomGPID();
-    m_name     = getRandomGPName();
-    m_editable = false;
-    m_group    = GP_NONE;
-    m_reverse_type = use_reverse;
-
-    if(new_tracks)
-    {
-        m_tracks.clear();
-        m_laps.clear();
-        m_reversed.clear();
-    }
-    m_tracks.reserve(number_of_tracks);
-    m_laps.reserve(number_of_tracks);
-    m_reversed.reserve(number_of_tracks);
-
-    changeTrackNumber(number_of_tracks, track_group);
-    changeReverse(use_reverse);
-}   // createRandomGP
-
-// ----------------------------------------------------------------------------
-/** Either adds or removes tracks to get the requested numder of tracks in
- *  a random GP.
- *  \param number_of_tracks How many tracks should be in the random list.
- *  \param track_group From which group to select the tracks.
- */
-void GrandPrixData::changeTrackNumber(const unsigned int number_of_tracks,
-                                      const std::string& track_group)
-{
-    // The problem with the track groups is that "all" isn't a track group
-    // TODO: Add "all" to the track groups and rewrite this more elegant
-    std::vector<int> track_indices;
-    if (track_group == "all")
-    {
-        for(unsigned int i=0; i<track_manager->getNumberOfTracks(); i++)
-        {
-            const Track *track = track_manager->getTrack(i);
-            // Ignore no-racing tracks:
-            if(!track->isRaceTrack())
-                continue;
-
-            if (PlayerManager::getCurrentPlayer()->isLocked(track->getIdent()))
-                continue;
-
-            // Only add tracks that are not already picked.
-            if(std::find(m_tracks.begin(), m_tracks.end(), track->getIdent())==
-                m_tracks.end())
-                track_indices.push_back(i);
-        }
-    }
-    else
-    {
-        track_indices = track_manager->getTracksInGroup(track_group);
-    }
-    assert(number_of_tracks <= track_indices.size() + m_tracks.size());
-
-    // add or remove the right number of tracks
-    if (m_tracks.size() < number_of_tracks)
-    {
-        while (m_tracks.size() < number_of_tracks)
-        {
-            int index       = rand() % track_indices.size();
-            int track_index = track_indices[index];
-
-            const Track *track = track_manager->getTrack(track_index);
-            std::string id = track->getIdent();
-
-            if (PlayerManager::getCurrentPlayer()->isLocked(track->getIdent()))
-                continue;
-
-            bool is_already_added = false;
-            for (unsigned int i = 0; i < m_tracks.size(); i++)
-            {
-                if (m_tracks[i] == id)
-                {
-                    is_already_added = true;
-                    break;
-                }
-            }
-
-            if (!is_already_added)
-            {
-                m_tracks.push_back(id);
-                m_laps.push_back(track->getDefaultNumberOfLaps());
-                m_reversed.push_back(false); // This will be changed later in the code
-            }
-
-            track_indices.erase(track_indices.begin()+index);
-        }
-    }
-    else if (m_tracks.size() > number_of_tracks)
-    {
-        while (m_tracks.size() > number_of_tracks)
-        {
-            m_tracks.pop_back();
-            m_laps.pop_back();
-            m_reversed.pop_back();
-        }
-    }
-
-    assert(m_tracks.size() == m_laps.size()    );
-    assert(m_laps.size()   == m_reversed.size());
-}   // changeTrackNumber
 
 // ----------------------------------------------------------------------------
 /** Updates the GP data with newly decided reverse requirements.
@@ -517,13 +398,6 @@ irr::core::stringw GrandPrixData::getTrackName(const unsigned int track) const
     return t->getName();
 }   // getTrackName
 // ----------------------------------------------------------------------------
-
-bool GrandPrixData::containsUnavailableTracks() const
-{
-    return getNumberOfTracks() < getNumberOfTracks(true);
-}   // containsUnavailableTracks
-
-// ----------------------------------------------------------------------------
 const std::string& GrandPrixData::getTrackId(const unsigned int track) const
 {
     assert(track < getNumberOfTracks(true));
@@ -545,67 +419,8 @@ bool GrandPrixData::getReverse(const unsigned int track) const
 }
 
 // ----------------------------------------------------------------------------
-void GrandPrixData::moveUp(const unsigned int track)
-{
-    assert (track > 0 && track < getNumberOfTracks(true));
-
-    std::swap(m_tracks[track], m_tracks[track - 1]);
-    std::swap(m_laps[track], m_laps[track - 1]);
-    bool tmp              = m_reversed[track    ];
-    m_reversed[track]     = m_reversed[track - 1];
-    m_reversed[track - 1] = tmp;
-}
 
 // ----------------------------------------------------------------------------
-void GrandPrixData::moveDown(const unsigned int track)
-{
-    assert (track < (getNumberOfTracks(true) - 1));
-
-    std::swap(m_tracks[track], m_tracks[track + 1]);
-    std::swap(m_laps[track], m_laps[track + 1]);
-    bool tmp              = m_reversed[track    ];
-    m_reversed[track    ] = m_reversed[track + 1];
-    m_reversed[track + 1] = tmp;
-}
-
-// ----------------------------------------------------------------------------
-void GrandPrixData::addTrack(Track* track, unsigned int laps, bool reverse,
-                             int position)
-{
-    int n = getNumberOfTracks(true);
-    assert (track != NULL);
-    assert (laps > 0);
-    assert (-1 <= position && position < n);
-
-    if (position < 0 || position == (n - 1) || m_tracks.empty())
-    {
-        // Append new track to the end of the list
-        m_tracks.push_back(track->getIdent());
-        m_laps.push_back(laps);
-        m_reversed.push_back(reverse);
-    }
-    else
-    {
-        // Insert new track right after the specified position. Caution:
-        // std::vector inserts elements _before_ the specified position
-        m_tracks.  insert(m_tracks.begin()   + position + 1, track->getIdent());
-        m_laps.    insert(m_laps.begin()     + position + 1, laps             );
-        m_reversed.insert(m_reversed.begin() + position + 1, reverse          );
-    }
-}
-
-// ----------------------------------------------------------------------------
-void GrandPrixData::editTrack(unsigned int index, Track* track,
-                              unsigned int laps, bool reverse)
-{
-    assert (index < getNumberOfTracks(true));
-    assert (track != NULL);
-    assert (laps > 0);
-
-    m_tracks[index]   = track->getIdent();
-    m_laps[index]     = laps;
-    m_reversed[index] = reverse;
-}
 
 // ----------------------------------------------------------------------------
 void GrandPrixData::remove(const unsigned int track)
@@ -618,12 +433,6 @@ void GrandPrixData::remove(const unsigned int track)
 }
 
 // ----------------------------------------------------------------------------
-irr::core::stringw GrandPrixData::getRandomGPName()
-{
-    return _("Random Grand Prix");
-}
-
-// ----------------------------------------------------------------------------
 /** @return the (potentially translated) user-visible name of the Grand
  *  Prix, m_editable is true if it's custom GP name. */
 irr::core::stringw GrandPrixData::getName() const
@@ -631,22 +440,5 @@ irr::core::stringw GrandPrixData::getName() const
     return m_editable ? m_name.c_str() : _(m_name.c_str());
 }
 // ----------------------------------------------------------------------------
-irr::core::stringw GrandPrixData::reverseTypeToString(GPReverseType reverse_type)
-{
-    switch (reverse_type)
-    {
-    case GrandPrixData::GP_DEFAULT_REVERSE:
-        return _("Default");
-    case GrandPrixData::GP_NO_REVERSE:
-        return _("None");
-    case GrandPrixData::GP_ALL_REVERSE:
-        return _("All");
-    case GrandPrixData::GP_RANDOM_REVERSE:
-        return _("Random");
-    default:
-        return "N/A";
-    }
-    return "N/A";
-}
 
 /* EOF */

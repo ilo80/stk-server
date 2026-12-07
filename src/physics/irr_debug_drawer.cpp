@@ -77,16 +77,5 @@ void IrrDebugDrawer::drawLine(const btVector3& from, const btVector3& to,
 
 // -----------------------------------------------------------------------------
 
-void IrrDebugDrawer::beginNextFrame()
-{
-    for (std::map<video::SColor, std::vector<float> >::iterator it = m_lines.begin(); it != m_lines.end(); it++)
-    {
-        it->second.clear();
-    }
-
-    scene::ICameraSceneNode* camera = irr_driver->getSceneManager()->getActiveCamera();
-    m_camera_pos = camera->getPosition();
-}
-
 /* EOF */
 

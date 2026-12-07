@@ -301,15 +301,11 @@ public:
     // ===============
     Highscores     *getHighscores() const;
     Highscores     *getGPHighscores() const;
-    void            schedulePause(Phase phase);
-    void            scheduleUnpause();
     void            scheduleExitRace() { m_schedule_exit_race = true; }
-    void            scheduleTutorial();
     void            updateWorld(int ticks);
     void            handleExplosion(const Vec3 &xyz, AbstractKart *kart_hit,
                                     PhysicalObject *object);
     AbstractKart*   getPlayerKart(unsigned int player) const;
-    AbstractKart*   getLocalPlayerKart(unsigned int n) const;
     virtual const btTransform &getStartTransform(int index);
     void moveKartTo(AbstractKart* kart, const btTransform &t);
     void updateTimeTargetSound();

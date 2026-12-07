@@ -65,7 +65,6 @@ private:
     /** Duration of the sfx. */
     float    m_duration;
 
-    bool loadVorbisBuffer(const std::string &name, ALuint buffer);
 #ifdef HAVE_OPUS
     bool loadOpusBuffer(const std::string &name, ALuint buffer);
 #endif
@@ -83,7 +82,6 @@ public:
     ~SFXBuffer()
     {
     }   // ~SFXBuffer
-
 
     bool load();
     void unload();
@@ -117,7 +115,6 @@ public:
     float getDuration() const { return m_duration; }
 
 };   // class SFXBuffer
-
 
 #endif // HEADER_SFX_BUFFER_HPP
 

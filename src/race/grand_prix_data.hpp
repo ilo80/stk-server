@@ -117,14 +117,7 @@ public:
     virtual std::vector<std::string> getTrackNames(const bool includeLocked=false) const;
     virtual unsigned int getNumberOfTracks(const bool includeLocked=false) const;
 
-    void changeTrackNumber(const unsigned int number_of_tracks,
-                           const std::string& track_group);
     void changeReverse(const GPReverseType use_reverse);
-
-    void createRandomGP(const unsigned int number_of_tracks,
-                        const std::string& track_group,
-                        const GPReverseType use_reverse,
-                        bool new_tracks=false);
 
     // Methods for the GP editor
     void setId(const std::string& id);
@@ -143,15 +136,8 @@ public:
     bool                     isEditable() const;
     const std::string&       getTrackId(const unsigned int track) const;
     irr::core::stringw       getTrackName(const unsigned int track) const;
-    bool                     containsUnavailableTracks() const;
     unsigned int             getLaps(const unsigned int track) const;
     bool                     getReverse(const unsigned int track) const;
-    void                     moveUp(const unsigned int track);
-    void                     moveDown(const unsigned int track);
-    void                     addTrack(Track* track, unsigned int laps,
-                                      bool reverse, int position=-1);
-    void                     editTrack(unsigned int index, Track* track,
-                                       unsigned int laps, bool reverse);
     void                     remove(const unsigned int track);
 
     // -------------------------------------------------------------------------
@@ -175,8 +161,6 @@ public:
     enum GPReverseType getReverseType()
                                       const { return m_reverse_type;           }
     static const char*        getRandomGPID()   { return "random";             }
-    static irr::core::stringw getRandomGPName();
-    static irr::core::stringw reverseTypeToString(GPReverseType reverse_type);
 };   // GrandPrixData
 
 #endif
