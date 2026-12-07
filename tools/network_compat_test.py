@@ -82,6 +82,7 @@ SERVER_CYCLE = (
     "ServerLobby: End of game message sent",
 )
 CLIENT_FINISHED = "ClientLobby: Server notified that the race is finished."
+RESULT_GRACE_SECONDS = 10.0
 FAILURE_MARKERS = ("[fatal", "Segmentation fault", "Aborted", "terminate called")
 
 
@@ -201,6 +202,12 @@ def run_scenario(scenario: Scenario, args: argparse.Namespace, work: Path) -> st
                         f"{scenario.games} game cycles before the timeout"
                     )
                 time.sleep(0.5)
+            # The server logs the end of a game as it sends the message, so
+            # give the client time to receive the last result.
+            deadline = time.monotonic() + RESULT_GRACE_SECONDS
+            while (_read_log(client_log_path).count(CLIENT_FINISHED) < scenario.games
+                   and time.monotonic() < deadline and client.poll() is None):
+                time.sleep(0.2)
         finally:
             client_status = _stop(client) if client is not None else None
             server_status = _stop(server)
