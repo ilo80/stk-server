@@ -20,7 +20,7 @@
 
 #include "config/player_manager.hpp"
 #include "config/user_config.hpp"
-#include "states_screens/dialogs/message_dialog.hpp"
+#include "utils/log.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/time.hpp"
 #include "utils/translation.hpp"

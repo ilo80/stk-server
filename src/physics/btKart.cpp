@@ -358,56 +358,6 @@ btScalar btKart::rayCast(unsigned int index, float fraction)
 }   // rayCast
 
 // ----------------------------------------------------------------------------
-/** Returns the contact point of a visual wheel.
-*  \param n Index of the wheel, must be 2 or 3 since only the two rear
-*           wheels define the visual position
-*/
-void btKart::getVisualContactPoint(const btTransform& chassis_trans,
-                                   btVector3 *left, btVector3 *right)
-{
-    btAssert(m_vehicleRaycaster);
-
-    m_visual_wheels_touch_ground = true;
-
-    short int old_group = 0;
-    if (m_chassisBody->getBroadphaseHandle())
-    {
-        old_group = m_chassisBody->getBroadphaseHandle()
-                  ->m_collisionFilterGroup;
-        m_chassisBody->getBroadphaseHandle()->m_collisionFilterGroup = 0;
-    }
-    for (int index = 2; index <= 3; index++)
-    {
-        // Map index 0-1 to wheel 2-3 (which are the rear wheels)
-        btWheelInfo &wheel = m_wheelInfo[index];
-        updateWheelTransformsWS(wheel, chassis_trans, false);
-        btScalar max_susp_len = wheel.getSuspensionRestLength()
-                              + wheel.m_maxSuspensionTravel;
-
-        // Do a slightly longer raycast to see if the kart might soon hit the
-        // ground and some 'cushioning' is needed to avoid that the chassis
-        // hits the ground.
-        btScalar raylen = max_susp_len + 0.5f;
-        btVector3 rayvector = wheel.m_raycastInfo.m_wheelDirectionWS * (raylen);
-        btVector3 pos = m_kart->getKartModel()->getWheelGraphicsPosition(index);
-        pos.setZ(pos.getZ()*0.9f);
-        btVector3 source = chassis_trans(pos);
-        btVector3 target = source + rayvector;
-        btVehicleRaycaster::btVehicleRaycasterResult rayResults;
-
-        void* object = m_vehicleRaycaster->castRay(source, target, rayResults);
-        if(index == 2) *left  = rayResults.m_hitPointInWorld;
-        else           *right = rayResults.m_hitPointInWorld;
-        m_visual_wheels_touch_ground &= (object != NULL);
-    }   // for index in [2,3]
-
-    if (m_chassisBody->getBroadphaseHandle())
-    {
-        m_chassisBody->getBroadphaseHandle()->m_collisionFilterGroup = old_group;
-    }
-}   // getVisualContactPoint
-
-// ----------------------------------------------------------------------------
 const btTransform& btKart::getChassisWorldTransform() const
 {
     return getRigidBody()->getCenterOfMassTransform();

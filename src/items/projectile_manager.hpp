@@ -73,7 +73,6 @@ public:
     void             loadData         ();
     void             cleanup          ();
     void             update           (int ticks);
-    void             updateGraphics   (float dt);
     void             removeTextures   ();
     bool             projectileIsClose(const AbstractKart * const kart,
                                        float radius);

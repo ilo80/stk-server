@@ -145,10 +145,6 @@ public:
     void update(int ticks);
     // ------------------------------------------------------------------------
     void updateFlagTrans(const btTransform& off_base_trans = btTransform());
-    // ------------------------------------------------------------------------
-    void updateFlagGraphics(irr::scene::IAnimatedMeshSceneNode* flag_node);
-    // ------------------------------------------------------------------------
-    void initFlagRenderInfo(irr::scene::IAnimatedMeshSceneNode* flag_node);
 };   // CTFFlag
 #endif
 

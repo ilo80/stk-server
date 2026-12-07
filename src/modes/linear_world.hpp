@@ -116,7 +116,6 @@ private:
         // --------------------------------------------------------------------
         void restoreCompleteState(const BareNetworkString& b);
     };
-    // ------------------------------------------------------------------------
 
 protected:
 
@@ -138,7 +137,6 @@ public:
     virtual      ~LinearWorld();
 
     virtual void  update(int ticks) OVERRIDE;
-    virtual void  updateGraphics(float dt) OVERRIDE;
     float         getDistanceDownTrackForKart(const int kart_id,
                                             bool account_for_checklines) const;
     void          updateTrackSectors();
@@ -150,8 +148,6 @@ public:
     float         getLiveTimeDifference() const { return m_live_time_difference; }
     bool          hasValidTimeDifference() const { return m_valid_reference_time; }
 
-    virtual  void getKartsDisplayInfo(
-                  std::vector<RaceGUIBase::KartIconDisplayInfo> *info) OVERRIDE;
 
     virtual unsigned int getNumberOfRescuePositions() const OVERRIDE;
     virtual unsigned int getRescuePositionIndex(AbstractKart *kart) OVERRIDE;

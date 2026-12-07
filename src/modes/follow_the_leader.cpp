@@ -274,13 +274,3 @@ const std::string& FollowTheLeaderRace::getIdent() const
     return IDENT_FTL;
 }   // getIdent
 
-//-----------------------------------------------------------------------------
-/** Sets the title for all karts that is displayed in the icon list. In
- *  this mode the title for the first kart is set to 'leader'.
- */
-void FollowTheLeaderRace::getKartsDisplayInfo(
-                           std::vector<RaceGUIBase::KartIconDisplayInfo> *info)
-{
-    LinearWorld::getKartsDisplayInfo(info);
-    (*info)[0].special_title = _("Leader");
-}   // getKartsDisplayInfo

@@ -696,18 +696,6 @@ TrackObjectPresentationSound::TrackObjectPresentationSound(
 }   // TrackObjectPresentationSound
 
 // ----------------------------------------------------------------------------
-void TrackObjectPresentationSound::updateGraphics(float dt)
-{
-    if (m_sound != NULL && m_enabled)
-    {
-        // muting when too far is implemented manually since not supported by
-        // OpenAL so need to call this every frame to update the muting state
-        // if listener moved
-        m_sound->setPosition(m_xyz);
-    }
-}   // update
-
-// ----------------------------------------------------------------------------
 void TrackObjectPresentationSound::onTriggerItemApproached(int kart_id)
 {
     if (m_sound != NULL && m_sound->getStatus() != SFXBase::SFX_PLAYING && m_enabled)
@@ -797,11 +785,6 @@ TrackObjectPresentationBillboard::TrackObjectPresentationBillboard(
 }   // TrackObjectPresentationBillboard
 
 // ----------------------------------------------------------------------------
-void TrackObjectPresentationBillboard::updateGraphics(float dt)
-{
-}   // update
-
-// ----------------------------------------------------------------------------
 TrackObjectPresentationBillboard::~TrackObjectPresentationBillboard()
 {
     if (m_node)
@@ -843,25 +826,6 @@ TrackObjectPresentationParticles::~TrackObjectPresentationParticles()
 {
 }   // ~TrackObjectPresentationParticles
 
-// ----------------------------------------------------------------------------
-void TrackObjectPresentationParticles::updateGraphics(float dt)
-{
-
-    if (m_delayed_stop)
-    {
-        if (m_delayed_stop_time < 0.0f)
-        {
-            m_delayed_stop = false;
-            stop();
-        }
-        m_delayed_stop_time -= dt;
-    }
-}   // update
-
-// ----------------------------------------------------------------------------
-void TrackObjectPresentationParticles::triggerParticles()
-{
-}   // triggerParticles
 // ----------------------------------------------------------------------------
 void TrackObjectPresentationParticles::stop()
 {

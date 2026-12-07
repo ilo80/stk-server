@@ -160,10 +160,7 @@ Track::Track(const std::string &filename)
     m_weather_sound         = "";
     m_cache_track           = UserConfigParams::m_cache_overworld &&
                               m_ident=="overworld";
-    m_render_target         = NULL;
     m_check_manager         = NULL;
-    m_minimap_x_scale       = 1.0f;
-    m_minimap_y_scale       = 1.0f;
     m_force_disable_fog     = false;
     m_startup_run           = false;
     m_music_idx             = 0;
@@ -713,10 +710,6 @@ void Track::loadArenaGraph(const XMLNode &node)
         Log::warn("Track", "No graph nodes defined for track '%s'",
                 m_filename.c_str());
     }
-    else
-    {
-        loadMinimap();
-    }
 }   // loadArenaGraph
 
 //-----------------------------------------------------------------------------
@@ -772,28 +765,10 @@ void Track::loadDriveGraph(unsigned int mode_id, const bool reverse)
                 "kart mode, but not with AIs");
         }
     }
-    else
-    {
-        loadMinimap();
-    }
 }   // loadDriveGraph
 
 // -----------------------------------------------------------------------------
 
-void Track::mapPoint2MiniMap(const Vec3 &xyz, Vec3 *draw_at) const
-{
-    if (m_minimap_invert_x_z)
-    {
-        Vec3 invert = xyz;
-        invert.setX(-xyz.x());
-        invert.setZ(-xyz.z());
-        Graph::get()->mapPoint2MiniMap(invert, draw_at);
-    }
-    else
-        Graph::get()->mapPoint2MiniMap(xyz, draw_at);
-    draw_at->setX(draw_at->getX() * m_minimap_x_scale);
-    draw_at->setY(draw_at->getY() * m_minimap_y_scale);
-}
 // -----------------------------------------------------------------------------
 /** Convert the track tree into its physics equivalents.
  *  \param main_track_count The number of meshes that are already converted
@@ -1125,33 +1100,6 @@ void Track::convertTrackToBullet(scene::ISceneNode *node,
 }   // convertTrackToBullet
 
 // ----------------------------------------------------------------------------
-
-void Track::loadMinimap()
-{
-}   // loadMinimap
-
-// ----------------------------------------------------------------------------
-void Track::updateMiniMapScale()
-{
-    if (!m_render_target)
-        return;
-
-    core::dimension2du mini_map_size = World::getWorld()->getRaceGUI()->getMiniMapSize();
-    // Happens in race result gui
-    if (mini_map_size.Width == 0 || mini_map_size.Height == 0)
-        return;
-    core::dimension2du mini_map_texture_size = m_render_target->getTextureSize();
-
-    if(mini_map_texture_size.Width)
-        m_minimap_x_scale = float(mini_map_size.Width) / float(mini_map_texture_size.Width);
-    else
-        m_minimap_x_scale = 0;
-
-    if(mini_map_texture_size.Height)
-        m_minimap_y_scale = float(mini_map_size.Height) / float(mini_map_texture_size.Height);
-    else
-        m_minimap_y_scale = 0;
-}
 
 // ----------------------------------------------------------------------------
 /** Loads the main track model (i.e. all other objects contained in the
@@ -1571,23 +1519,6 @@ void Track::handleAnimatedTextures(scene::ISceneNode *node, const XMLNode &xml)
             Log::warn("AnimTexture", "Did not find animate texture '%s'", name.c_str());
     }   // for node_number < xml->getNumNodes
 }   // handleAnimatedTextures
-
-// ----------------------------------------------------------------------------
-/** This updates all only graphical elements. It is only called once per
- *  rendered frame, not once per time step.
- *  float dt Time since last rame.
- */
-void Track::updateGraphics(float dt)
-{
-    m_track_object_manager->updateGraphics(dt);
-
-    for (unsigned int i = 0; i<m_animated_textures.size(); i++)
-    {
-        m_animated_textures[i]->update(dt);
-    }
-    m_item_manager->updateGraphics(dt);
-
-}   // updateGraphics
 
 // ----------------------------------------------------------------------------
 /** Update, called once per physics time step.
@@ -2572,22 +2503,6 @@ std::vector< std::vector<float> > Track::buildHeightMap()
     return out;
 }   // buildHeightMap
 
-// ----------------------------------------------------------------------------
-void Track::drawMiniMap(const core::rect<s32>& dest_rect) const
-{
-    if(m_render_target)
-        m_render_target->draw2DImage(dest_rect, NULL,
-                                     video::SColor(127, 255, 255, 255),
-                                     true);
-}
-
-// ----------------------------------------------------------------------------
-/** Returns the rotation of the sun. */
-const core::vector3df& Track::getSunRotation()
-{
-    return m_sun->getRotation();
-}
-
 //-----------------------------------------------------------------------------
 bool Track::isOnGround(const Vec3& xyz, const Vec3& down, Vec3* hit_point,
                        Vec3* normal, bool print_warning)
@@ -2795,12 +2710,6 @@ void Track::cleanChildTrack()
     delete child_track;
     m_current_track[PT_CHILD] = NULL;
 }   // cleanChildTrack
-
-//-----------------------------------------------------------------------------
-video::IImage* Track::getSkyTexture(std::string path) const
-{
-    return NULL;
-}   // getSkyTexture
 
 //-----------------------------------------------------------------------------
 scene::IMesh* Track::getClonedMesh(const std::string& filename) const

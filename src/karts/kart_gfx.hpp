@@ -92,26 +92,17 @@ private:
 
     void addEffect(KartGFXType type, const std::string &file_name,
                    const Vec3 &position, bool important);
-    void resizeBox(const KartGFXType type, float new_size);
-
-    bool supportsLight() const;
 public:
          KartGFX(const AbstractKart *kart, bool is_day);
         ~KartGFX();
     void reset();
-    void setSkidLevel(const unsigned int level);
     void setParticleKind(const KartGFXType type, const ParticleKind *pk);
     void setXYZ(const KartGFXType type, const Vec3 &xyz);
     void setCreationRateAbsolute(const KartGFXType type, float f);
     void setCreationRateRelative(const KartGFXType type, float f);
     void updateTerrain(const ParticleKind *pk);
     void update(float dt);
-    void updateNitroGraphics(float f);
     void updateSkidLight(unsigned int level);
-    void getGFXStatus(int* nitro, bool* zipper,
-                      int* skidding, bool* red_skidding) const;
-    void setGFXFromReplay(int nitro, bool zipper,
-                          int skidding, bool red_skidding);
     void setGFXInvisible();
 
 };   // KartWGFX

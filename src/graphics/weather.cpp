@@ -59,36 +59,6 @@ Weather::~Weather()
 
 // ----------------------------------------------------------------------------
 
-void Weather::update(float dt)
-{
-    if (!Track::getCurrentTrack()->getWeatherLightning())
-        return;
-        
-    if (World::getWorld()->getRaceGUI() == NULL)
-        return;
-        
-    m_next_lightning -= dt;
-
-    if (m_next_lightning < 0.0f)
-    {
-        startLightning();
-
-        if (m_thunder_sound &&
-            World::getWorld()->getPhase() != WorldStatus::IN_GAME_MENU_PHASE)
-        {
-            m_thunder_sound->play();
-        }
-
-        RandomGenerator g;
-        m_next_lightning = 35 + (float)g.get(35);
-    }
-    
-    if (m_lightning > 0.0f)
-    {
-        m_lightning -= dt;
-    }
-}   // update
-
 // ----------------------------------------------------------------------------
 
 void Weather::playSound()

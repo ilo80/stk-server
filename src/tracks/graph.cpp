@@ -230,20 +230,6 @@ RenderTarget* Graph::makeMiniMap(const core::dimension2du &dimension,
 }   // makeMiniMap
 
 // -----------------------------------------------------------------------------
-/** Returns the 2d coordinates of a point when drawn on the mini map
- *  texture.
- *  \param xyz Coordinates of the point to map.
- *  \param draw_at The coordinates in pixel on the mini map of the point,
- *         only the first two coordinates will be used.
- */
-void Graph::mapPoint2MiniMap(const Vec3 &xyz,Vec3 *draw_at) const
-{
-    draw_at->setX((xyz.getX()-m_bb_min.getX())*m_scaling);
-    draw_at->setY((xyz.getZ()-m_bb_min.getZ())*m_scaling);
-
-}   // mapPoint
-
-// -----------------------------------------------------------------------------
 void Graph::createQuad(const Vec3 &p0, const Vec3 &p1, const Vec3 &p2,
                        const Vec3 &p3, unsigned int node_index,
                        bool invisible, bool ai_ignore, bool is_arena,

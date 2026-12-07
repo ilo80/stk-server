@@ -84,11 +84,6 @@ void RubberBand::updatePosition()
 }   // updatePosition
 
 // ----------------------------------------------------------------------------
-void RubberBand::updateGraphics(float dt)
-{
-}   // updateGraphics
-
-// ----------------------------------------------------------------------------
 /** Updates the rubber band. It takes the new position of the kart and the
  *  plunger, and sets the quad representing the rubber band appropriately.
  *  It then casts a ray along the rubber band to detect if anything is hit. If

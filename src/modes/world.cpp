@@ -42,7 +42,6 @@
 #include "karts/kart_properties_manager.hpp"
 #include "karts/kart_rewinder.hpp"
 #include "main_loop.hpp"
-#include "modes/overworld.hpp"
 #include "network/child_loop.hpp"
 #include "network/network_config.hpp"
 #include "network/rewind_manager.hpp"
@@ -110,8 +109,6 @@ World::World() : WorldStatus()
     m_magic_number = 0xB01D6543;
 #endif
 
-    m_race_gui           = NULL;
-    m_saved_race_gui     = NULL;
     m_use_highscores     = true;
     m_schedule_pause     = false;
     m_schedule_unpause   = false;
@@ -141,13 +138,6 @@ void World::init()
     m_num_players         = 0;
     m_red_ai = m_blue_ai = 0;
 
-    // Create the race gui before anything else is attached to the scene node
-    // (which happens when the track is loaded). This allows the race gui to
-    // do any rendering on texture. Note that this function can NOT be called
-    // in the World constuctor, since it might be overwritten by a the game
-    // mode class, which would not have been constructed at the time that this
-    // constructor is called, so the wrong race gui would be created.
-    createRaceGUI();
     main_loop->renderGUI(1000);
     RewindManager::create();
     main_loop->renderGUI(1100);
@@ -238,9 +228,6 @@ void World::init()
     loadCustomModels();
     main_loop->renderGUI(7100);
     // Must be called after all karts are created
-    if (m_race_gui)
-        m_race_gui->init();
-
     if (m_process_type == PT_MAIN)
         powerup_manager->computeWeightsForRace(RaceManager::get()->getNumberOfKarts());
     main_loop->renderGUI(7200);
@@ -270,17 +257,7 @@ void World::reset(bool restart)
 {
     RewindManager::get()->reset();
 
-    // If m_saved_race_gui is set, it means that the restart was done
-    // when the race result gui was being shown. In this case restore the
-    // race gui (note that the race result gui is cached and so never really
-    // destroyed).
-    bool reset_streak = restart && !m_saved_race_gui;
-
-    if(m_saved_race_gui)
-    {
-        m_race_gui       = m_saved_race_gui;
-        m_saved_race_gui = NULL;
-    }
+    bool reset_streak = restart;
 
     m_ended_early = false;
     m_schedule_pause = false;
@@ -329,10 +306,6 @@ void World::reset(bool restart)
     // of karts.
     Track::getCurrentTrack()->reset();
 
-    // Reset the race gui.
-    if (m_race_gui)
-        m_race_gui->reset();
-
     // Start music from beginning
     music_manager->stopMusic();
 
@@ -349,11 +322,6 @@ void World::reset(bool restart)
     m_unfair_team = false;
 }   // reset
 
-//-----------------------------------------------------------------------------
-
-void World::createRaceGUI()
-{
-}
 
 //-----------------------------------------------------------------------------
 /** Creates a kart, having a certain position, starting location, and local
@@ -500,22 +468,6 @@ World::~World()
     else
         Track::cleanChildTrack();
 
-    // Delete the in-race-gui:
-    if(m_saved_race_gui)
-    {
-        // If there is a save race gui, this means that the result gui is
-        // currently being shown. The race result gui is a screen and so
-        // is deleted by the state manager. So we only have to delete
-        // the actual race gui:
-        delete m_saved_race_gui;
-    }
-    else
-    {
-        // No race result gui is shown, so m_race_gui is the in-race
-        // gui and this must be deleted.
-        delete m_race_gui;
-    }
-
     if (m_process_type == PT_MAIN)
         Weather::kill();
 
@@ -624,15 +576,6 @@ void World::terminateRace()
         updateAchievementDataEndRace();
         PlayerManager::getCurrentPlayer()->raceFinished();
     }
-
-    if (m_race_gui) m_race_gui->clearAllMessages();
-    // we can't delete the race gui here, since it is needed in case of
-    // a restart: the constructor of it creates some textures which assume
-    // that no scene nodes exist. In case of a restart there are scene nodes,
-    // so we can't create the race gui again, so we keep it around
-    // and save the pointer.
-    assert(m_saved_race_gui==NULL);
-    m_saved_race_gui = m_race_gui;
 
 
     WorldStatus::terminateRace();
@@ -918,40 +861,6 @@ void World::scheduleTutorial()
     m_schedule_exit_race = true;
     m_schedule_tutorial = true;
 }   // scheduleTutorial
-
-//-----------------------------------------------------------------------------
-/** This updates all only graphical elements. It is only called once per
- *  rendered frame, not once per time step.
- *  float dt Time since last frame.
- */
-void World::updateGraphics(float dt)
-{
-    PROFILER_PUSH_CPU_MARKER("World::update (weather)", 0x80, 0x7F, 0x00);
-    if (UserConfigParams::m_particles_effects > 1 && Weather::getInstance())
-    {
-        Weather::getInstance()->update(dt);
-    }
-    PROFILER_POP_CPU_MARKER();
-
-    // Update graphics of karts, e.g. visual suspension, skid marks
-    const int kart_amount = (int)m_karts.size();
-    for (int i = 0; i < kart_amount; ++i)
-    {
-        // Update all karts that are visible
-        if (m_karts[i]->isVisible())
-        {
-            m_karts[i]->updateGraphics(dt);
-        }
-    }
-
-    Scripting::ScriptEngine *script_engine =
-        Scripting::ScriptEngine::getInstance();
-    if (script_engine)
-        script_engine->update(dt);
-
-    ProjectileManager::get()->updateGraphics(dt);
-    Track::getCurrentTrack()->updateGraphics(dt);
-}   // updateGraphics
 
 //-----------------------------------------------------------------------------
 /** Updates the physics, all karts, the track, and projectile manager.

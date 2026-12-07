@@ -51,9 +51,3 @@ void SmoothNetworkBody::checkSmoothing(const btTransform& current_transform,
 {
 }   // checkSmoothing
 
-// ------------------------------------------------------------------------
-void SmoothNetworkBody::updateSmoothedGraphics(
-    const btTransform& current_transform, const Vec3& current_velocity,
-    float dt)
-{
-}   // updateSmoothedGraphics

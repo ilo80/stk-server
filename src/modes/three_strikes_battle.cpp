@@ -460,43 +460,6 @@ void ThreeStrikesBattle::terminateRace()
 }   // terminateRace
 
 //-----------------------------------------------------------------------------
-/** Returns the data to display in the race gui.
- */
-void ThreeStrikesBattle::getKartsDisplayInfo(
-                           std::vector<RaceGUIBase::KartIconDisplayInfo> *info)
-{
-    const unsigned int kart_amount = getNumKarts();
-    for(unsigned int i = 0; i < kart_amount ; i++)
-    {
-        RaceGUIBase::KartIconDisplayInfo& rank_info = (*info)[i];
-
-        // reset color
-        rank_info.lap = -1;
-
-        switch(m_kart_info[i].m_lives)
-        {
-            case 3:
-                rank_info.m_color = video::SColor(255, 0, 255, 0);
-                break;
-            case 2:
-                rank_info.m_color = video::SColor(255, 255, 229, 0);
-                break;
-            case 1:
-                rank_info.m_color = video::SColor(255, 255, 0, 0);
-                break;
-            case 0:
-                rank_info.m_color = video::SColor(128, 128, 128, 0);
-                break;
-        }
-
-        std::ostringstream oss;
-        oss << m_kart_info[i].m_lives;
-
-        rank_info.m_text = oss.str().c_str();
-    }
-}   // getKartsDisplayInfo
-
-//-----------------------------------------------------------------------------
 std::pair<int, video::SColor> ThreeStrikesBattle::getSpeedometerDigit(
                                                 const AbstractKart *kart) const
 {
@@ -618,13 +581,6 @@ void ThreeStrikesBattle::spawnSpareTireKarts()
     unsigned int spawn_sta = unsigned(ratio);
     if (spawn_sta > m_spare_tire_karts.size())
         spawn_sta = (int)m_spare_tire_karts.size();
-    if (m_race_gui)
-    {
-        m_race_gui->addMessage(_P("%i spare tire kart has been spawned!",
-                                "%i spare tire karts have been spawned!",
-                                /* to pick the plural form */ spawn_sta,
-                                /* to insert in the final string */spawn_sta), NULL, 2.0f);
-    }
     for (unsigned int i = 0; i < spawn_sta; i++)
     {
         SpareTireAI* sta = dynamic_cast<SpareTireAI*>

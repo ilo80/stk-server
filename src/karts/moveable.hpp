@@ -59,12 +59,6 @@ protected:
     scene::ISceneNode     *m_node;
     std::unique_ptr<btRigidBody> m_body;
     std::unique_ptr<KartMotionState> m_motion_state;
-    // ------------------------------------------------------------------------
-    void updateSmoothedGraphics(float dt);
-    // ------------------------------------------------------------------------
-    virtual void updateGraphics(const Vec3& off_xyz = Vec3(0.0f, 0.0f, 0.0f),
-                                const btQuaternion& off_rotation =
-                                btQuaternion(0.0f, 0.0f, 0.0f, 1.0f));
 
 public:
                   Moveable();
@@ -72,7 +66,6 @@ public:
     /** Returns the scene node of this moveable. */
     scene::ISceneNode
                  *getNode() const { return m_node; }
-    void          setNode(scene::ISceneNode *n);
     virtual const btVector3
                  &getVelocity()   const        {return m_body->getLinearVelocity();}
     const btVector3
@@ -127,12 +120,6 @@ public:
                  &getTrans() const {return m_transform;}
     void          setTrans(const btTransform& t);
     void          updatePosition();
-    // ------------------------------------------------------------------------
-    /** Called once per rendered frame. It is used to only update any graphical
-     *  effects.
-     *  \param dt Time step size (since last call).
-     */
-    virtual void  updateGraphics(float dt) = 0;
     // ------------------------------------------------------------------------
     void prepareSmoothing()
     {

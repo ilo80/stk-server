@@ -100,10 +100,6 @@ public:
     void checkSmoothing(const btTransform& current_transform,
                         const Vec3& current_velocity);
     // ------------------------------------------------------------------------
-    void updateSmoothedGraphics(const btTransform& current_transform,
-                                const Vec3& current_velocity,
-                                float dt);
-    // ------------------------------------------------------------------------
     void setSmoothedTransform(const btTransform& t)
                                                   { m_smoothed_transform = t; }
     // ------------------------------------------------------------------------

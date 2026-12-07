@@ -57,17 +57,6 @@ public:
         return AbstractKart::getSteerPercent();
     }
     // -------------------------------------------------------------------------
-    virtual void updateGraphics(float dt) OVERRIDE
-    {
-        if (m_steering_smoothing_dt >= 0.0f)
-        {
-            m_steering_smoothing_dt += dt / m_steering_smoothing_time;
-            if (m_steering_smoothing_dt > 1.0f)
-                m_steering_smoothing_dt = -1.0f;
-        }
-        Kart::updateGraphics(dt);
-    }
-    // -------------------------------------------------------------------------
     virtual void undoState(BareNetworkString *p) OVERRIDE {}
     // -------------------------------------------------------------------------
     virtual void undoEvent(BareNetworkString *p) OVERRIDE {}

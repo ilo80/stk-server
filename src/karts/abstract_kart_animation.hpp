@@ -91,8 +91,6 @@ public:
     virtual     ~AbstractKartAnimation();
     virtual void update(int ticks);
     // ------------------------------------------------------------------------
-    virtual void updateGraphics(float dt);
-    // ------------------------------------------------------------------------
     virtual float getAnimationTimer() const;
     // ------------------------------------------------------------------------
     /** To easily allow printing the name of the animation being used atm.

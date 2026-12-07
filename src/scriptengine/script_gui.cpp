@@ -135,27 +135,15 @@ namespace Scripting
             MessageQueue::discardStatic();
         }
 
+        // Track scripts may display overlay messages. The dedicated server
+        // has no race GUI, so these keep their script signatures only.
         void clearOverlayMessages()
         {
-            if (World::getWorld()->getRaceGUI())
-                World::getWorld()->getRaceGUI()->clearAllMessages();
         }
 
         /** Display text in the center of the screen for a few seconds */
         void displayOverlayMessage(std::string* input)
         {
-            if (!World::getWorld()->getRaceGUI())
-                return;
-            irr::core::stringw msg = StringUtils::utf8ToWide(*input);
-            std::vector<core::stringw> parts =
-                StringUtils::split(msg, '\n', false);
-            for (unsigned int n = 0; n < parts.size(); n++)
-            {
-                World::getWorld()->getRaceGUI()
-                                    ->addMessage(parts[n], NULL, 4.0f,
-                                                video::SColor(255, 255,255,255),
-                                                true, true);
-            }   // for n<parts.size()
         }
 
         /** Get translated version of string */

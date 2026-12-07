@@ -102,7 +102,6 @@ public:
          Skidding(Kart *kart);
         ~Skidding();
     void reset();
-    float updateGraphics(float dt);
     void update(int dt, bool is_on_ground, float steer,
                 KartControl::SkidControl skidding);
     void saveState(BareNetworkString *buffer);

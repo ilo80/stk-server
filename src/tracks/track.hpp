@@ -69,7 +69,6 @@ class MovingTexture;
 class MusicInformation;
 class ParticleKind;
 class PhysicalObject;
-class RenderTarget;
 class TrackObject;
 class TrackObjectManager;
 class TriangleMesh;
@@ -371,12 +370,8 @@ private:
     video::SColor       m_sun_diffuse_color;
     video::SColor       m_fog_color;
 
-    /** The render target for the mini map, which is displayed in the race gui. */
-    RenderTarget           *m_render_target;
     CheckManager*           m_check_manager;
     std::shared_ptr<ItemManager> m_item_manager;
-    float                   m_minimap_x_scale;
-    float                   m_minimap_y_scale;
 
     bool m_bloom;
     float m_bloom_threshold;
@@ -416,7 +411,6 @@ private:
     void loadArenaGraph(const XMLNode &node);
     btQuaternion getArenaStartRotation(const Vec3& xyz, float heading);
     bool loadMainTrack(const XMLNode &node);
-    void loadMinimap();
     void createWater(const XMLNode &node);
     void getMusicInformation(std::vector<std::string>&  filenames,
                              std::vector<MusicInformation*>& m_music   );
@@ -424,7 +418,6 @@ private:
     void handleSky(const XMLNode &root, const std::string &filename);
     void freeCachedMeshVertexBuffer();
     void copyFromMainProcess();
-    video::IImage* getSkyTexture(std::string path) const;
     scene::IMesh* getClonedMesh(const std::string& filename) const;
 public:
 
@@ -467,7 +460,6 @@ public:
 
     void               createPhysicsModel(unsigned int main_track_count,
                                           bool for_height_map);
-    void               updateGraphics(float dt);
     void               update(int ticks);
     void               reset();
     void               itemCommand(const XMLNode *node);
@@ -477,7 +469,6 @@ public:
     //-----------------------------------------------------------------------------
     core::stringw      getSortName() const;
     bool               isInGroup(const std::string &group_name);
-    const core::vector3df& getSunRotation();
     /** Sets the current ambient color for a kart with index k. */
     void               setAmbientColor(const video::SColor &color,
                                        unsigned int k);
@@ -489,8 +480,6 @@ public:
     bool findGround(AbstractKart *kart);
 
     std::vector< std::vector<float> > buildHeightMap();
-    void               drawMiniMap(const core::rect<s32>& dest_rect) const;
-    void               updateMiniMapScale();
     // ------------------------------------------------------------------------
     /** Returns true if this track has an arena mode. */
     bool isArena() const { return m_is_arena; }
@@ -587,7 +576,6 @@ public:
      *  \param draw_at The coordinates in pixel on the mini map of the point,
      *         only the first two coordinates will be used.
      */
-    void               mapPoint2MiniMap(const Vec3 &xyz, Vec3 *draw_at) const;
     // ------------------------------------------------------------------------
     /** Returns the full path of a given file inside this track directory. */
     std::string        getTrackFile(const std::string &s) const

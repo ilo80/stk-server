@@ -91,13 +91,6 @@ void CaptureTheFlag::reset(bool restart)
 }   // reset
 
 // ----------------------------------------------------------------------------
-void CaptureTheFlag::updateGraphics(float dt)
-{
-    FreeForAll::updateGraphics(dt);
-
-}   // updateGraphics
-
-// ----------------------------------------------------------------------------
 void CaptureTheFlag::update(int ticks)
 {
     FreeForAll::update(ticks);

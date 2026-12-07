@@ -406,10 +406,6 @@ private:
         node->setRotation(rotation);
         node->setScale(scale);
     }
-    // ------------------------------------------------------------------------
-    bool handleSpotlight(GE::GESPM* spm);
-    // ------------------------------------------------------------------------
-    bool handleSPSpotlight(SP::SPMesh* spm);
 
 public:
                   KartModel(bool is_master);
@@ -423,9 +419,6 @@ public:
                          float current_lean_angle,
                          int gt_replay_index = -1);
     void          finishedRace();
-    void          resetVisualWheelPosition();
-    scene::ISceneNode*
-                  attachModel(bool animatedModels, bool human_player);
     // ------------------------------------------------------------------------
     /** Returns the animated mesh of this kart model. */
     scene::IAnimatedMesh*

@@ -121,32 +121,6 @@ void KartGFX::reset()
 }   // reset
 
 // ----------------------------------------------------------------------------
-/** Selects the correct skidding particle type depending on skid bonus level.
- *  \param level Must be 0 (no bonus, showing tiny sparks), 1 (accumulated enough
- *         for level 1 bonus), or 2 (accumulated enough for level 2 bonus).
- */
-void KartGFX::setSkidLevel(const unsigned int level)
-{
-    assert(level >= 0);
-    assert(level <= 2);
-    m_skid_level = level;
-    const ParticleKind *pk;
-    if (level == 0)
-    {
-        pk = m_skid_kind0;
-    }
-    else if (level == 1)
-    {
-        pk = m_skid_kind1;
-    }
-    else
-    {
-        pk = m_skid_kind2;
-    }
-//    const ParticleKind *pk = level==1 ? m_skid_kind1 : m_skid_kind2;
-}   // setSkidLevel
-
-// ----------------------------------------------------------------------------
 /** Sets a new particle type to be used. Note that the memory of this
  *  kind must be managed by the caller.
  *  \param type The emitter type for which to set the new particle type.
@@ -188,18 +162,6 @@ void KartGFX::setCreationRateRelative(KartGFXType type, float f)
 }   // setCreationRateRelative
 
 // ----------------------------------------------------------------------------
-/** Resize the area from which the particles are emitted: the emitter box
- *  should spread from last frame's position to the current position if
- *  we want the particles to be emitted in a smooth, continuous flame and not
- *  in blobs.
- *  \param type The particle effect for which to resize the emitting box.
- *  \param new_size New size of the box, typically speed*dt.
- */
-void KartGFX::resizeBox(KartGFXType type, float new_size)
-{
-}   // resizeBox
-
-// ----------------------------------------------------------------------------
 /** If necessary defines a new particle type for the terrain emitter. Then
  *  adjusts the location of the terrain emitter to be in synch with the
  *  current wheel position, and defines the emission rate depending on speed,
@@ -221,14 +183,6 @@ void KartGFX::update(float dt)
 }  // update
 
 // ----------------------------------------------------------------------------
-/** Updates nitro dependent particle effects.
- *  \param nitro_frac Nitro fraction/
- */
-void KartGFX::updateNitroGraphics(float nitro_frac)
-{
-}  // updateGraphics
-
-// ----------------------------------------------------------------------------
 /** Updates the skiddng light (including disabling it).
  *  \param level Which level of light to display: 0 no light at all,
  *         1: level 1, 2 level 2.
@@ -238,24 +192,7 @@ void KartGFX::updateSkidLight(unsigned int level)
 }   // updateSkidLight
 
 // ----------------------------------------------------------------------------
-void KartGFX::getGFXStatus(int* nitro, bool* zipper,
-                           int* skidding, bool* red_skidding) const
-{
-}   // getGFXStatus
-
-// ----------------------------------------------------------------------------
-void KartGFX::setGFXFromReplay(int nitro, bool zipper,
-                               int skidding, bool red_skidding)
-{
-}   // setGFXFromReplay
-
-// ----------------------------------------------------------------------------
 void KartGFX::setGFXInvisible()
 {
 }   // setGFXInvisible
 
-// ----------------------------------------------------------------------------
-bool KartGFX::supportsLight() const
-{
-    return false;
-}

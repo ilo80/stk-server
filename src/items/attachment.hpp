@@ -117,7 +117,6 @@ public:
          ~Attachment();
     void  clear();
     void  hitBanana(ItemState *item);
-    void  updateGraphics(float dt);
 
     void  update(int ticks);
     void  handleCollisionWithKart(AbstractKart *other);
