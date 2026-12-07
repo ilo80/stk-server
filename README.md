@@ -107,6 +107,39 @@ The assembler has no third-party Python dependencies:
 python -m unittest discover -s tests -v
 ```
 
+## Network compatibility test
+
+`tools/network_compat_test.py` connects unmodified upstream network AI
+clients to the server under test and requires full lobby, loading, game, and
+result cycles in each supported mode. The reference client is an upstream
+`stk-code` checkout built with `SERVER_ONLY=ON`, which still contains the
+client lobby and network AI controllers, for example the fork point of this
+repository:
+
+```sh
+git worktree add ../stk-upstream d27b64e
+cmake -S ../stk-upstream -B ../stk-upstream/build -G Ninja \
+  -DCMAKE_BUILD_TYPE=STKRelease -DSERVER_ONLY=ON -DCHECK_ASSETS=OFF
+cmake --build ../stk-upstream/build
+```
+
+Then run every scenario against a runtime package:
+
+```sh
+python tools/network_compat_test.py \
+  --server build/server-release/bin/supertuxkart \
+  --server-datadir build/runtime \
+  --client ../stk-upstream/build/bin/supertuxkart \
+  --client-datadir ../stk-upstream \
+  --client-assets ../stk-assets
+```
+
+The default scenarios cover normal races, time trials, grand prix, and
+free-for-all battles. Upstream network AI clients crash while loading capture
+the flag and soccer games, against upstream servers too, so those modes are
+only run when requested with `--scenario` and still need a graphical client
+check.
+
 ## License
 
 The program is distributed under the GNU General Public License, version 3 or any later version. See [`COPYING`](COPYING). Assets retain their individual upstream licenses and attribution requirements; see [`docs/LICENSING.md`](docs/LICENSING.md).
