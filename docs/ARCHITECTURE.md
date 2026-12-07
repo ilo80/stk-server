@@ -71,6 +71,11 @@ graphical mode, so code paths that only ran with graphics enabled, such as
 menu screen stacks, video mode enumeration, and visual hit effects, have been
 removed.
 
+Game modes no longer hold a race GUI: in-race messages, kart icon lists for
+the race overlay, the track minimap, resolution changes, and message dialogs
+are gone. Track scripts can still call the overlay-message functions, which
+have no effect on the server.
+
 ## Dependency direction
 
 ```text

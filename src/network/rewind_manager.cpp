@@ -386,10 +386,6 @@ void RewindManager::rewindTo(int rewind_ticks, int now_ticks,
         // Now simulate the next time step
         if (!fast_forward)
             world->updateWorld(1);
-#undef SHOW_ROLLBACK
-#ifdef SHOW_ROLLBACK
-        irr_driver->update(stk_config->ticks2Time(1));
-#endif
         world->updateTime(1);
 
     }   // while (world->getTicks() < current_ticks)

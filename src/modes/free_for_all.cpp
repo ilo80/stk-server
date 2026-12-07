@@ -197,35 +197,6 @@ bool FreeForAll::isRaceOver()
         (hit_capture_limit != 0 && m_scores[top_id] >= hit_capture_limit);
 }   // isRaceOver
 
-// ----------------------------------------------------------------------------
-/** Returns the data to display in the race gui.
- */
-void FreeForAll::getKartsDisplayInfo(
-                           std::vector<RaceGUIBase::KartIconDisplayInfo> *info)
-{
-    const unsigned int kart_amount = getNumKarts();
-    for (unsigned int i = 0; i < kart_amount ; i++)
-    {
-        RaceGUIBase::KartIconDisplayInfo& rank_info = (*info)[i];
-        rank_info.lap = -1;
-        rank_info.m_outlined_font = true;
-        rank_info.m_color = getColor(i);
-        rank_info.m_text = getKart(i)->getController()->getName();
-        if (RaceManager::get()->getKartGlobalPlayerId(i) > -1)
-        {
-            const core::stringw& flag = StringUtils::getCountryFlag(
-                RaceManager::get()->getKartInfo(i).getCountryCode());
-            if (!flag.empty())
-            {
-                rank_info.m_text += L" ";
-                rank_info.m_text += flag;
-            }
-        }
-        rank_info.m_text += core::stringw(L" (") +
-            StringUtils::toWString(m_scores[i]) + L")";
-    }
-}   // getKartsDisplayInfo
-
 //-----------------------------------------------------------------------------
 std::pair<int, video::SColor> FreeForAll::getSpeedometerDigit(
                                                 const AbstractKart *kart) const

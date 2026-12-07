@@ -111,15 +111,6 @@ private:
 
 
 private:
-    /** Flag to indicate if a resolution change is pending (which will be
-     *  acted upon in the next update). None means no change, yes means
-     *  change to new resolution and trigger confirmation dialog.
-     *  Yes_warn means that the new resolution is unsupported and that
-     *  the confirmation dialog needs an additional warning message.
-     *  Same indicates a change of the resolution (back to the original
-     *  one), but no confirmation dialog. */
-    enum {RES_CHANGE_NONE, RES_CHANGE_YES, RES_CHANGE_CANCEL,
-          RES_CHANGE_SAME, RES_CHANGE_YES_WARN, RES_CHANGE_SAME_FULL} m_resolution_changing;
 
 
 public:
@@ -145,8 +136,6 @@ private:
     /** Used for auto-LoD adjustment in low-complexity scenes */
     float                m_lod_multiplier;
 
-    /** Internal method that applies the resolution in user settings. */
-    void                 applyResolutionSettings(bool recreate_device);
 
     bool                 m_ssaoviz;
     bool                 m_shadowviz;
@@ -182,7 +171,6 @@ private:
     std::vector<irr::scene::IAnimatedMeshSceneNode*> m_debug_meshes;
 #endif
     // ------------------------------------------------------------------------
-    void updateDisplace(float dt);
     // ------------------------------------------------------------------------
     void resizeWindow();
 public:
@@ -252,11 +240,6 @@ public:
     Camera               *addCamera(unsigned int index, AbstractKart *kart);
     void                  removeCameraSceneNode(scene::ICameraSceneNode *camera);
     void                  removeCamera(Camera *camera);
-    void                  update(float dt, bool loading=false);
-    /** Call to change resolution */
-    void                  changeResolution(const int w, const int h, const bool fullscreen);
-  /** Call this to roll back to the previous resolution if a resolution switch attempt goes bad */
-    void                  cancelResChange();
 
     bool                  moveWindow(int x, int y);
 
@@ -510,14 +493,9 @@ public:
                                                          size_t height);
 
     void uploadLightingData();
-    void sameRestart()             { m_resolution_changing = RES_CHANGE_SAME; }
-    /** Used when we don't want a changed resolution prompt but need to reinit things
-     * that sameRestart doesn't affect */
-    void fullRestart()             { m_resolution_changing = RES_CHANGE_SAME_FULL; }
     // ------------------------------------------------------------------------
     u32 getDefaultFramebuffer() const;
     // ------------------------------------------------------------------------
-    void handleWindowResize();
 };   // IrrDriver
 
 extern IrrDriver *irr_driver;

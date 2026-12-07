@@ -637,23 +637,6 @@ void SoccerWorld::handlePlayerGoalFromServer(const NetworkString& ns)
         return;
     }
 
-    // show a message once a goal is made
-    core::stringw msg;
-    if (sd.m_correct_goal)
-        msg = _("%s scored a goal!", sd.m_player);
-    else
-        msg = _("Oops, %s made an own goal!", sd.m_player);
-    float time = stk_config->ticks2Time(ticks_back_to_own_goal - ticks_now);
-    // May happen if this message is added when spectate started
-    if (time > 3.0f)
-        time = 3.0f;
-    if (m_race_gui && !isStartPhase())
-    {
-        m_race_gui->addMessage(msg, NULL, time,
-            video::SColor(255, 255, 0, 255), /*important*/true,
-            /*big_font*/false, /*outline*/true);
-    }
-
     m_ticks_back_to_own_goal = ticks_back_to_own_goal;
     for (unsigned i = 0; i < m_karts.size(); i++)
     {
@@ -1150,32 +1133,3 @@ Vec3 SoccerWorld::getBallAimPosition(KartTeam team, bool reverse) const
     return m_bgd->getAimPosition(team, reverse);
 }   // getBallAimPosition
 
-// ----------------------------------------------------------------------------
-/** Returns the data to display in the race gui.
- */
-void SoccerWorld::getKartsDisplayInfo(
-                           std::vector<RaceGUIBase::KartIconDisplayInfo> *info)
-{
-    if (!UserConfigParams::m_soccer_player_list)
-        return;
-    const unsigned int kart_amount = getNumKarts();
-    for (unsigned int i = 0; i < kart_amount ; i++)
-    {
-        RaceGUIBase::KartIconDisplayInfo& rank_info = (*info)[i];
-        rank_info.lap = -1;
-        rank_info.m_outlined_font = true;
-        rank_info.m_color = getKartTeam(i) == KART_TEAM_RED ?
-            video::SColor(255, 255, 0, 0) : video::SColor(255, 0, 0, 255);
-        rank_info.m_text = getKart(i)->getController()->getName();
-        if (RaceManager::get()->getKartGlobalPlayerId(i) > -1)
-        {
-            const core::stringw& flag = StringUtils::getCountryFlag(
-                RaceManager::get()->getKartInfo(i).getCountryCode());
-            if (!flag.empty())
-            {
-                rank_info.m_text += L" ";
-                rank_info.m_text += flag;
-            }
-        }
-    }
-}   // getKartsDisplayInfo

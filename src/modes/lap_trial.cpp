@@ -40,39 +40,6 @@ void LapTrial::countdownReachedZero()
     m_count_down_reached_zero = true;
 }
 
-void LapTrial::getKartsDisplayInfo(std::vector<RaceGUIBase::KartIconDisplayInfo>* icons)
-{
-    const unsigned int numKarts = getNumKarts();
-
-    for(unsigned int i = 0; i < numKarts; i++)
-    {
-        AbstractKart* kart = m_karts[i].get();
-        RaceGUIBase::KartIconDisplayInfo& icon = (*icons)[i];
-        int laps = getFinishedLapsOfKart(kart->getWorldKartId());
-        icon.lap = -1;
-        icon.m_outlined_font = true;
-        icon.m_color = irr::video::SColor(255,255,255,255);
-        if (kart->hasFinishedRace())
-        {
-            icon.m_text = kart->getController()->getName();
-            if (RaceManager::get()->getKartGlobalPlayerId(i) > -1)
-            {
-                const core::stringw& flag = StringUtils::getCountryFlag(
-                    RaceManager::get()->getKartInfo(i).getCountryCode());
-                if (!flag.empty())
-                {
-                    icon.m_text += L" ";
-                    icon.m_text += flag;
-                }
-            }
-        }
-        else
-        {
-            icon.m_text = irr::core::stringw((!kart->isEliminated() && laps < 0) ? 0 : laps);
-        }
-    }
-}
-
 void LapTrial::reset(bool restart)
 {
     LinearWorld::reset(restart);

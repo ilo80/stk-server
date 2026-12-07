@@ -32,7 +32,6 @@ public:
     virtual void terminateRace() OVERRIDE;
     virtual const std::string& getIdent() const OVERRIDE { return IDENT_LAP_TRIAL; }
     virtual bool showLapsTarget() OVERRIDE { return false; }
-    virtual void getKartsDisplayInfo(std::vector<RaceGUIBase::KartIconDisplayInfo>* icons) OVERRIDE;
 private:
     bool m_count_down_reached_zero;
 };

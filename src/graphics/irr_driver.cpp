@@ -42,7 +42,6 @@
 #include "network/stk_peer.hpp"
 #include "physics/physics.hpp"
 #include "scriptengine/property_animator.hpp"
-#include "states_screens/dialogs/confirm_resolution_dialog.hpp"
 #include "tracks/track_manager.hpp"
 #include "tracks/track.hpp"
 #include "utils/command_line.hpp"
@@ -89,7 +88,6 @@ IrrDriver::IrrDriver()
     m_logger_level = irr::ELL_WARNING;
     m_screen_orientation = -1;
     m_render_nw_debug = false;
-    m_resolution_changing = RES_CHANGE_NONE;
 
     struct irr::SIrrlichtCreationParameters p;
     p.DriverType    = video::EDT_NULL;
@@ -333,36 +331,10 @@ bool IrrDriver::moveWindow(int x, int y)
 }
 // --------------------------------------------------------------------------------------------
 
-void IrrDriver::changeResolution(const int w, const int h, const bool fullscreen)
-{
-    // update user config values
-    UserConfigParams::m_prev_real_width = UserConfigParams::m_real_width;
-    UserConfigParams::m_prev_real_height = UserConfigParams::m_real_height;
-    UserConfigParams::m_prev_fullscreen = UserConfigParams::m_fullscreen;
-
-    UserConfigParams::m_real_width = w;
-    UserConfigParams::m_real_height = h;
-    UserConfigParams::m_fullscreen = fullscreen;
-
-    // Setting this flag will trigger a call to applyResolutionSetting()
-    // in the next update call. This avoids the problem that changeResolution
-    // is actually called from the gui, i.e. the event loop, i.e. while the
-    // old device is active - so we can't delete this device (which we must
-    // do in applyResolutionSettings
-    if (w < 1024 || h < 720)
-        m_resolution_changing = RES_CHANGE_YES_WARN;
-    else
-        m_resolution_changing = RES_CHANGE_YES;
-}   // changeResolution
-
 // --------------------------------------------------------------------------------------------
 
-void IrrDriver::applyResolutionSettings(bool recreate_device)
-{
-}   // applyResolutionSettings
-
 // --------------------------------------------------------------------------------------------
-/* Set of init steps common between main.cpp and applyResolutionSettings */
+/* Initialises materials, items, projectiles, attachments, and karts. */
 void IrrDriver::commonInit()
 {
     material_manager->loadMaterial();
@@ -391,26 +363,6 @@ void IrrDriver::commonInit()
         { UserConfigParams::m_default_kart }, false/*unload_unused*/);
     kart_properties_manager->setHatMeshName();
 }   // commonInit
-
-// --------------------------------------------------------------------------------------------
-void IrrDriver::cancelResChange()
-{
-    UserConfigParams::m_real_width = UserConfigParams::m_prev_real_width;
-    UserConfigParams::m_real_height = UserConfigParams::m_prev_real_height;
-    UserConfigParams::m_fullscreen = UserConfigParams::m_prev_fullscreen;
-
-    // This will trigger calling applyResolutionSettings in update(). This is
-    // necessary to avoid that the old screen is deleted, while it is
-    // still active (i.e. sending out events which triggered the change
-    // of resolution
-    // Setting this flag will trigger a call to applyResolutionSetting()
-    // in the next update call. This avoids the problem that changeResolution
-    // is actually called from the gui, i.e. the event loop, i.e. while the
-    // old device is active - so we can't delete this device (which we must
-    // do in applyResolutionSettings)
-    m_resolution_changing=RES_CHANGE_CANCEL;
-
-}   // cancelResChange
 
 // --------------------------------------------------------------------------------------------
 /** Prints statistics about rendering, e.g. number of drawn and culled
@@ -970,95 +922,6 @@ void IrrDriver::displayFPS()
 void IrrDriver::displayStoryModeTimer()
 {
 } // displayStoryModeTimer
-
-// --------------------------------------------------------------------------------------------
-void IrrDriver::handleWindowResize()
-{
-    // This will allow main menu auto resize if missed a resize event
-    core::dimension2du current_screen_size =
-        m_video_driver->getCurrentRenderTargetSize();
-    GUIEngine::Screen* screen = GUIEngine::getCurrentScreen();
-    if (screen)
-    {
-        current_screen_size.Width = screen->getWidth();
-        current_screen_size.Height = screen->getHeight();
-    }
-
-    bool screen_orientation_changed = false;
-    int new_orientation = -1;
-#ifdef ENABLE_SCREEN_ORIENTATION_HANDLING
-    new_orientation = (int)SDL_GetDisplayOrientation(0);
-    screen_orientation_changed = m_screen_orientation != new_orientation;
-#endif
-    const core::dimension2du& new_size = m_video_driver->getCurrentRenderTargetSize();
-    if (m_actual_screen_size != new_size ||
-        current_screen_size != new_size ||
-        screen_orientation_changed)
-    {
-        // Don't update when minimized
-        if (new_size.getArea() == 0)
-            return;
-
-        m_screen_orientation = new_orientation;
-        m_actual_screen_size = new_size;
-        UserConfigParams::m_width = m_actual_screen_size.Width;
-        UserConfigParams::m_height = m_actual_screen_size.Height;
-        UserConfigParams::m_real_width = (unsigned)((float)m_actual_screen_size.Width / m_device->getNativeScaleX());
-        UserConfigParams::m_real_height = (unsigned)((float)m_actual_screen_size.Height / m_device->getNativeScaleY());
-        resizeWindow();
-    }
-}   // handleWindowResize
-
-// --------------------------------------------------------------------------------------------
-void IrrDriver::updateDisplace(float dt)
-{
-}   // updateDisplace
-
-// --------------------------------------------------------------------------------------------
-/** Update, called once per frame.
- *  \param dt Time since last update
- *  \param is_loading True if the rendering is called during loading of world,
- *         in which case world, physics etc must not be accessed/
- */
-void IrrDriver::update(float dt, bool is_loading)
-{
-    bool show_dialog_yes = m_resolution_changing == RES_CHANGE_YES;
-    bool show_dialog_warn = m_resolution_changing == RES_CHANGE_YES_WARN;
-    // If the resolution should be switched, do it now. This will delete the
-    // old device and create a new one.
-    if (m_resolution_changing!=RES_CHANGE_NONE)
-    {
-        applyResolutionSettings(m_resolution_changing != RES_CHANGE_SAME);
-        m_resolution_changing = RES_CHANGE_NONE;
-    }
-
-    handleWindowResize();
-
-    if (show_dialog_yes)
-        new ConfirmResolutionDialog(false);
-    else if (show_dialog_warn)
-        new ConfirmResolutionDialog(true);
-
-    m_wind->update();
-
-    PropertyAnimator::get()->update(dt);
-    World *world = World::getWorld();
-
-    if (world)
-    {
-    }
-    else
-    {
-    }
-
-    // Enable this next print statement to get render information printed
-    // E.g. number of triangles rendered, culled etc. The stats is only
-    // printed while the race is running and not while the in-game menu
-    // is shown. This way the output can be studied by just opening the
-    // menu.
-    //if(World::getWorld() && World::getWorld()->isRacePhase())
-    //    printRenderStats();
-}   // update
 
 // --------------------------------------------------------------------------------------------
 void IrrDriver::renderNetworkDebug()

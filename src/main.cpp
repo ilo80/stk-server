@@ -203,7 +203,7 @@
 #include "karts/kart_properties.hpp"
 #include "karts/kart_properties_manager.hpp"
 #include "karts/official_karts.hpp"
-#include "modes/cutscene_world.hpp"
+#include "modes/world.hpp"
 #include "network/protocols/server_lobby.hpp"
 #include "network/network.hpp"
 #include "network/network_config.hpp"
