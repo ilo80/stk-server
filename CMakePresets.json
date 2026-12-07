@@ -8,12 +8,7 @@
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/server-release",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "STKRelease",
-        "SERVER_ONLY": "ON",
-        "CHECK_ASSETS": "OFF",
-        "BUILD_RECORDER": "OFF",
-        "HAVE_OPUS": "OFF",
-        "USE_WIIUSE": "OFF"
+        "CMAKE_BUILD_TYPE": "STKRelease"
       }
     }
   ],

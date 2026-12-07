@@ -106,6 +106,10 @@ asset assembler
    the flag, soccer, and WAN servers still need a client that can play them.
 2. Record runtime file access and tighten the profile from extension-based filtering to an explicit dependency closure.
 3. Replace the remaining globbed source list with explicit server targets.
+   Done: `sources.cmake` lists every server source, `tests/test_sources_cmake.py`
+   keeps it in sync with `src/`, and the build files no longer carry client,
+   mobile, console, recorder, wiimote, or audio options. The bundled Irrlicht
+   only contains files that the server compiles.
 4. Continue isolating simulation from rendering interfaces, beginning with scene nodes and kart models.
 5. Continue removing client-only interfaces still retained by simulation code.
 6. Add a stable server extension API only after compatibility tests cover deterministic simulation and protocol behavior.
