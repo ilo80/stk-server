@@ -79,7 +79,6 @@ void ChildLoop::run()
     VS::setThreadName("ChildLoop");
     STKProcess::init(PT_CHILD);
 
-    GUIEngine::disableGraphics();
     RaceManager::create();
     ProjectileManager::create();
     NetworkConfig::get()->setIsServer(true);

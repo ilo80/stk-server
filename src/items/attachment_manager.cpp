@@ -19,7 +19,6 @@
 #include "items/attachment_manager.hpp"
 
 #include "graphics/irr_driver.hpp"
-#include "guiengine/engine.hpp"
 #include "io/file_manager.hpp"
 
 #include <IAnimatedMesh.h>
@@ -86,7 +85,6 @@ void AttachmentManager::loadModels()
         scene::IAnimatedMesh* mesh = irr_driver->getAnimatedMesh(full_path);
         mesh->grab();
         m_attachments[iat[i].attachment] = mesh;
-        if (GUIEngine::isNoGraphics())
-            mesh->freeMeshVertexBuffer();
+        mesh->freeMeshVertexBuffer();
     }   // for
 }   // reInit

@@ -29,7 +29,6 @@
 #include "audio/sfx_base.hpp"
 #include "achievements/achievements_status.hpp"
 #include "config/player_manager.hpp"
-#include "graphics/explosion.hpp"
 #include "graphics/material.hpp"
 #include "graphics/mesh_tools.hpp"
 #include "io/xml_node.hpp"
@@ -616,10 +615,7 @@ void Flyable::explode(AbstractKart *kart_hit, PhysicalObject *object,
  */
 HitEffect* Flyable::getHitEffect() const
 {
-    if (GUIEngine::isNoGraphics())
-        return NULL;
-    return m_deleted_once ? NULL :
-        new Explosion(getXYZ(), "explosion", "explosion_cake.xml");
+    return NULL;
 }   // getHitEffect
 
 // ----------------------------------------------------------------------------

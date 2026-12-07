@@ -160,8 +160,7 @@ void StateManager::onGameStateChange(GameState new_state)
 
 void StateManager::onTopMostScreenChanged()
 {
-    if (GUIEngine::isNoGraphics())
-        return;
+    return;
 
     if (m_game_mode == MENU && GUIEngine::getCurrentScreen() != NULL)
     {

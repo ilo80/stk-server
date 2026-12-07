@@ -1463,8 +1463,7 @@ bool Track::loadMainTrack(const XMLNode &root)
     }
 
     // Free the tangent (track mesh) after converting to physics
-    if (GUIEngine::isNoGraphics())
-        tangent_mesh->freeMeshVertexBuffer();
+    tangent_mesh->freeMeshVertexBuffer();
 
     if (m_track_mesh == NULL)
     {
@@ -1482,11 +1481,8 @@ bool Track::loadMainTrack(const XMLNode &root)
 // ----------------------------------------------------------------------------
 void Track::freeCachedMeshVertexBuffer()
 {
-    if (GUIEngine::isNoGraphics())
-    {
-        for (unsigned i = 0; i < m_all_cached_meshes.size(); i++)
-            m_all_cached_meshes[i]->freeMeshVertexBuffer();
-    }
+    for (unsigned i = 0; i < m_all_cached_meshes.size(); i++)
+        m_all_cached_meshes[i]->freeMeshVertexBuffer();
 }   // freeCachedMeshVertexBuffer
 
 // ----------------------------------------------------------------------------
@@ -2082,18 +2078,6 @@ void Track::loadTrackModel(bool reverse_track, unsigned int mode_id)
     for (auto* obj : objs_removing)
         m_track_object_manager->removeObject(obj);
 
-    if (!GUIEngine::isNoGraphics())
-    {
-        m_height_map_mesh = new TriangleMesh(/*can_be_transformed*/false);
-        m_height_map_mesh->copyFrom(*m_track_mesh);
-        TriangleMesh* gfx_effect_mesh = m_gfx_effect_mesh;
-        std::swap(m_track_mesh, m_height_map_mesh);
-        m_gfx_effect_mesh = NULL;
-        createPhysicsModel(main_track_count, true/*for_height_map*/);
-
-        std::swap(m_track_mesh, m_height_map_mesh);
-        std::swap(m_gfx_effect_mesh, gfx_effect_mesh);
-    }
     createPhysicsModel(main_track_count, false/*for_height_map*/);
 
     main_loop->renderGUI(5600);

@@ -28,8 +28,6 @@
 #include "graphics/sp_mesh_loader.hpp"
 #include "graphics/stk_tex_manager.hpp"
 #include "graphics/sun.hpp"
-#include "guiengine/dialog_queue.hpp"
-#include "guiengine/message_queue.hpp"
 #include "io/file_manager.hpp"
 #include "items/item_manager.hpp"
 #include "items/powerup_manager.hpp"
@@ -45,7 +43,6 @@
 #include "physics/physics.hpp"
 #include "scriptengine/property_animator.hpp"
 #include "states_screens/dialogs/confirm_resolution_dialog.hpp"
-#include "states_screens/dialogs/message_dialog.hpp"
 #include "tracks/track_manager.hpp"
 #include "tracks/track.hpp"
 #include "utils/command_line.hpp"
@@ -78,10 +75,6 @@ using namespace irr;
 
 /** singleton */
 IrrDriver *irr_driver = NULL;
-
-const int MIN_SUPPORTED_HEIGHT = 768;
-const int MIN_SUPPORTED_WIDTH  = 1024;
-const bool ALLOW_1280_X_720    = true;
 
 // --------------------------------------------------------------------------------------------
 /** The constructor creates the irrlicht device. It first creates a NULL
@@ -136,7 +129,6 @@ IrrDriver::~IrrDriver()
     assert(m_device != NULL);
     m_device->drop();
     m_device = NULL;
-    m_modes.clear();
 
 }   // ~IrrDriver
 
@@ -209,247 +201,11 @@ core::recti IrrDriver::getSplitscreenWindow(int window_num)
 }   // getSplitscreenWindow
 
 // --------------------------------------------------------------------------------------------
-/** Gets a list of supported video modes from the irrlicht device. This data
- *  is stored in m_modes.
- */
-void IrrDriver::createListOfVideoModes()
-{
-    // Note that this is actually reported by valgrind as a leak, but it is
-    // a leak in irrlicht: this list is dynamically created the first time
-    // it is used, but then not cleaned on exit.
-    video::IVideoModeList* modes = m_device->getVideoModeList();
-    const int count = modes->getVideoModeCount();
-
-    for(int i=0; i<count; i++)
-    {
-        // only consider 32-bit resolutions for now
-        if (modes->getVideoModeDepth(i) >= 24)
-        {
-            const int w = modes->getVideoModeResolution(i).Width;
-            const int h = modes->getVideoModeResolution(i).Height;
-            // Mobile STK reports only 1 desktop (phone) resolution at native scale
-            if ((h < MIN_SUPPORTED_HEIGHT || w < MIN_SUPPORTED_WIDTH) &&
-                (!(h==600 && w==800 && UserConfigParams::m_artist_debug_mode) &&
-                (!(h==720 && w==1280 && ALLOW_1280_X_720 == true))))
-                continue;
-            VideoMode mode(w, h);
-            m_modes.push_back( mode );
-        }   // if depth >=24
-    }   // for i < video modes count
-}   // createListOfVideoModes
-
-// --------------------------------------------------------------------------------------------
 /** This creates the actualy OpenGL device. This is called
  */
 void IrrDriver::initDevice()
 {
-    SIrrlichtCreationParameters params;
-    core::stringw display_msg;
-
     m_logger_level = irr::ELL_INFORMATION;
-    // If --no-graphics option was used, the null device can still be used.
-    if (!GUIEngine::isNoGraphics())
-    {
-        // This code is only executed once. No need to reload the video
-        // modes every time the resolution changes.
-        if(m_modes.size()==0)
-        {
-            createListOfVideoModes();
-            // The debug name is only set if irrlicht is compiled in debug
-            // mode. So we use this to print a warning to the user.
-            if(m_device->getDebugName())
-            {
-                Log::warn("irr_driver",
-                          "!!!!! Performance warning: Irrlicht compiled with "
-                          "debug mode.!!!!!\n");
-                Log::warn("irr_driver",
-                          "!!!!! This can have a significant performance "
-                          "impact         !!!!!\n");
-            }
-
-        } // end if firstTime
-
-        video::IVideoModeList* modes = m_device->getVideoModeList();
-        const core::dimension2d<u32> ssize = modes->getDesktopResolution();
-
-        if (ssize.Width < 1 || ssize.Height < 1)
-        {
-            Log::warn("irr_driver", "Unknown desktop resolution.");
-        }
-        else if (!UserConfigParams::m_fullscreen &&
-            (UserConfigParams::m_real_width > (int)ssize.Width ||
-            UserConfigParams::m_real_height > (int)ssize.Height))
-        {
-            Log::warn("irr_driver", "The window size specified in "
-                      "user config is larger than your screen!");
-            UserConfigParams::m_real_width = (int)ssize.Width;
-            UserConfigParams::m_real_height = (int)ssize.Height;
-        }
-
-        if (UserConfigParams::m_fullscreen)
-        {
-            if (modes->getVideoModeCount() > 0)
-            {
-                core::dimension2d<u32> res = core::dimension2du(
-                                                    UserConfigParams::m_real_width,
-                                                    UserConfigParams::m_real_height);
-                res = modes->getVideoModeResolution(res, res);
-
-                UserConfigParams::m_real_width = res.Width;
-                UserConfigParams::m_real_height = res.Height;
-            }
-            else
-            {
-                Log::warn("irr_driver", "Cannot get information about "
-                          "resolutions. Disable fullscreen.");
-                UserConfigParams::m_fullscreen = false;
-            }
-        }
-
-        if (UserConfigParams::m_real_width < 1 || UserConfigParams::m_real_height < 1)
-        {
-            Log::warn("irr_driver", "Invalid window size. "
-                         "Try to use the default one.");
-            UserConfigParams::m_real_width = MIN_SUPPORTED_WIDTH;
-            UserConfigParams::m_real_height = MIN_SUPPORTED_HEIGHT;
-        }
-
-        m_device->closeDevice();
-        m_video_driver  = NULL;
-        m_gui_env       = NULL;
-        m_scene_manager = NULL;
-        // In some circumstances it would happen that a WM_QUIT message
-        // (apparently sent for this NULL device) is later received by
-        // the actual window, causing it to immediately quit.
-        // Following advise on the irrlicht forums I added the following
-        // two calles - the first one didn't make a difference (but
-        // certainly can't hurt), but the second one apparenlty solved
-        // the problem for now.
-        m_device->clearSystemMessages();
-        m_device->run();
-        m_device->drop();
-        m_device  = NULL;
-
-        params.ForceLegacyDevice = (UserConfigParams::m_force_legacy_device ||
-            UserConfigParams::m_gamepad_visualisation);
-
-begin:
-
-        video::E_DRIVER_TYPE driver_created = video::EDT_NULL;
-        if (std::string(UserConfigParams::m_render_driver) == "opengl")
-        {
-            driver_created = video::EDT_OPENGL;
-        }
-        else if (std::string(UserConfigParams::m_render_driver) == "directx9")
-        {
-            driver_created = video::EDT_DIRECT3D9;
-        }
-        else if (std::string(UserConfigParams::m_render_driver) == "vulkan" ||
-            std::string(UserConfigParams::m_render_driver) == "directx12")
-        {
-            driver_created = video::EDT_VULKAN;
-        }
-        else
-        {
-            std::string unknown = UserConfigParams::m_render_driver;
-            UserConfigParams::m_render_driver.revertToDefaults();
-            Log::warn("IrrDriver", "Unknown driver %s, revert to %s",
-                unknown.c_str(), UserConfigParams::m_render_driver.c_str());
-            goto begin;
-        }
-
-        if (UserConfigParams::m_swap_interval > 1)
-            UserConfigParams::m_swap_interval = 1;
-
-        // Try 32 and, upon failure, 24 then 16 bit per pixels
-        for (int bits=32; bits>15; bits -=8)
-        {
-            if(UserConfigParams::logMisc())
-                Log::verbose("irr_driver", "Trying to create device with "
-                             "%i bits\n", bits);
-
-            params.DriverType    = driver_created;
-            params.PrivateData   = NULL;
-            params.Stencilbuffer = false;
-            params.Bits          = bits;
-            params.EventReceiver = this;
-            params.Fullscreen    = UserConfigParams::m_fullscreen;
-            params.SwapInterval  = UserConfigParams::m_swap_interval;
-            params.FileSystem    = file_manager->getFileSystem();
-            params.WindowSize    =
-                core::dimension2du(UserConfigParams::m_real_width,
-                                   UserConfigParams::m_real_height);
-            params.HandleSRGB    = false;
-            params.ShadersPath   = (file_manager->getShadersDir() +
-                                                           "irrlicht/").c_str();
-            // Set window to remembered position
-            if (  !UserConfigParams::m_fullscreen
-                && UserConfigParams::m_remember_window_location
-                && UserConfigParams::m_window_x >= 0
-                && UserConfigParams::m_window_y >= 0            )
-            {
-                params.WindowPosition.X = UserConfigParams::m_window_x;
-                params.WindowPosition.Y = UserConfigParams::m_window_y;
-            }
-
-            /*
-            switch ((int)UserConfigParams::m_antialiasing)
-            {
-            case 0:
-                break;
-            case 1:
-                params.AntiAlias = 2;
-                break;
-            case 2:
-                params.AntiAlias = 4;
-                break;
-            case 3:
-                params.AntiAlias = 8;
-                break;
-            default:
-                Log::error("irr_driver",
-                           "[IrrDriver] WARNING: Invalid value for "
-                           "anti-alias setting : %i\n",
-                           (int)UserConfigParams::m_antialiasing);
-            }
-            */
-            m_device = createDeviceEx(params);
-            if (!m_device && driver_created == video::EDT_VULKAN)
-            {
-                display_msg = L"Vulkan unsupported";
-                UserConfigParams::m_render_driver.revertToDefaults();
-                goto begin;
-            }
-
-            if(m_device)
-                break;
-        }   // for bits=32, 24, 16
-
-
-        // if still no device, try with a default screen size, maybe
-        // size is the problem
-        if(!m_device)
-        {
-            UserConfigParams::m_real_width  = MIN_SUPPORTED_WIDTH;
-            UserConfigParams::m_real_height = MIN_SUPPORTED_HEIGHT;
-            m_device = createDevice(driver_created,
-                        core::dimension2du(UserConfigParams::m_real_width,
-                                           UserConfigParams::m_real_height ),
-                                    32, //bits per pixel
-                                    UserConfigParams::m_fullscreen,
-                                    false,  // stencil buffers
-                                    0,  // vsync
-                                    this,   // event receiver
-                                    file_manager->getFileSystem()
-                                    );
-            if (m_device)
-            {
-                Log::verbose("irr_driver", "An invalid resolution was set in "
-                             "the config file, reverting to saner values\n");
-            }
-        }
-    }
-
     if(!m_device)
     {
         Log::fatal("irr_driver", "Couldn't initialise irrlicht device. Quitting.\n");
@@ -492,22 +248,6 @@ begin:
     m_video_driver->beginScene(/*backBuffer clear*/true, /* Z */ false);
     m_video_driver->endScene();
 
-    // Only change video driver settings if we are showing graphics
-    if (!GUIEngine::isNoGraphics())
-    {
-        m_device->setWindowClass("SuperTuxKart");
-        m_device->setWindowCaption(L"SuperTuxKart");
-        m_device->getVideoDriver()
-            ->setTextureCreationFlag(video::ETCF_CREATE_MIP_MAPS, true);
-        m_device->getVideoDriver()
-            ->setTextureCreationFlag(video::ETCF_OPTIMIZED_FOR_QUALITY, true);
-
-        // Force creation of mipmaps even if the mipmaps flag in a b3d file
-        // does not set the 'enable mipmap' flag.
-        m_scene_manager->getParameters()
-            ->setAttribute(scene::B3D_LOADER_IGNORE_MIPMAP_FLAG, true);
-    } // If showing graphics
-
     // Initialize material2D
     video::SMaterial& material2D = m_video_driver->getMaterial2D();
     material2D.setFlag(video::EMF_ANTI_ALIASING, true);
@@ -528,15 +268,6 @@ begin:
 #ifdef ENABLE_SCREEN_ORIENTATION_HANDLING
     m_screen_orientation = (int)SDL_GetDisplayOrientation(0);
 #endif
-    if (GUIEngine::isNoGraphics())
-        return;
-
-    if (!display_msg.empty())
-    {
-        MessageDialog *dialog =
-        new MessageDialog(display_msg, /*from queue*/ true);
-        GUIEngine::DialogQueue::get()->pushDialog(dialog);
-    }
 }   // initDevice
 
 // --------------------------------------------------------------------------------------------

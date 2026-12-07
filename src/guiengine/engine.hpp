@@ -279,8 +279,6 @@ namespace GUIEngine
       */
     void addGUIFunctionBeforeRendering(std::function<void()> func);
 
-    inline void disableGraphics() {}
-    constexpr bool isNoGraphics() { return true; }
 }
 
 #endif

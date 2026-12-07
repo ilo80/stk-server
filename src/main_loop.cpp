@@ -24,7 +24,6 @@
 #include "config/player_manager.hpp"
 #include "config/user_config.hpp"
 #include "graphics/irr_driver.hpp"
-#include "guiengine/message_queue.hpp"
 #include "modes/linear_world.hpp"
 #include "modes/world.hpp"
 #include "network/network_config.hpp"
@@ -38,7 +37,6 @@
 #include "online/request_manager.hpp"
 #include "race/history.hpp"
 #include "race/race_manager.hpp"
-#include "states_screens/main_menu_screen.hpp"
 #include "utils/profiler.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/time.hpp"
@@ -349,50 +347,19 @@ void MainLoop::run()
             m_request_abort)
         {
             bool exist_host = STKHost::existHost();
-            core::stringw msg = _("Server connection timed out.");
-
-            if (!m_request_abort)
-            {
-                if (!GUIEngine::isNoGraphics())
-                {
-                    SFXManager::get()->quickSound("anvil");
-                    if (!STKHost::get()->getErrorMessage().empty())
-                    {
-                        msg = STKHost::get()->getErrorMessage();
-                    }
-                }
-            }
-
             if (exist_host == true)
             {
                 STKHost::get()->shutdown();
             }
-
-            // In case the user opened a race pause dialog
 
             if (World::getWorld())
             {
                 RaceManager::get()->clearNetworkGrandPrixResult();
                 RaceManager::get()->exitRace();
             }
-            else if (!exist_host && !GUIEngine::isNoGraphics())
-            {
-                // Avoid leaking widgets (model view especially) when closing
-                // STK, it crashes when vulkan validation is on if closing
-                // during kart selection screen
-                MainMenuScreen* mms = MainMenuScreen::getInstance();
-                if (GUIEngine::getCurrentScreen() != mms)
-                    StateManager::get()->resetAndGoToScreen(mms);
-            }
 
             if (exist_host == true)
             {
-                if (!GUIEngine::isNoGraphics())
-                {
-                    StateManager::get()->resetAndSetStack(
-                        NetworkConfig::get()->getResetScreens().data());
-                    MessageQueue::add(MessageQueue::MT_ERROR, msg);
-                }
                 NetworkConfig::get()->unsetNetworking();
             }
 
@@ -408,28 +375,6 @@ void MainLoop::run()
         if (!m_abort)
         {
             float frame_duration = num_steps * dt;
-            if (!GUIEngine::isNoGraphics())
-            {
-                PROFILER_PUSH_CPU_MARKER("Update race", 0, 255, 255);
-                if (World::getWorld())
-                    World::getWorld()->updateGraphics(frame_duration);
-                PROFILER_POP_CPU_MARKER();
-
-                // Render the previous frame, and also handle all user input.
-                PROFILER_PUSH_CPU_MARKER("IrrDriver update", 0x00, 0x00, 0x7F);
-                irr_driver->update(frame_duration);
-                PROFILER_POP_CPU_MARKER();
-
-                PROFILER_PUSH_CPU_MARKER("Input/GUI", 0x7F, 0x00, 0x00);
-                GUIEngine::update(frame_duration);
-                PROFILER_POP_CPU_MARKER();
-                if (!m_download_assets)
-                {
-                    PROFILER_PUSH_CPU_MARKER("Music", 0x7F, 0x00, 0x00);
-                    SFXManager::get()->update();
-                    PROFILER_POP_CPU_MARKER();
-                }
-            }
             // Some protocols in network will use RequestManager
             if (!m_download_assets)
             {
@@ -526,24 +471,6 @@ void MainLoop::run()
 
             // Handle controller the last to avoid slow PC sending actions too
             // late
-            if (!GUIEngine::isNoGraphics())
-            {
-                // User aborted (e.g. closed window)
-                bool abort = !irr_driver->getDevice()->run();
-
-                if (m_frame_before_loading_world)
-                {
-                    // irr_driver->getDevice()->run() loads the world
-                    m_frame_before_loading_world = false;
-                    m_curr_time = std::chrono::steady_clock::now();
-                    left_over_time = 0.0;
-                }
-
-                if (abort)
-                {
-                    m_request_abort = true;
-                }
-            }
 
             if (auto gp = GameProtocol::lock())
             {
@@ -564,10 +491,7 @@ void MainLoop::run()
             // the noise the fan on a graphics card makes.
             // No need to throttle if vsync is on (m_swap_interval == 1) as
             // endScene handles fps according to monitor refresh rate
-            if ((UserConfigParams::m_swap_interval == 0 ||
-                GUIEngine::isNoGraphics()) &&
-                m_throttle_fps &&
-                current_fps > max_fps)
+            if (m_throttle_fps && current_fps > max_fps)
             {
                 double wait_time = 1.0 / max_fps - 1.0 / current_fps;
                 std::chrono::nanoseconds wait_time_ns(

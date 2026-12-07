@@ -25,7 +25,6 @@
 #include "challenges/unlock_manager.hpp"
 #include "config/player_manager.hpp"
 #include "config/user_config.hpp"
-#include "graphics/explosion.hpp"
 #include "graphics/material.hpp"
 #include "graphics/slip_stream.hpp"
 #include "graphics/stars.hpp"
@@ -1741,13 +1740,6 @@ void Kart::update(int ticks)
         // Kart touched ground again
         m_is_jumping = false;
         m_kart_model->setAnimation(KartModel::AF_DEFAULT);
-
-        if (!GUIEngine::isNoGraphics() && !has_animation_before)
-        {
-            HitEffect *effect =  new Explosion(getXYZ(), "jump",
-                                              "jump_explosion.xml");
-            ProjectileManager::get()->addHitEffect(effect);
-        }
     }
 
 }   // update
@@ -2849,8 +2841,6 @@ void Kart::loadData(RaceManager::KartType type, bool is_animated_model)
 {
     bool always_animated = (type == RaceManager::KT_PLAYER &&
         RaceManager::get()->getNumLocalPlayers() == 1);
-    if (!GUIEngine::isNoGraphics())
-        m_node = m_kart_model->attachModel(is_animated_model, always_animated);
 
 #ifdef DEBUG
     if (m_node)
@@ -2871,8 +2861,6 @@ void Kart::loadData(RaceManager::KartType type, bool is_animated_model)
         new KartGFX(this, Track::getCurrentTrack()->getIsDuringDay()));
     m_skidding.reset(new Skidding(this));
     // Create the stars effect
-    if (!GUIEngine::isNoGraphics())
-        m_stars_effect.reset(new Stars(this));
 
     // Clear previous sound if exists when changeKart
     if (m_engine_sound)

@@ -116,9 +116,6 @@ CheckLine::CheckLine(const XMLNode &node,  unsigned int index)
     m_check_plane[3].pointC = Vec3(m_right_point + (normal *
         over_min_height)).toIrrVector();
 
-    if(UserConfigParams::m_check_debug && !GUIEngine::isNoGraphics())
-    {
-    }
 }   // CheckLine
 
 // ----------------------------------------------------------------------------

@@ -33,7 +33,6 @@
 #include "graphics/sp/sp_mesh.hpp"
 #include "graphics/sp/sp_mesh_buffer.hpp"
 #include "graphics/sp/sp_mesh_node.hpp"
-#include "guiengine/engine.hpp"
 #include "io/file_manager.hpp"
 #include "io/xml_node.hpp"
 #include "karts/abstract_kart.hpp"
@@ -673,8 +672,7 @@ bool KartModel::loadModels(const KartProperties &kart_properties)
     m_kart_lowest_point  = kart_min.getY();
     initInverseBoneMatrices();
 
-    if (GUIEngine::isNoGraphics())
-        m_mesh->freeMeshVertexBuffer();
+    m_mesh->freeMeshVertexBuffer();
 
     // Load the speed weighted object models. We need to do that now because it can affect the dimensions of the kart
     for(size_t i=0 ; i < m_speed_weighted_objects.size() ; i++)
@@ -698,8 +696,7 @@ bool KartModel::loadModels(const KartProperties &kart_properties)
         obj.m_location.transformVect(transformed_max, obj_max.toIrrVector());
         kart_min.min(transformed_min);
         kart_max.max(transformed_max);
-        if (GUIEngine::isNoGraphics())
-            mesh->freeMeshVertexBuffer();
+        mesh->freeMeshVertexBuffer();
     }
 
     std::set<scene::IMesh*> spotlight_meshes;
@@ -716,8 +713,7 @@ bool KartModel::loadModels(const KartProperties &kart_properties)
         obj.setModel(mesh);
         obj.getModel()->grab();
         irr_driver->grabAllTextures(obj.getModel());
-        if (GUIEngine::isNoGraphics())
-            obj.getModel()->freeMeshVertexBuffer();
+        obj.getModel()->freeMeshVertexBuffer();
     }
 
     Vec3 size     = kart_max-kart_min;
@@ -763,8 +759,7 @@ bool KartModel::loadModels(const KartProperties &kart_properties)
         // the destructor will only free the textures if a master
         // copy is freed.
         irr_driver->grabAllTextures(m_wheel_model[i]);
-        if (GUIEngine::isNoGraphics())
-            m_wheel_model[i]->freeMeshVertexBuffer();
+        m_wheel_model[i]->freeMeshVertexBuffer();
     }   // for i<4
 
     return true;

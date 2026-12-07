@@ -799,7 +799,6 @@ TrackObjectPresentationBillboard::TrackObjectPresentationBillboard(
 // ----------------------------------------------------------------------------
 void TrackObjectPresentationBillboard::updateGraphics(float dt)
 {
-    if (GUIEngine::isNoGraphics()) return;
 }   // update
 
 // ----------------------------------------------------------------------------

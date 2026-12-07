@@ -62,6 +62,10 @@ Because only server builds are supported, retained sources no longer carry
 preprocessor branches for client, mobile, console, sound, recorder, or GLES
 builds. `SERVER_ONLY` is still defined so that shared upstream headers keep
 their server configuration, but `src/` does not test it.
+Likewise, the former runtime `--no-graphics` switch is gone: the server has no
+graphical mode, so code paths that only ran with graphics enabled, such as
+menu screen stacks, video mode enumeration, and visual hit effects, have been
+removed.
 
 ## Dependency direction
 
@@ -82,6 +86,9 @@ asset assembler
 ## Migration milestones
 
 1. Prove the generated package against LAN and WAN servers for every supported game mode.
+   `tools/network_compat_test.py` covers LAN normal races, time trials, grand
+   prix, and free-for-all battles with upstream network AI clients. Capture
+   the flag, soccer, and WAN servers still need a client that can play them.
 2. Record runtime file access and tighten the profile from extension-based filtering to an explicit dependency closure.
 3. Replace the remaining globbed source list with explicit server targets.
 4. Continue isolating simulation from rendering interfaces, beginning with scene nodes and kart models.

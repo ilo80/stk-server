@@ -223,7 +223,6 @@
 #include "race/highscore_manager.hpp"
 #include "race/history.hpp"
 #include "race/race_manager.hpp"
-#include "states_screens/online/networking_lobby.hpp"
 #include "tips/tips_manager.hpp"
 #include "tracks/arena_graph.hpp"
 #include "tracks/track.hpp"
@@ -437,7 +436,6 @@ void cmdLineHelp()
     "       --team-choosing    Enable choosing team in lobby for team game.\n"
     "       --no-team-choosing Disable choosing team in lobby for team game.\n"
     "       --network-gp=n     Specify number of tracks used in network grand prix.\n"
-    "       --graphical-server Enable graphical view in server.\n"
     "       --no-validation    Allow non validated and unencrypted connection in wan.\n"
     "       --ranked           Server will submit ranking to stk addons server.\n"
     "       --no-ranked        Server will not submit ranking to stk addons server.\n"
@@ -1479,12 +1477,9 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
 
     CommandLine::reportInvalidParameters();
 
-    if (GUIEngine::isNoGraphics()
-       )
-    {
-        UserConfigParams::m_sfx = false;  // Disable sound effects
-        UserConfigParams::m_music = false;// and music when profiling
-    }
+    // The dedicated server never plays sound effects or music.
+    UserConfigParams::m_sfx = false;
+    UserConfigParams::m_music = false;
 
     return 1;
 }   // handleCmdLine
@@ -1686,8 +1681,6 @@ int main(int argc, char *argv[])
         if (CommandLine::has("--stdout-dir", &s))
             FileManager::setStdoutDir(s);
 
-        GUIEngine::disableGraphics();
-
         // Init the minimum managers so that user config exists, then
         // handle all command line options that do not need (or must
         // not have) other managers initialised:
@@ -1702,18 +1695,13 @@ int main(int argc, char *argv[])
         NetworkConfig::initSystemIP();
         // Client port depends on user config file and stk_config
         NetworkConfig::get()->initClientPort();
-        bool no_graphics = !CommandLine::has("--graphical-server");
 
         // Load current server config first, if any option is specified than
         // override it later
         // Disable sound if found server-config or wan/lan server name
         if (!server_config.empty())
         {
-            if (no_graphics)
-            {
-                GUIEngine::disableGraphics();
-                UserConfigParams::m_enable_sound = false;
-            }
+            UserConfigParams::m_enable_sound = false;
             ServerConfig::loadServerConfig(server_config);
             NetworkConfig::get()->setIsServer(true);
         }
@@ -1722,11 +1710,7 @@ int main(int argc, char *argv[])
 
         if (CommandLine::has("--wan-server", &s))
         {
-            if (no_graphics)
-            {
-                GUIEngine::disableGraphics();
-                UserConfigParams::m_enable_sound = false;
-            }
+            UserConfigParams::m_enable_sound = false;
             NetworkConfig::get()->setIsServer(true);
             ServerConfig::m_server_name = s;
             ServerConfig::m_wan_server = true;
@@ -1737,19 +1721,12 @@ int main(int argc, char *argv[])
         }
         else if (CommandLine::has("--lan-server", &s))
         {
-            if (no_graphics)
-            {
-                GUIEngine::disableGraphics();
-                UserConfigParams::m_enable_sound = false;
-            }
+            UserConfigParams::m_enable_sound = false;
             NetworkConfig::get()->setIsServer(true);
             ServerConfig::m_server_name = s;
             ServerConfig::m_wan_server = false;
             ServerConfig::m_validating_player = false;
         }
-
-        if (!GUIEngine::isNoGraphics())
-            profiler.init();
         // Create the story mode timer with empty setting first, it will
         // be reset later after story mode status and player manager is loaded
         story_mode_timer = new StoryModeTimer();
@@ -1794,12 +1771,7 @@ int main(int argc, char *argv[])
             exit(0);
         }
 
-        if (STKHost::existHost())
-        {
-            if (!GUIEngine::isNoGraphics())
-                NetworkingLobby::getInstance()->push();
-        }
-        else if (!UserConfigParams::m_no_start_screen)
+        if (!STKHost::existHost() && !UserConfigParams::m_no_start_screen)
         {
             if (UserConfigParams::m_enforce_current_player)
             {

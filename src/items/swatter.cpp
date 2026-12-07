@@ -30,7 +30,6 @@
 #include "audio/sfx_base.hpp"
 #include "audio/sfx_manager.hpp"
 #include "config/player_manager.hpp"
-#include "graphics/explosion.hpp"
 #include "graphics/irr_driver.hpp"
 #include "io/file_manager.hpp"
 #include "items/attachment_manager.hpp"
@@ -259,8 +258,6 @@ void Swatter::squashThingsAround()
     // The squash attempt may fail because of invulnerability, shield, etc.
     // Making a bomb explode counts as a success
     bool success = m_closest_kart->setSquash(duration, slowdown);
-    const bool has_created_explosion_animation =
-        success && m_closest_kart->getKartAnimation() != NULL;
 
     if (success)
     {
@@ -288,14 +285,6 @@ void Swatter::squashThingsAround()
         }
     }
 
-    if (!GUIEngine::isNoGraphics() && has_created_explosion_animation &&
-        !RewindManager::get()->isRewinding())
-    {
-        HitEffect *he = new Explosion(m_kart->getXYZ(),  "explosion", "explosion.xml");
-        if(m_kart->getController()->isLocalPlayerController())
-            he->setLocalPlayerKartHit();
-        ProjectileManager::get()->addHitEffect(he);
-    }   // if kart has bomb attached
 
     // TODO: squash items
 }   // squashThingsAround

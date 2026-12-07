@@ -145,17 +145,14 @@ void PowerupManager::loadPowerupsModels()
 
     delete root;
 
-    if (GUIEngine::isNoGraphics())
+    for (unsigned i = POWERUP_FIRST; i <= POWERUP_LAST; i++)
     {
-        for (unsigned i = POWERUP_FIRST; i <= POWERUP_LAST; i++)
+        scene::IMesh *mesh = m_all_meshes[(PowerupType)i];
+        if (mesh)
         {
-            scene::IMesh *mesh = m_all_meshes[(PowerupType)i];
-            if (mesh)
-            {
-                // After minMax3D from loadPowerup mesh can free its vertex
-                // buffer
-                mesh->freeMeshVertexBuffer();
-            }
+            // After minMax3D from loadPowerup mesh can free its vertex
+            // buffer
+            mesh->freeMeshVertexBuffer();
         }
     }
 }  // loadPowerupsModels

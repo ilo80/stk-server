@@ -123,18 +123,6 @@ private:
 
 
 public:
-    /** A simple class to store video resolutions. */
-    class VideoMode
-    {
-    private:
-        int m_width;
-        int m_height;
-    public:
-        VideoMode(int w, int h) {m_width=w; m_height=h; }
-        int getWidth() const  {return m_width;  }
-        int getHeight() const {return m_height; }
-    };   // VideoMode
-
     struct BloomData {
         scene::ISceneNode * node;
         float power;
@@ -146,7 +134,6 @@ public:
 
 private:
     int                   m_screen_orientation;
-    std::vector<VideoMode> m_modes;
 
     void                  setupViewports();
 
@@ -160,7 +147,6 @@ private:
 
     /** Internal method that applies the resolution in user settings. */
     void                 applyResolutionSettings(bool recreate_device);
-    void                 createListOfVideoModes();
 
     bool                 m_ssaoviz;
     bool                 m_shadowviz;
@@ -297,7 +283,6 @@ public:
 
 
     /** Returns a list of all video modes supports by the graphics card. */
-    const std::vector<VideoMode>& getVideoModes() const { return m_modes; }
     // ------------------------------------------------------------------------
     /** Returns the frame size. */
     const core::dimension2d<u32>& getFrameSize() const;

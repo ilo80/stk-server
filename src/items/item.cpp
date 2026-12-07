@@ -227,30 +227,6 @@ Item::Item(ItemType type, const Vec3& xyz, const Vec3& normal,
     m_graphical_type    = getGrahpicalType();
 
     m_node = NULL;
-    if (mesh && !GUIEngine::isNoGraphics())
-    {
-        LODNode* lodnode =
-            new LODNode("item", irr_driver->getSceneManager()->getRootSceneNode(),
-            irr_driver->getSceneManager());
-        scene::ISceneNode* meshnode =
-            irr_driver->addMesh(mesh, StringUtils::insertValues("item_%i", (int)type));
-
-        lodnode->add(1, meshnode, true);
-        if (lowres_mesh != NULL)
-        {
-            scene::ISceneNode* meshnode =
-                irr_driver->addMesh(lowres_mesh,
-                StringUtils::insertValues("item_lo_%i", (int)type));
-            lodnode->add(2, meshnode, true);
-        }
-
-        // Auto-compute the rendering distance, but use a high scaling factor
-        // to ensure that even at low settings, on-track items only become invisible
-        // when already quite far.
-        lodnode->autoComputeLevel(24); // The distance grows with the square root of the scaling factor
-        m_node = lodnode;
-        m_appear_anime_node = irr_driver->getSceneManager()->addEmptySceneNode(m_node);
-    }
     setType(type);
     handleNewMesh(getGrahpicalType());
 

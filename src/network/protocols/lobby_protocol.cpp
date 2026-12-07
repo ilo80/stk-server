@@ -19,9 +19,6 @@
 
 #include "network/protocols/lobby_protocol.hpp"
 
-#include "guiengine/message_queue.hpp"
-#include "guiengine/modaldialog.hpp"
-#include "guiengine/screen_keyboard.hpp"
 #include <ge_render_info.hpp>
 #include "karts/abstract_kart.hpp"
 #include "karts/controller/controller.hpp"
@@ -34,7 +31,6 @@
 #include "network/protocols/game_events_protocol.hpp"
 #include "network/race_event_manager.hpp"
 #include "race/race_manager.hpp"
-#include "states_screens/online/networking_lobby.hpp"
 #include "tracks/track_manager.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/time.hpp"
@@ -258,35 +254,10 @@ Track* LobbyProtocol::getPlayingTrack() const
 //-----------------------------------------------------------------------------
 void LobbyProtocol::exitGameState()
 {
-    bool create_gp_msg = false;
-    if (RaceManager::get()->getMajorMode() == RaceManager::MAJOR_MODE_GRAND_PRIX &&
-        RaceManager::get()->getTrackNumber() == RaceManager::get()->getNumOfTracks() - 1)
-    {
-        create_gp_msg = true;
-    }
-
     RaceManager::get()->clearNetworkGrandPrixResult();
     RaceManager::get()->exitRace();
     RaceManager::get()->setAIKartOverride("");
 
-    if (GUIEngine::isNoGraphics())
-    {
-        // No screen is ever created when no graphics is on
-        StateManager::get()->enterMenuState();
-        return;
-    }
-
-    GUIEngine::ModalDialog::dismiss();
-    GUIEngine::ScreenKeyboard::dismiss();
-    if (create_gp_msg)
-    {
-        core::stringw msg = _("Network grand prix has been finished.");
-        MessageQueue::add(MessageQueue::MT_ACHIEVEMENT, msg);
-    }
-
-    if (GUIEngine::getCurrentScreen() != NetworkingLobby::getInstance())
-    {
-        StateManager::get()->resetAndSetStack(
-            NetworkConfig::get()->getResetScreens(true/*lobby*/).data());
-    }
+    // No screen is ever created by the dedicated server
+    StateManager::get()->enterMenuState();
 }   // exitGameState

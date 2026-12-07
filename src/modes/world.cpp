@@ -28,7 +28,6 @@
 #include "graphics/material.hpp"
 #include "graphics/material_manager.hpp"
 #include <ge_render_info.hpp>
-#include "guiengine/screen_keyboard.hpp"
 #include "io/file_manager.hpp"
 #include "items/projectile_manager.hpp"
 #include "karts/controller/battle_ai.hpp"
@@ -55,8 +54,6 @@
 #include "race/history.hpp"
 #include "race/race_manager.hpp"
 #include "scriptengine/script_engine.hpp"
-#include "states_screens/dialogs/race_paused_dialog.hpp"
-#include "states_screens/race_gui.hpp"
 #include "tracks/check_manager.hpp"
 #include "tracks/track.hpp"
 #include "tracks/track_manager.hpp"
@@ -262,8 +259,6 @@ void World::init()
 //-----------------------------------------------------------------------------
 void World::initTeamArrows(AbstractKart* k)
 {
-    if (!hasTeam() || GUIEngine::isNoGraphics())
-        return;
 }   // initTeamArrows
 
 //-----------------------------------------------------------------------------
@@ -358,8 +353,6 @@ void World::reset(bool restart)
 
 void World::createRaceGUI()
 {
-    if (!GUIEngine::isNoGraphics())
-        m_race_gui = new RaceGUI();
 }
 
 //-----------------------------------------------------------------------------
@@ -591,11 +584,6 @@ void World::onGo()
 void World::terminateRace()
 {
     // In case the user opened paused dialog in network
-    if (!GUIEngine::isNoGraphics())
-    {
-        GUIEngine::ScreenKeyboard::dismiss();
-        GUIEngine::ModalDialog::dismiss();
-    }
 
     m_schedule_pause = false;
     m_schedule_unpause = false;
@@ -646,9 +634,6 @@ void World::terminateRace()
     assert(m_saved_race_gui==NULL);
     m_saved_race_gui = m_race_gui;
 
-    if (!GUIEngine::isNoGraphics())
-    {
-    }
 
     WorldStatus::terminateRace();
 }   // terminateRace

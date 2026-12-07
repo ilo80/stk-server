@@ -29,11 +29,6 @@
 #include "network/stk_ipv6.hpp"
 #include "network/stun_detection.hpp"
 #include "online/xml_request.hpp"
-#include "states_screens/main_menu_screen.hpp"
-#include "states_screens/online/networking_lobby.hpp"
-#include "states_screens/online/online_lan.hpp"
-#include "states_screens/online/online_profile_servers.hpp"
-#include "states_screens/online/online_screen.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/time.hpp"
 #include "utils/utf8/unchecked.h"
@@ -172,60 +167,6 @@ void NetworkConfig::setServerDetails(std::shared_ptr<Online::XMLRequest> r,
     r->addParameter("userid", m_cur_user_id);
     r->addParameter("token", m_cur_user_token);
 }   // setServerDetails
-
-// ----------------------------------------------------------------------------
-std::vector<GUIEngine::Screen*>
-    NetworkConfig::getResetScreens(bool lobby) const
-{
-    if (lobby)
-    {
-        if (isWAN())
-        {
-            return
-                {
-                    MainMenuScreen::getInstance(),
-                    OnlineScreen::getInstance(),
-                    OnlineProfileServers::getInstance(),
-                    NetworkingLobby::getInstance(),
-                    nullptr
-                };
-        }
-        else
-        {
-            return
-                {
-                    MainMenuScreen::getInstance(),
-                    OnlineScreen::getInstance(),
-                    OnlineLanScreen::getInstance(),
-                    NetworkingLobby::getInstance(),
-                    nullptr
-                };
-        }
-    }
-    else
-    {
-        if (isWAN())
-        {
-            return
-                {
-                    MainMenuScreen::getInstance(),
-                    OnlineScreen::getInstance(),
-                    OnlineProfileServers::getInstance(),
-                    nullptr
-                };
-        }
-        else
-        {
-            return
-                {
-                    MainMenuScreen::getInstance(),
-                    OnlineScreen::getInstance(),
-                    OnlineLanScreen::getInstance(),
-                    nullptr
-                };
-        }
-    }
-}   // getResetScreens
 
 // ----------------------------------------------------------------------------
 /** Called before (re)starting network race, must be used before adding
