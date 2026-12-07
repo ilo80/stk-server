@@ -16,16 +16,10 @@
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 
-#include "states_screens/state_manager.hpp"
 
 #include "audio/sfx_manager.hpp"
 #include "audio/music_manager.hpp"
 #include "config/stk_config.hpp"
-#include "graphics/irr_driver.hpp"
-#include "guiengine/engine.hpp"
-#include "guiengine/modaldialog.hpp"
-#include "guiengine/screen.hpp"
-#include "guiengine/screen_keyboard.hpp"
 #include "main_loop.hpp"
 #include "modes/world.hpp"
 #include "utils/log.hpp"

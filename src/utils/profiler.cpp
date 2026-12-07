@@ -19,13 +19,7 @@
 
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
-#include "graphics/glwrap.hpp"
 #include "graphics/irr_driver.hpp"
-#include "graphics/2dutils.hpp"
-#include "guiengine/event_handler.hpp"
-#include "guiengine/engine.hpp"
-#include "graphics/irr_driver.hpp"
-#include "guiengine/scalable_font.hpp"
 #include "io/file_manager.hpp"
 #include "race/race_manager.hpp"
 #include "tracks/track.hpp"

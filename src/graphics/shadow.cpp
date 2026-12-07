@@ -16,14 +16,8 @@
 //  along with this program; if not, write to the Free Software
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
-#include "graphics/shadow.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/skidding.hpp"
-#include "graphics/central_settings.hpp"
-#include "graphics/irr_driver.hpp"
-#include "graphics/material.hpp"
-#include "graphics/sp/sp_shader_manager.hpp"
-#include "graphics/sp/sp_dynamic_draw_call.hpp"
 #include "physics/btKart.hpp"
 #include "mini_glm.hpp"
 #include "utils/vec3.hpp"

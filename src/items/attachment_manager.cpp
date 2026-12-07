@@ -19,11 +19,7 @@
 #include "items/attachment_manager.hpp"
 
 #include "graphics/irr_driver.hpp"
-#include "graphics/material.hpp"
-#include "graphics/material_manager.hpp"
-#include "graphics/sp/sp_base.hpp"
 #include "guiengine/engine.hpp"
-#include "guiengine/skin.hpp"
 #include "io/file_manager.hpp"
 
 #include <IAnimatedMesh.h>

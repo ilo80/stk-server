@@ -17,11 +17,6 @@
 
 #include "graphics/sp/sp_shader.hpp"
 #include "config/user_config.hpp"
-#include "graphics/central_settings.hpp"
-#include "graphics/shader_files_manager.hpp"
-#include "graphics/sp/sp_base.hpp"
-#include "graphics/sp/sp_uniform_assigner.hpp"
-#include "guiengine/message_queue.hpp"
 #include "utils/string_utils.hpp"
 
 #include <map>

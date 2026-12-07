@@ -17,7 +17,6 @@
 
 #include "network/child_loop.hpp"
 #include "config/user_config.hpp"
-#include "guiengine/engine.hpp"
 #include "items/projectile_manager.hpp"
 #include "modes/world.hpp"
 #include "network/network_config.hpp"
@@ -27,7 +26,6 @@
 #include "network/server_config.hpp"
 #include "network/stk_host.hpp"
 #include "race/race_manager.hpp"
-#include "states_screens/state_manager.hpp"
 #include "utils/log.hpp"
 #include "utils/stk_process.hpp"
 #include "utils/time.hpp"

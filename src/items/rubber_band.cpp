@@ -18,12 +18,6 @@
 
 #include "items/rubber_band.hpp"
 
-#include "graphics/central_settings.hpp"
-#include "graphics/irr_driver.hpp"
-#include "graphics/material_manager.hpp"
-#include "graphics/sp/sp_dynamic_draw_call.hpp"
-#include "graphics/sp/sp_shader_manager.hpp"
-#include "guiengine/engine.hpp"
 #include "items/plunger.hpp"
 #include "items/projectile_manager.hpp"
 #include "karts/abstract_kart.hpp"

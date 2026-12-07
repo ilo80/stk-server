@@ -22,9 +22,6 @@
 
 #include "audio/sfx_base.hpp"
 #include "animations/ipo.hpp"
-#include "graphics/material.hpp"
-#include "graphics/material_manager.hpp"
-#include "graphics/mesh_tools.hpp"
 #include "io/xml_node.hpp"
 #include "modes/world.hpp"
 #include "physics/kart_motion_state.hpp"

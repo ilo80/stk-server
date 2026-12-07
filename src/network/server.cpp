@@ -25,7 +25,6 @@
 #include "network/crypto.hpp"
 #include "network/network_config.hpp"
 #include "network/socket_address.hpp"
-#include "states_screens/online/online_screen.hpp"
 #include "tracks/track_manager.hpp"
 #include "utils/constants.hpp"
 #include "utils/string_utils.hpp"

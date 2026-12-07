@@ -20,12 +20,7 @@
 
 #include "animations/three_d_animation.hpp"
 #include "config/stk_config.hpp"
-#include "graphics/central_settings.hpp"
 #include "graphics/irr_driver.hpp"
-#include "graphics/lod_node.hpp"
-#include "graphics/material.hpp"
-#include "graphics/material_manager.hpp"
-#include "graphics/sp/sp_mesh_buffer.hpp"
 #include "graphics/sp/sp_mesh_node.hpp"
 #include "io/file_manager.hpp"
 #include "io/xml_node.hpp"

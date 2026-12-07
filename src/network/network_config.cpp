@@ -34,7 +34,6 @@
 #include "states_screens/online/online_lan.hpp"
 #include "states_screens/online/online_profile_servers.hpp"
 #include "states_screens/online/online_screen.hpp"
-#include "states_screens/state_manager.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/time.hpp"
 #include "utils/utf8/unchecked.h"

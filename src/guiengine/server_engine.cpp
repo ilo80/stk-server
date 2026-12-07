@@ -7,7 +7,6 @@
 //  of the License, or (at your option) any later version.
 
 #include "guiengine/engine.hpp"
-#include "guiengine/widget.hpp"
 
 namespace GUIEngine
 {

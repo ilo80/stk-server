@@ -16,7 +16,6 @@
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "graphics/sp/sp_per_object_uniform.hpp"
-#include "graphics/sp/sp_uniform_assigner.hpp"
 
 #include <cassert>
 

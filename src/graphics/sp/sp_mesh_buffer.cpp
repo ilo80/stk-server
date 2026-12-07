@@ -17,12 +17,8 @@
 
 #include "graphics/sp/sp_mesh_buffer.hpp"
 #include "graphics/sp/sp_texture.hpp"
-#include "graphics/central_settings.hpp"
-#include "graphics/graphics_restrictions.hpp"
 #include "graphics/material.hpp"
-#include "graphics/sp/sp_shader.hpp"
 #include "graphics/sp/sp_shader_manager.hpp"
-#include "graphics/sp/sp_texture_manager.hpp"
 #include "race/race_manager.hpp"
 #include "mini_glm.hpp"
 #include "utils/string_utils.hpp"

@@ -17,16 +17,11 @@
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "graphics/slip_stream.hpp"
-#include "graphics/central_settings.hpp"
 #include "config/user_config.hpp"
 #include "graphics/irr_driver.hpp"
 #include "graphics/material.hpp"
 #include "graphics/material_manager.hpp"
 #include "graphics/sp/sp_dynamic_draw_call.hpp"
-#include "graphics/sp/sp_mesh.hpp"
-#include "graphics/sp/sp_mesh_node.hpp"
-#include "graphics/sp/sp_shader_manager.hpp"
-#include "graphics/sp/sp_uniform_assigner.hpp"
 #include "io/file_manager.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/controller/controller.hpp"

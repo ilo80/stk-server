@@ -16,11 +16,6 @@
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "graphics/sp/sp_dynamic_draw_call.hpp"
-#include "graphics/graphics_restrictions.hpp"
-#include "graphics/material.hpp"
-#include "graphics/sp/sp_shader.hpp"
-#include "graphics/sp/sp_texture.hpp"
-#include "graphics/sp/sp_texture_manager.hpp"
 #include "mini_glm.hpp"
 #include "utils/string_utils.hpp"
 

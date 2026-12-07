@@ -34,7 +34,6 @@
 #include "network/network_player_profile.hpp"
 #include "network/network_string.hpp"
 #include "race/history.hpp"
-#include "states_screens/race_gui_base.hpp"
 #include "utils/constants.hpp"
 #include "utils/log.hpp"
 #include "utils/string_utils.hpp"

@@ -19,12 +19,8 @@
 #include "tracks/graph.hpp"
 
 #include "config/user_config.hpp"
-#include "graphics/central_settings.hpp"
 #include "graphics/irr_driver.hpp"
 #include "graphics/render_target.hpp"
-#include "graphics/material_manager.hpp"
-#include "graphics/sp/sp_mesh.hpp"
-#include "graphics/sp/sp_mesh_buffer.hpp"
 #include "guiengine/engine.hpp"
 #include "race/race_manager.hpp"
 #include "tracks/arena_node_3d.hpp"

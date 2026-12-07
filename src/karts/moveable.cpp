@@ -22,8 +22,6 @@
 
 #include "config/stk_config.hpp"
 #include "graphics/irr_driver.hpp"
-#include "graphics/material.hpp"
-#include "graphics/material_manager.hpp"
 #include "modes/world.hpp"
 #include "network/network_config.hpp"
 #include "network/rewind_manager.hpp"

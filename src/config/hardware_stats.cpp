@@ -25,8 +25,6 @@
 
 #include "config/user_config.hpp"
 #include "config/stk_config.hpp"
-#include "graphics/central_settings.hpp"
-#include "graphics/glwrap.hpp"
 #include "graphics/irr_driver.hpp"
 #include "online/http_request.hpp"
 #include "utils/log.hpp"

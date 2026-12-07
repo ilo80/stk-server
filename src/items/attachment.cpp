@@ -27,7 +27,6 @@
 #include "graphics/explosion.hpp"
 #include "graphics/irr_driver.hpp"
 #include <ge_render_info.hpp>
-#include "guiengine/engine.hpp"
 #include "items/attachment_manager.hpp"
 #include "items/item_manager.hpp"
 #include "items/projectile_manager.hpp"

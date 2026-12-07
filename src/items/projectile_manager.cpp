@@ -18,7 +18,6 @@
 
 #include "items/projectile_manager.hpp"
 
-#include "graphics/explosion.hpp"
 #include "graphics/hit_effect.hpp"
 #include "items/bowling.hpp"
 #include "items/cake.hpp"

@@ -24,7 +24,6 @@
 #ifdef AI_DEBUG
 #  include "graphics/irr_driver.hpp"
 #endif
-#include "graphics/show_curve.hpp"
 #include "graphics/slip_stream.hpp"
 #include "items/attachment.hpp"
 #include "items/item_manager.hpp"

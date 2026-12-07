@@ -19,7 +19,6 @@
 
 #include "network/protocols/lobby_protocol.hpp"
 
-#include "guiengine/engine.hpp"
 #include "guiengine/message_queue.hpp"
 #include "guiengine/modaldialog.hpp"
 #include "guiengine/screen_keyboard.hpp"
@@ -36,8 +35,6 @@
 #include "network/race_event_manager.hpp"
 #include "race/race_manager.hpp"
 #include "states_screens/online/networking_lobby.hpp"
-#include "states_screens/race_result_gui.hpp"
-#include "states_screens/state_manager.hpp"
 #include "tracks/track_manager.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/time.hpp"

@@ -22,7 +22,6 @@
 #include "modes/world.hpp"
 #include "scriptengine/aswrappedcall.hpp"
 #include "scriptengine/script_track.hpp"
-#include "states_screens/dialogs/debug_message_dialog.hpp"
 #include "tracks/track.hpp"
 #include "tracks/track_object.hpp"
 #include "tracks/track_object_manager.hpp"

@@ -20,7 +20,6 @@
 #include <angelscript.h>
 #include "script_physics.hpp"
 #include "graphics/explosion.hpp"
-#include "graphics/hit_effect.hpp"
 #include "guiengine/engine.hpp"
 #include "items/projectile_manager.hpp"
 

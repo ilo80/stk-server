@@ -34,7 +34,6 @@ class ShowCurve;
  * \ingroup karts
  */
 
-#undef SKID_DEBUG
 
 class Skidding
 {
@@ -95,11 +94,6 @@ private:
 
     /** A read-only pointer to the kart's properties. */
     Kart *m_kart;
-
-#ifdef SKID_DEBUG
-    ShowCurve *m_predicted_curve;
-    ShowCurve *m_actual_curve;
-#endif
 
     unsigned int getSkidBonus(float *bonus_time, float *bonus_speed,
                               float *bonus_force) const;

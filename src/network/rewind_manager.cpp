@@ -18,7 +18,6 @@
 
 #include "network/rewind_manager.hpp"
 
-#include "graphics/irr_driver.hpp"
 #include "modes/soccer_world.hpp"
 #include "network/network_config.hpp"
 #include "network/network_string.hpp"

@@ -19,13 +19,7 @@
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
 #include "io/file_manager.hpp"
-#include "graphics/sp/sp_base.hpp"
-#include "graphics/sp/sp_shader.hpp"
-#include "graphics/sp/sp_shader_manager.hpp"
-#include "graphics/sp/sp_texture_manager.hpp"
-#include "graphics/central_settings.hpp"
 #include "graphics/irr_driver.hpp"
-#include "graphics/material.hpp"
 #include "utils/log.hpp"
 #include "utils/string_utils.hpp"
 

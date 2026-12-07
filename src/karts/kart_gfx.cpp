@@ -20,12 +20,6 @@
 
 #include "config/user_config.hpp"
 #include "io/file_manager.hpp"
-#include "graphics/central_settings.hpp"
-#include "graphics/irr_driver.hpp"
-#include "graphics/particle_emitter.hpp"
-#include "graphics/particle_kind.hpp"
-#include "graphics/particle_kind_manager.hpp"
-#include "guiengine/engine.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/controller/controller.hpp"
 #include "karts/kart.hpp"

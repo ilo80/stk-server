@@ -3,9 +3,7 @@
 // For conditions of distribution and use, see copyright notice in irrlicht.h
 
 #include "graphics/b3d_mesh_loader.hpp"
-#include "graphics/central_settings.hpp"
 #include "graphics/stk_tex_manager.hpp"
-#include "graphics/material.hpp"
 #include "graphics/material_manager.hpp"
 #include "graphics/mesh_tools.hpp"
 #include "graphics/sp/sp_mesh.hpp"
