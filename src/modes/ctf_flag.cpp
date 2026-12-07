@@ -109,38 +109,6 @@ void CTFFlag::update(int ticks)
 }   // update
 
 // ----------------------------------------------------------------------------
-void CTFFlag::updateFlagGraphics(irr::scene::IAnimatedMeshSceneNode* flag_node)
-{
-    if (getHolder() != -1)
-    {
-        AbstractKart* k = World::getWorld()->getKart(getHolder());
-        flag_node->setParent(k->getNode());
-        flag_node->setPosition(g_kart_flag_offset.toIrrVector());
-        flag_node->setRotation(core::vector3df(0.0f, 180.0f, 0.0f));
-        flag_node->setAnimationSpeed(fabsf(k->getSpeed()) * 3.0f + 25.0f);
-    }
-    else
-    {
-        flag_node->setParent(
-            irr_driver->getSceneManager()->getRootSceneNode());
-        Vec3 hpr;
-        flag_node->setPosition(
-            Vec3(m_flag_trans.getOrigin()).toIrrVector());
-        hpr.setHPR(m_flag_trans.getRotation());
-        flag_node->setRotation(hpr.toIrrHPR());
-        flag_node->setAnimationSpeed(25.0f);
-    }
-
-}   // updateFlagPosition
-
-// ----------------------------------------------------------------------------
-void CTFFlag::initFlagRenderInfo(irr::scene::IAnimatedMeshSceneNode* flag_node)
-{
-    m_flag_render_info = std::make_shared<GE::GERenderInfo>(0.0f, true);
-    flag_node->resetFirstRenderInfo(m_flag_render_info);
-}   // initFlagRenderInfo
-
-// ----------------------------------------------------------------------------
 void CTFFlag::dropFlagAt(const btTransform& t)
 {
     m_flag_status = OFF_BASE;

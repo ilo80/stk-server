@@ -863,40 +863,6 @@ void World::scheduleTutorial()
 }   // scheduleTutorial
 
 //-----------------------------------------------------------------------------
-/** This updates all only graphical elements. It is only called once per
- *  rendered frame, not once per time step.
- *  float dt Time since last frame.
- */
-void World::updateGraphics(float dt)
-{
-    PROFILER_PUSH_CPU_MARKER("World::update (weather)", 0x80, 0x7F, 0x00);
-    if (UserConfigParams::m_particles_effects > 1 && Weather::getInstance())
-    {
-        Weather::getInstance()->update(dt);
-    }
-    PROFILER_POP_CPU_MARKER();
-
-    // Update graphics of karts, e.g. visual suspension, skid marks
-    const int kart_amount = (int)m_karts.size();
-    for (int i = 0; i < kart_amount; ++i)
-    {
-        // Update all karts that are visible
-        if (m_karts[i]->isVisible())
-        {
-            m_karts[i]->updateGraphics(dt);
-        }
-    }
-
-    Scripting::ScriptEngine *script_engine =
-        Scripting::ScriptEngine::getInstance();
-    if (script_engine)
-        script_engine->update(dt);
-
-    ProjectileManager::get()->updateGraphics(dt);
-    Track::getCurrentTrack()->updateGraphics(dt);
-}   // updateGraphics
-
-//-----------------------------------------------------------------------------
 /** Updates the physics, all karts, the track, and projectile manager.
  *  \param ticks Number of physics time steps - should be 1.
  */

@@ -599,30 +599,6 @@ void PhysicalObject::init(const PhysicalObject::Settings& settings)
  *  float dt Time since last rame.
  */
 
-void PhysicalObject::updateGraphics(float dt)
-{
-    if (!m_is_dynamic)
-        return;
-
-    SmoothNetworkBody::updateSmoothedGraphics(m_body->getWorldTransform(),
-        m_body->getLinearVelocity(), dt);
-    Vec3 xyz = SmoothNetworkBody::getSmoothedTrans().getOrigin();
-
-    // Offset the graphical position correctly:
-    xyz += SmoothNetworkBody::getSmoothedTrans().getBasis()*m_graphical_offset;
-
-    Vec3 hpr;
-    hpr.setHPR(SmoothNetworkBody::getSmoothedTrans().getRotation());
-    // Fix missing rotation when lto is used, see #4811
-    hpr *= RAD_TO_DEGREE;
-
-    // This will only update the visual position, so it can be
-    // called in updateGraphics()
-    m_object->move(xyz.toIrrVector(), hpr.toIrrVector(),
-                   m_init_scale, /*updateRigidBody*/false,
-                   /* isAbsoluteCoord */true);
-}   // updateGraphics
-
 // ----------------------------------------------------------------------------
 /** Update, called once per physics time step.
  *  \param dt Timestep.

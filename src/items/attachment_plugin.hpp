@@ -52,7 +52,6 @@ public:
 
     virtual ~AttachmentPlugin() {}
 
-    virtual void updateGraphics(float dt) = 0;
 
     // ------------------------------------------------------------------------
     /** Updates a plugin. This is called once each time frame. If the

@@ -98,11 +98,6 @@ Swatter::~Swatter()
 }   // ~Swatter
 
 // ----------------------------------------------------------------------------
-void Swatter::updateGraphics(float dt)
-{
-}   // updateGraphics
-
-// ----------------------------------------------------------------------------
 /** Updates an armed swatter: it checks for any karts that are close enough
  *  and not invulnerable, it swats the kart.
  *  \param ticks Time step size.

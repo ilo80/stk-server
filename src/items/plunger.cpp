@@ -138,14 +138,6 @@ void Plunger::init(const XMLNode &node, scene::IMesh *plunger_model)
 }   // init
 
 // ----------------------------------------------------------------------------
-void Plunger::updateGraphics(float dt)
-{
-    Flyable::updateGraphics(dt);
-    if (m_rubber_band)
-        m_rubber_band->updateGraphics(dt);
-}   // updateGraphics
-
-// ----------------------------------------------------------------------------
 /** Updates the plunger in each frame. If this function returns true, the
  *  object will be removed by the projectile manager.
  *  \param dt Time step size.

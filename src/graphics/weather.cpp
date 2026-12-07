@@ -59,11 +59,6 @@ Weather::~Weather()
 
 // ----------------------------------------------------------------------------
 
-void Weather::update(float dt)
-{
-    // Lightning only flashes the race GUI, which the server does not have.
-}   // update
-
 // ----------------------------------------------------------------------------
 
 void Weather::playSound()

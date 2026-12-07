@@ -83,8 +83,6 @@ public:
     // ------------------------------------------------------------------------
     virtual void update(int ticks) OVERRIDE;
     // ------------------------------------------------------------------------
-    virtual void updateGraphics(float dt) OVERRIDE;
-    // ------------------------------------------------------------------------
     virtual bool hasTeam() const OVERRIDE                      { return true; }
     // ------------------------------------------------------------------------
     virtual bool isRaceOver() OVERRIDE;

@@ -57,8 +57,6 @@ public:
     virtual bool hit      (AbstractKart *kart, PhysicalObject *obj=NULL)
         OVERRIDE;
     // ------------------------------------------------------------------------
-    void         updateGraphics(float dt) OVERRIDE;
-    // ------------------------------------------------------------------------
     /** Sets the keep-alive value. Setting it to 0 will remove the plunger
      *  at the next update - which is used if the rubber band snaps.
      */

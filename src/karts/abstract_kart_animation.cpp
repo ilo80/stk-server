@@ -134,16 +134,6 @@ void AbstractKartAnimation::update(int ticks)
 }   // update
 
 // ----------------------------------------------------------------------------
-void AbstractKartAnimation::updateGraphics(float dt)
-{
-    // Reset the wheels (and any other animation played for that kart)
-    // This avoid the effect that some wheels might be way below the kart
-    // which is very obvious in the rescue animation.
-    if (m_kart)
-        m_kart->getKartModel()->resetVisualWheelPosition();
-}   // updateGraphics
-
-// ----------------------------------------------------------------------------
 /** Returns the current animation timer.
   */
 float AbstractKartAnimation::getAnimationTimer() const

@@ -36,7 +36,6 @@ public:
              Weather();
     virtual ~Weather();
 
-    void update(float dt);
     void playSound();
     
     /** Set the flag that a lightning should be shown. */

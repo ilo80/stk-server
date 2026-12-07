@@ -116,7 +116,6 @@ private:
         // --------------------------------------------------------------------
         void restoreCompleteState(const BareNetworkString& b);
     };
-    // ------------------------------------------------------------------------
 
 protected:
 
@@ -138,7 +137,6 @@ public:
     virtual      ~LinearWorld();
 
     virtual void  update(int ticks) OVERRIDE;
-    virtual void  updateGraphics(float dt) OVERRIDE;
     float         getDistanceDownTrackForKart(const int kart_id,
                                             bool account_for_checklines) const;
     void          updateTrackSectors();

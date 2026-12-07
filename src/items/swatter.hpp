@@ -97,7 +97,6 @@ public:
              Swatter(AbstractKart *kart, int16_t bomb_ticks, int ticks,
                      Attachment* attachment);
     virtual ~Swatter();
-    void     updateGraphics(float dt) OVERRIDE;
     bool     updateAndTestFinished() OVERRIDE;
 
     // ------------------------------------------------------------------------

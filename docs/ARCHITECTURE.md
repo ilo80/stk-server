@@ -76,6 +76,12 @@ the race overlay, the track minimap, resolution changes, and message dialogs
 are gone. Track scripts can still call the overlay-message functions, which
 have no effect on the server.
 
+The per-frame graphics update path is gone as well. `World::updateGraphics`
+and the chain it drove (kart models and effects, attachments, projectiles,
+items, track objects, smoothed network transforms, and weather) were never
+called on a dedicated server, including upstream ones. Simulation state only
+advances through the fixed-tick `update` functions.
+
 ## Dependency direction
 
 ```text

@@ -393,17 +393,6 @@ void Flyable::setAnimation(AbstractKartAnimation *animation)
 }   // addAnimation
 
 //-----------------------------------------------------------------------------
-/** Called once per rendered frame. It is used to only update any graphical
- *  effects.
- *  \param dt Time step size (since last call).
- */
-void Flyable::updateGraphics(float dt)
-{
-    Moveable::updateSmoothedGraphics(dt);
-    Moveable::updateGraphics();
-}   // updateGraphics
-
-//-----------------------------------------------------------------------------
 /** Updates this flyable. It calls Moveable::update. If this function returns
  *  true, the flyable will be deleted by the projectile manager.
  *  \param dt Time step size.

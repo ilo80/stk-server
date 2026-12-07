@@ -143,7 +143,6 @@ public:
                                     const Vec3 *server_xyz = NULL,
                                     const Vec3 *normal = NULL);
     void           update          (int ticks);
-    void           updateGraphics  (float dt);
     void           checkItemHit    (AbstractKart* kart);
     void           reset           ();
     virtual void   collectedItem   (ItemState *item, AbstractKart *kart);

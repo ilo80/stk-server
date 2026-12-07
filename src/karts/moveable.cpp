@@ -43,47 +43,6 @@ Moveable::~Moveable()
 }   // ~Moveable
 
 //-----------------------------------------------------------------------------
-/** Sets the mesh for this model.
- *  \param n The scene node.
- */
-void Moveable::setNode(scene::ISceneNode *n)
-{
-    m_node          = n;
-}   // setNode
-
-//-----------------------------------------------------------------------------
-void Moveable::updateSmoothedGraphics(float dt)
-{
-    Vec3 velocity;
-    if (m_body)
-        velocity = m_body->getLinearVelocity();
-    SmoothNetworkBody::updateSmoothedGraphics(m_transform, velocity, dt);
-#undef DEBUG_SMOOTHING
-#ifdef DEBUG_SMOOTHING
-    // Gnuplot compare command
-    // plot "stdout.log" u 6:8 w lp lw 2, "stdout.log" u 10:12 w lp lw 2
-    Log::verbose("Smoothing", "%s smoothed-xyz(6-8) %f %f %f "
-        "xyz(10-12) %f %f %f", getIdent().c_str(),
-        getSmoothedTrans().getOrigin().getX(),
-        getSmoothedTrans().getOrigin().getY(),
-        getSmoothedTrans().getOrigin().getZ(),
-        getXYZ().getX(), getXYZ().getY(), getXYZ().getZ());
-#endif
-}   // updateSmoothedGraphics
-
-//-----------------------------------------------------------------------------
-/** Updates the graphics model. Mainly set the graphical position to be the
- *  same as the physics position, but uses offsets to position and rotation
- *  for special gfx effects (e.g. skidding will turn the karts more).
- *  \param offset_xyz Offset to be added to the position.
- *  \param rotation Additional rotation.
- */
-void Moveable::updateGraphics(const Vec3& offset_xyz,
-                              const btQuaternion& rotation)
-{
-}   // updateGraphics
-
-//-----------------------------------------------------------------------------
 /** The reset position must be set before calling reset
  */
 void Moveable::reset()

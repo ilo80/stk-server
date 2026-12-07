@@ -258,12 +258,10 @@ public:
         assert(false); return -1; // remove compiler warning
     }   // getFinishedLapsOfKart
     // ------------------------------------------------------------------------
-    // ------------------------------------------------------------------------
 
     // Virtual functions
     // =================
     virtual void    init();
-    virtual void    updateGraphics(float dt);
     virtual void    terminateRace() OVERRIDE;
     virtual void    reset(bool restart=false) OVERRIDE;
     virtual void    pause(Phase phase) OVERRIDE;

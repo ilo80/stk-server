@@ -288,40 +288,6 @@ void LinearWorld::updateTrackSectors()
     }   // for n
 }   // updateTrackSectors
 
-//-----------------------------------------------------------------------------
-/** This updates all only graphical elements.It is only called once per
-*  rendered frame, not once per time step.
-*  float dt Time since last rame.
-*/
-void LinearWorld::updateGraphics(float dt)
-{
-    WorldWithRank::updateGraphics(dt);
-    if (m_last_lap_sfx_playing &&
-        m_last_lap_sfx->getStatus() != SFXBase::SFX_PLAYING)
-    {
-        music_manager->resetTemporaryVolume();
-        m_last_lap_sfx_playing = false;
-    }
-
-    const GUIEngine::GameState gamestate = StateManager::get()->getGameState();
-    
-    if (gamestate == GUIEngine::GAME
-       )
-    {
-        const unsigned int kart_amount = getNumKarts();
-        for (unsigned int i = 0; i<kart_amount; i++)
-        {
-            // ---------- update rank ------
-            if (!m_karts[i]->hasFinishedRace() &&
-                !m_karts[i]->isEliminated())
-            {
-                checkForWrongDirection(i, dt);
-            }
-        }   // for i <kart_amount
-    }
-
-}   // updateGraphics
-
 // ----------------------------------------------------------------------------
 /** Is called by check structures if a kart starts a new lap.
  *  \param kart_index Index of the kart.

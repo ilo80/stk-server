@@ -454,18 +454,6 @@ void TrackObject::resetEnabled()
 }   // resetEnabled
 
 // ----------------------------------------------------------------------------
-/** This updates all only graphical elements. It is only called once per
- *  rendered frame, not once per time step.
- *  float dt Time since last rame.
- */
-void TrackObject::updateGraphics(float dt)
-{
-    if (m_presentation) m_presentation->updateGraphics(dt);
-    if (m_physical_object) m_physical_object->updateGraphics(dt);
-    if (m_animator) m_animator->updateWithWorldTicks(false/*has_physics*/);
-}   // update
-
-// ----------------------------------------------------------------------------
 /** This updates once per physics time step.
  *  float dt Time since last rame.
  */

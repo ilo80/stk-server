@@ -172,8 +172,6 @@ public:
     void               instantSpeedIncreaseTo(btScalar speed);
     void               adjustSpeed(btScalar min_speed, btScalar max_speed);
     void               updateAllWheelPositions();
-    void               getVisualContactPoint(const btTransform& chassis_trans,
-                                             btVector3 *left, btVector3 *right);
         // ------------------------------------------------------------------------
     /** Returns true if both rear visual wheels touch the ground. */
     bool visualWheelsTouchGround() const

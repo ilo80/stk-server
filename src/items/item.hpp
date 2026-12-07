@@ -157,12 +157,6 @@ public:
     virtual ~ItemState() {}
          
     // -----------------------------------------------------------------------
-    /** Dummy implementation, causing an abort if it should be called to
-     *  catch any errors early. */
-    virtual void updateGraphics(float dt)
-    {
-        Log::fatal("ItemState", "updateGraphics() called for ItemState.");
-    }   // updateGraphics
 
     // -----------------------------------------------------------------------
     virtual bool hitKart(const Vec3 &xyz,
@@ -369,7 +363,6 @@ public:
                        scene::IMesh* mesh, scene::IMesh* lowres_mesh,
                        const std::string& icon, const AbstractKart *owner);
     virtual       ~Item ();
-    virtual void  updateGraphics(float dt) OVERRIDE;
     virtual void  reset() OVERRIDE;
 
     //-------------------------------------------------------------------------

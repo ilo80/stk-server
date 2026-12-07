@@ -148,8 +148,6 @@ public:
                               const video::SColor &fill_color,
                               bool invert_x_z);
     // ------------------------------------------------------------------------
-    void mapPoint2MiniMap(const Vec3 &xyz, Vec3 *out) const;
-    // ------------------------------------------------------------------------
     Quad* getQuad(unsigned int i) const
     {
         assert(i < m_all_nodes.size());

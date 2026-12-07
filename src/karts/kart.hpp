@@ -265,11 +265,9 @@ protected:
 
     void          updatePhysics(int ticks);
     void          handleMaterialSFX();
-    void          handleMaterialGFX(float dt);
     void          updateFlying();
     void          updateSliding();
     void          updateEnginePowerAndBrakes(int ticks);
-    void          updateEngineSFX(float dt);
     void          updateSpeed();
     void          updateNitro(int ticks);
     float         applyAirFriction (float engine_power);
@@ -286,7 +284,6 @@ public:
     virtual       ~Kart();
     virtual void   init(RaceManager::KartType type) OVERRIDE;
     virtual void   kartIsInRestNow() OVERRIDE;
-    virtual void   updateGraphics(float dt) OVERRIDE;
     virtual void   createPhysics    ();
     virtual bool   isInRest         () const OVERRIDE;
     virtual void   applyEngineForce (float force);

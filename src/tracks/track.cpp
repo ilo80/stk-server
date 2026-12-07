@@ -1521,23 +1521,6 @@ void Track::handleAnimatedTextures(scene::ISceneNode *node, const XMLNode &xml)
 }   // handleAnimatedTextures
 
 // ----------------------------------------------------------------------------
-/** This updates all only graphical elements. It is only called once per
- *  rendered frame, not once per time step.
- *  float dt Time since last rame.
- */
-void Track::updateGraphics(float dt)
-{
-    m_track_object_manager->updateGraphics(dt);
-
-    for (unsigned int i = 0; i<m_animated_textures.size(); i++)
-    {
-        m_animated_textures[i]->update(dt);
-    }
-    m_item_manager->updateGraphics(dt);
-
-}   // updateGraphics
-
-// ----------------------------------------------------------------------------
 /** Update, called once per physics time step.
  *  \param dt Timestep.
  */
@@ -2520,13 +2503,6 @@ std::vector< std::vector<float> > Track::buildHeightMap()
     return out;
 }   // buildHeightMap
 
-// ----------------------------------------------------------------------------
-/** Returns the rotation of the sun. */
-const core::vector3df& Track::getSunRotation()
-{
-    return m_sun->getRotation();
-}
-
 //-----------------------------------------------------------------------------
 bool Track::isOnGround(const Vec3& xyz, const Vec3& down, Vec3* hit_point,
                        Vec3* normal, bool print_warning)
@@ -2734,12 +2710,6 @@ void Track::cleanChildTrack()
     delete child_track;
     m_current_track[PT_CHILD] = NULL;
 }   // cleanChildTrack
-
-//-----------------------------------------------------------------------------
-video::IImage* Track::getSkyTexture(std::string path) const
-{
-    return NULL;
-}   // getSkyTexture
 
 //-----------------------------------------------------------------------------
 scene::IMesh* Track::getClonedMesh(const std::string& filename) const

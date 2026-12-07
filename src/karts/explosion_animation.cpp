@@ -273,20 +273,6 @@ void ExplosionAnimation::update(int ticks)
 }   // update
 
 // ----------------------------------------------------------------------------
-void ExplosionAnimation::updateGraphics(float dt)
-{
-    if (m_kart->getStarsEffect() && !m_kart->getStarsEffect()->isEnabled())
-    {
-        // Set graphical effects for invulnerable time in updateGraphics
-        // to avoid issue with rewind
-        float t =
-            m_kart->getKartProperties()->getExplosionInvulnerabilityTime();
-        m_kart->showStarEffect(t);
-    }
-    AbstractKartAnimation::updateGraphics(dt);
-}   // updateGraphics
-
-// ----------------------------------------------------------------------------
 bool ExplosionAnimation::hasResetAlready() const
 {
     return m_reset_ticks != -1 &&
