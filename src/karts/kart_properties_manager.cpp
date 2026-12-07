@@ -24,9 +24,6 @@
 #include "config/player_profile.hpp"
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
-#include "graphics/irr_driver.hpp"
-#include "graphics/material_manager.hpp"
-#include "guiengine/engine.hpp"
 #include "io/file_manager.hpp"
 #include "karts/kart_properties.hpp"
 #include "karts/xml_characteristic.hpp"
@@ -39,13 +36,6 @@
 #include <stdio.h>
 #include <stdexcept>
 #include <iostream>
-
-#ifndef SERVER_ONLY
-#include <ge_main.hpp>
-#include <ge_vulkan_driver.hpp>
-#include "graphics/stk_tex_manager.hpp"
-#include "utils/stk_process.hpp"
-#endif
 
 KartPropertiesManager *kart_properties_manager=0;
 
@@ -196,7 +186,7 @@ void KartPropertiesManager::removeKart(const std::string &ident)
 //-----------------------------------------------------------------------------
 /** Loads all kart properties and models.
  */
-void KartPropertiesManager::loadAllKarts(bool loading_icon)
+void KartPropertiesManager::loadAllKarts()
 {
     m_all_kart_dirs.clear();
     std::vector<std::string>::const_iterator dir;
@@ -215,19 +205,10 @@ void KartPropertiesManager::loadAllKarts(bool loading_icon)
         // --------------------------------------------
         std::set<std::string> result;
         file_manager->listFiles(result, *dir);
-        GUIEngine::reserveLoadingIcons(result.size());
         for(std::set<std::string>::const_iterator subdir=result.begin();
             subdir!=result.end(); subdir++)
         {
-            const bool loaded = loadKart(*dir+*subdir);
-
-            if (loaded && loading_icon)
-            {
-                GUIEngine::addLoadingIcon(irr_driver->getTexture(
-                    m_karts_properties[m_karts_properties.size()-1]
-                            .getAbsoluteIconFile()              )
-                                          );
-            }
+            loadKart(*dir+*subdir);
         }   // for all files in the currently handled directory
     }   // for i
 }   // loadAllKarts
@@ -724,78 +705,6 @@ void KartPropertiesManager::onDemandLoadKartTextures(
                                         const std::set<std::string>& kart_list,
                                                             bool unload_unused)
 {
-#ifndef SERVER_ONLY
-    if (STKProcess::getType() != PT_MAIN || kart_list.empty())
-        return;
-
-    GE::GEVulkanDriver* gevd = GE::getVKDriver();
-    if (!gevd)
-        return;
-    gevd->waitIdle();
-    gevd->setDisableWaitIdle(true);
-
-    std::set<std::string> karts_folder;
-    for (auto& dir : m_kart_search_path)
-    {
-        std::string kart_dir = file_manager->getFileSystem()
-            ->getAbsolutePath(dir.c_str()).c_str();
-        karts_folder.insert(StringUtils::getPath(kart_dir));
-    }
-
-    std::set<std::string> ingame_karts_folder;
-    for (auto& kart : kart_list)
-    {
-        const KartProperties* kp = getKart(kart);
-        if (!kp)
-            continue;
-        std::string kart_dir = file_manager->getFileSystem()
-            ->getAbsolutePath(kp->getKartDir().c_str()).c_str();
-        ingame_karts_folder.insert(StringUtils::getPath(kart_dir));
-    }
-
-    bool unloaded_unused = false;
-    for (auto tex : STKTexManager::getInstance()->getAllTextures())
-    {
-        if (!tex.second || !tex.second->useOnDemandLoad())
-            continue;
-        std::string full_path = tex.second->getFullPath().c_str();
-        bool is_kart_texture = false;
-        bool in_use = false;
-        for (auto& dir : karts_folder)
-        {
-            if (StringUtils::startsWith(full_path, dir))
-            {
-                is_kart_texture = true;
-                break;
-            }
-        }
-        if (is_kart_texture)
-        {
-            for (auto& dir : ingame_karts_folder)
-            {
-                if (StringUtils::startsWith(full_path, dir) &&
-                    material_manager->getMaterialFor(tex.second))
-                {
-                    in_use = true;
-                    break;
-                }
-            }
-        }
-        // This will load the ondemand kart textures now or unload the unused
-        // kart textures
-        if (in_use)
-            tex.second->getTextureHandler();
-        else if (unload_unused)
-        {
-            unloaded_unused = true;
-            tex.second->reload();
-        }
-    }
-
-    gevd->setDisableWaitIdle(false);
-    if (unloaded_unused)
-        gevd->handleDeletedTextures();
-#endif
 }   // onDemandLoadKartTextures
 
 

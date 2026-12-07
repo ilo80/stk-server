@@ -19,10 +19,6 @@
 #include "network/network_config.hpp"
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
-#ifndef SERVER_ONLY
-#include "input/device_manager.hpp"
-#include "input/input_manager.hpp"
-#endif
 #include "modes/world.hpp"
 #include "network/network.hpp"
 #include "network/network_string.hpp"
@@ -33,12 +29,6 @@
 #include "network/stk_ipv6.hpp"
 #include "network/stun_detection.hpp"
 #include "online/xml_request.hpp"
-#include "states_screens/main_menu_screen.hpp"
-#include "states_screens/online/networking_lobby.hpp"
-#include "states_screens/online/online_lan.hpp"
-#include "states_screens/online/online_profile_servers.hpp"
-#include "states_screens/online/online_screen.hpp"
-#include "states_screens/state_manager.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/time.hpp"
 #include "utils/utf8/unchecked.h"
@@ -55,39 +45,12 @@
 #  pragma comment(lib, "dnsapi.lib")
 #endif
 #else
-#ifndef __SWITCH__
 #  include <arpa/nameser.h>
 #  include <arpa/nameser_compat.h>
-#endif
 #  include <netdb.h>
 #  include <netinet/in.h>
-#ifndef __SWITCH__
 #  include <resolv.h>
 #endif
-#endif
-#endif
-
-#ifdef ANDROID
-#include <jni.h>
-#include "SDL_system.h"
-
-std::vector<std::pair<std::string, int> >* g_list = NULL;
-extern "C" JNIEXPORT void JNICALL addDNSSrvRecords(JNIEnv* env, jclass cls, jstring name, jint weight)
-{
-    if (!g_list || name == NULL)
-        return;
-    const uint16_t* utf16_text =
-        (const uint16_t*)env->GetStringChars(name, NULL);
-    if (utf16_text == NULL)
-        return;
-    const size_t str_len = env->GetStringLength(name);
-    std::string tmp;
-    utf8::unchecked::utf16to8(
-        utf16_text, utf16_text + str_len, std::back_inserter(tmp));
-    g_list->emplace_back(tmp, weight);
-    env->ReleaseStringChars(name, utf16_text);
-}
-
 #endif
 
 NetworkConfig *NetworkConfig::m_network_config[PT_COUNT];
@@ -206,60 +169,6 @@ void NetworkConfig::setServerDetails(std::shared_ptr<Online::XMLRequest> r,
 }   // setServerDetails
 
 // ----------------------------------------------------------------------------
-std::vector<GUIEngine::Screen*>
-    NetworkConfig::getResetScreens(bool lobby) const
-{
-    if (lobby)
-    {
-        if (isWAN())
-        {
-            return
-                {
-                    MainMenuScreen::getInstance(),
-                    OnlineScreen::getInstance(),
-                    OnlineProfileServers::getInstance(),
-                    NetworkingLobby::getInstance(),
-                    nullptr
-                };
-        }
-        else
-        {
-            return
-                {
-                    MainMenuScreen::getInstance(),
-                    OnlineScreen::getInstance(),
-                    OnlineLanScreen::getInstance(),
-                    NetworkingLobby::getInstance(),
-                    nullptr
-                };
-        }
-    }
-    else
-    {
-        if (isWAN())
-        {
-            return
-                {
-                    MainMenuScreen::getInstance(),
-                    OnlineScreen::getInstance(),
-                    OnlineProfileServers::getInstance(),
-                    nullptr
-                };
-        }
-        else
-        {
-            return
-                {
-                    MainMenuScreen::getInstance(),
-                    OnlineScreen::getInstance(),
-                    OnlineLanScreen::getInstance(),
-                    nullptr
-                };
-        }
-    }
-}   // getResetScreens
-
-// ----------------------------------------------------------------------------
 /** Called before (re)starting network race, must be used before adding
  *  split screen players. */
 void NetworkConfig::clearActivePlayersForClient() const
@@ -267,15 +176,6 @@ void NetworkConfig::clearActivePlayersForClient() const
     if (!isClient())
         return;
     StateManager::get()->resetActivePlayers();
-#ifndef SERVER_ONLY
-    if (input_manager)
-    {
-        input_manager->getDeviceManager()->setAssignMode(NO_ASSIGN);
-        input_manager->getDeviceManager()->setSinglePlayer(NULL);
-        input_manager->setMasterPlayerOnly(false);
-        input_manager->getDeviceManager()->clearLatestUsedDevice();
-    }
-#endif
 }   // clearActivePlayersForClient
 
 // ----------------------------------------------------------------------------
@@ -517,64 +417,6 @@ void NetworkConfig::fillStunList(std::vector<std::pair<std::string, int> >* l,
         DnsRecordListFree(dns_record, DnsFreeRecordListDeep);
     }
 
-#elif defined(ANDROID)
-    JNIEnv* env = (JNIEnv*)SDL_AndroidGetJNIEnv();
-    if (env == NULL)
-    {
-        Log::error("NetworkConfig",
-            "getDNSSrvRecords unable to SDL_AndroidGetJNIEnv.");
-        return;
-    }
-
-    jobject native_activity = (jobject)SDL_AndroidGetActivity();
-    if (native_activity == NULL)
-    {
-        Log::error("NetworkConfig",
-            "getDNSSrvRecords unable to SDL_AndroidGetActivity.");
-        return;
-    }
-
-    jclass class_native_activity = env->GetObjectClass(native_activity);
-    if (class_native_activity == NULL)
-    {
-        Log::error("NetworkConfig",
-            "getDNSSrvRecords unable to find object class.");
-        env->DeleteLocalRef(native_activity);
-        return;
-    }
-
-    jmethodID method_id = env->GetMethodID(class_native_activity,
-        "getDNSSrvRecords", "(Ljava/lang/String;)V");
-
-    if (method_id == NULL)
-    {
-        Log::error("NetworkConfig",
-            "getDNSSrvRecords unable to find method id.");
-        env->DeleteLocalRef(class_native_activity);
-        env->DeleteLocalRef(native_activity);
-        return;
-    }
-
-    std::vector<uint16_t> jstr_data;
-    utf8::unchecked::utf8to16(
-        dns.c_str(), dns.c_str() + dns.size(), std::back_inserter(jstr_data));
-    jstring text =
-        env->NewString((const jchar*)jstr_data.data(), jstr_data.size());
-    if (text == NULL)
-    {
-        Log::error("NetworkConfig",
-            "Failed to create text for domain name.");
-        env->DeleteLocalRef(class_native_activity);
-        env->DeleteLocalRef(native_activity);
-        return;
-    }
-
-    g_list = l;
-    env->CallVoidMethod(native_activity, method_id, text);
-    env->DeleteLocalRef(text);
-    env->DeleteLocalRef(class_native_activity);
-    env->DeleteLocalRef(native_activity);
-    g_list = NULL;
 #elif defined(DNS_C)
     int err = 0;
     struct dns_socket* so = NULL;

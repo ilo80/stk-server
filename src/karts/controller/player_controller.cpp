@@ -34,7 +34,6 @@
 #include "network/network_player_profile.hpp"
 #include "network/network_string.hpp"
 #include "race/history.hpp"
-#include "states_screens/race_gui_base.hpp"
 #include "utils/constants.hpp"
 #include "utils/log.hpp"
 #include "utils/string_utils.hpp"
@@ -406,11 +405,7 @@ core::stringw PlayerController::getName(bool include_handicap_string) const
         name = rki.getPlayerName();
         if (include_handicap_string && rki.getHandicap() == HANDICAP_MEDIUM)
         {
-#ifdef SERVER_ONLY
             name += L" (handicapped)";
-#else
-            name = _("%s (handicapped)", name);
-#endif
         }
     }
     return name;

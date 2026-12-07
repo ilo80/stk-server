@@ -35,11 +35,6 @@
 #include "main_loop.hpp"
 #include "modes/capture_the_flag.hpp"
 #include "modes/cutscene_world.hpp"
-#ifndef SERVER_ONLY
-#include "modes/demo_world.hpp"
-#include "modes/profile_world.hpp"
-#include "modes/tutorial_world.hpp"
-#endif
 #include "modes/easter_egg_hunt.hpp"
 #include "modes/follow_the_leader.hpp"
 #include "modes/free_for_all.hpp"
@@ -53,12 +48,6 @@
 #include "network/network_config.hpp"
 #include "network/network_string.hpp"
 #include "scriptengine/property_animator.hpp"
-#include "states_screens/grand_prix_cutscene.hpp"
-#include "states_screens/grand_prix_lose.hpp"
-#include "states_screens/grand_prix_win.hpp"
-#include "states_screens/kart_selection.hpp"
-#include "states_screens/main_menu_screen.hpp"
-#include "states_screens/state_manager.hpp"
 #include "tracks/track_manager.hpp"
 #include "utils/profiler.hpp"
 #include "utils/ptr_vector.hpp"
@@ -67,22 +56,6 @@
 #include "utils/translation.hpp"
 
 #include <IrrlichtDevice.h>
-
-#ifdef __SWITCH__
-extern "C" {
-  #define u64 uint64_t
-  #define u32 uint32_t
-  #define s64 int64_t
-  #define s32 int32_t
-  #define Event libnx_Event
-  #include <switch/services/applet.h>
-  #undef Event
-  #undef u64
-  #undef u32
-  #undef s64
-  #undef s32
-}
-#endif
 
 //=============================================================================================
 RaceManager* g_race_manager[PT_COUNT];
@@ -529,10 +502,6 @@ void RaceManager::startNew(bool from_overworld)
  */
 void RaceManager::startNextRace()
 {
-#ifdef __SWITCH__
-    // Throttles GPU while boosting CPU
-    appletSetCpuBoostMode(ApmCpuBoostMode_FastLoad);
-#endif
     ProcessType type = STKProcess::getType();
     main_loop->renderGUI(0);
     // Uncomment to debug audio leaks
@@ -629,13 +598,6 @@ void RaceManager::startNextRace()
     // variable world. Admittedly a bit ugly, but simplifies
     // handling of objects which get created in the constructor
     // and need world to be defined.
-#ifndef SERVER_ONLY
-    if(DemoWorld::isDemoMode())
-        World::setWorld(new DemoWorld());
-    else if(ProfileWorld::isProfileMode())
-        World::setWorld(new ProfileWorld());
-    else
-#endif
     if(m_minor_mode==MINOR_MODE_FOLLOW_LEADER)
         World::setWorld(new FollowTheLeaderRace());
     else if(m_minor_mode==MINOR_MODE_NORMAL_RACE ||
@@ -647,10 +609,6 @@ void RaceManager::startNextRace()
         if (m_major_mode == MAJOR_MODE_GRAND_PRIX)
             RaceManager::get()->setTimeTarget(m_gp_time_target);
     }
-#ifndef SERVER_ONLY
-    else if(m_minor_mode==MINOR_MODE_TUTORIAL)
-        World::setWorld(new TutorialWorld());
-#endif
     else if (isBattleMode())
     {
         if (m_minor_mode == MINOR_MODE_3_STRIKES)
@@ -662,12 +620,6 @@ void RaceManager::startNextRace()
     }
     else if(m_minor_mode==MINOR_MODE_SOCCER)
         World::setWorld(new SoccerWorld());
-#ifndef SERVER_ONLY
-    else if(m_minor_mode==MINOR_MODE_OVERWORLD)
-        World::setWorld(new OverWorld());
-    else if(m_minor_mode==MINOR_MODE_CUTSCENE)
-        World::setWorld(new CutsceneWorld());
-#endif
     else if(m_minor_mode==MINOR_MODE_EASTER_EGG)
         World::setWorld(new EasterEggHunt());
     else
@@ -722,9 +674,6 @@ void RaceManager::startNextRace()
         m_kart_status[i].m_last_time  = 0;
     }
     main_loop->renderGUI(8200);
-#ifdef __SWITCH__
-    appletSetCpuBoostMode(ApmCpuBoostMode_Normal);
-#endif
 
 }   // startNextRace
 
@@ -910,115 +859,6 @@ void RaceManager::exitRace(bool delete_world)
     // were finished, and not when a race is aborted.
     MessageQueue::discardStatic();
     ProcessType type = STKProcess::getType();
-
-#ifndef SERVER_ONLY
-    if ( m_major_mode==MAJOR_MODE_GRAND_PRIX &&
-         m_track_number==(int)m_tracks.size()   )
-    {
-        PlayerManager::getCurrentPlayer()->grandPrixFinished();
-        if (m_major_mode == MAJOR_MODE_GRAND_PRIX &&
-            !NetworkConfig::get()->isNetworking())
-        {
-            if(m_saved_gp != NULL)
-                m_saved_gp->remove();
-        }
-        StateManager::get()->resetAndGoToScreen( MainMenuScreen::getInstance() );
-
-        bool some_human_player_well_ranked = false;
-        bool some_human_player_won = false;
-        const unsigned int kart_status_count = (unsigned int)m_kart_status.size();
-
-        const int loserThreshold = 3;
-
-        std::pair<std::string, float> winners[3];
-        // because we don't care about AIs that lost
-        std::vector<std::pair<std::string, float> > humanLosers;
-        for (unsigned int i=0; i < kart_status_count; ++i)
-        {
-            if(UserConfigParams::logMisc())
-            {
-                Log::info("RaceManager", "%s has GP final rank %d",
-                    m_kart_status[i].m_ident.c_str(), m_kart_status[i].m_gp_rank);
-            }
-
-            const int rank = m_kart_status[i].m_gp_rank;
-            if (rank >= 0 && rank < loserThreshold)
-            {
-                winners[rank].first = m_kart_status[i].m_ident;
-                winners[rank].second = m_kart_status[i].m_color;
-                if (m_kart_status[i].m_kart_type == KT_PLAYER ||
-                    m_kart_status[i].m_kart_type == KT_NETWORK_PLAYER)
-                {
-                    some_human_player_well_ranked = true;
-                    if (rank == 0)
-                        some_human_player_won = true;
-                }
-            }
-            else if (rank >= loserThreshold)
-            {
-                if (m_kart_status[i].m_kart_type == KT_PLAYER ||
-                    m_kart_status[i].m_kart_type == KT_NETWORK_PLAYER)
-                {
-                    humanLosers.emplace_back(m_kart_status[i].m_ident, m_kart_status[i].m_color);
-                }
-            }
-        }
-
-        if (delete_world)
-        {
-            if (type == PT_MAIN)
-                PropertyAnimator::get()->clear();
-            World::deleteWorld();
-        }
-        delete_world = false;
-
-        StateManager::get()->enterGameState();
-        setMinorMode(RaceManager::MINOR_MODE_CUTSCENE);
-        int num_gp_karts = m_num_karts;
-        setNumKarts(0);
-        setNumPlayers(0);
-
-        std::set<std::string> used_karts;
-        if (some_human_player_well_ranked)
-        {
-            startSingleRace("gpwin", 999,
-                                  raceWasStartedFromOverworld());
-            GrandPrixWin* scene = GrandPrixWin::getInstance();
-            scene->push();
-            scene->setNumGPKarts(num_gp_karts); // This must be set before we set karts
-            scene->setKarts(winners);
-            scene->setPlayerWon(some_human_player_won);
-            std::set<std::string> karts;
-            for (auto& kart : winners)
-                used_karts.insert(kart.first);
-        }
-        else
-        {
-            startSingleRace("gplose", 999,
-                                  raceWasStartedFromOverworld());
-            GrandPrixLose* scene = GrandPrixLose::getInstance();
-            scene->push();
-
-            if (humanLosers.size() >= 1)
-            {
-                scene->setKarts(humanLosers);
-                for (auto& kart : humanLosers)
-                    used_karts.insert(kart.first);
-            }
-            else
-            {
-                Log::error("RaceManager", "There are no winners and no losers."
-                           "This should have never happened\n");
-                std::vector<std::pair<std::string, float> > karts;
-                karts.emplace_back(UserConfigParams::m_default_kart, 0.0f);
-                used_karts.insert(UserConfigParams::m_default_kart);
-                scene->setKarts(karts);
-            }
-        }
-
-        kart_properties_manager->onDemandLoadKartTextures(used_karts);
-    }
-#endif
 
     if (delete_world)
     {

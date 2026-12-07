@@ -22,18 +22,12 @@
 #include "config/player_manager.hpp"
 #include "config/user_config.hpp"
 #include "guiengine/message_queue.hpp"
-#include "guiengine/screen.hpp"
 #include "io/xml_node.hpp"
 #include "network/network_config.hpp"
 #include "online/online_profile.hpp"
 #include "online/profile_manager.hpp"
 #include "online/request_manager.hpp"
 #include "online/xml_request.hpp"
-#include "states_screens/main_menu_screen.hpp"
-#include "states_screens/online/online_profile_friends.hpp"
-#include "states_screens/options/user_screen.hpp"
-#include "states_screens/dialogs/change_password_dialog.hpp"
-#include "states_screens/dialogs/user_info_dialog.hpp"
 #include "utils/log.hpp"
 #include "utils/translation.hpp"
 
@@ -160,9 +154,6 @@ namespace Online
     void PrivateRequest::SignInRequest::callback()
     {
         PlayerManager::getCurrentPlayer()->signIn(isSuccess(), getXMLData());
-#ifndef SERVER_ONLY
-        GUIEngine::Screen *screen = GUIEngine::getCurrentScreen();
-#endif
 
         // If the login is successful, reset any saved session of other
         // local players using the same online account (which are now invalid)
@@ -182,38 +173,6 @@ namespace Online
         }
 
         // Test if failure while showing user login screen
-#ifndef SERVER_ONLY // No GUI files in server builds
-        BaseUserScreen *login = dynamic_cast<BaseUserScreen*>(screen);
-        if (login)
-        {
-            if(isSuccess())
-                login->loginSuccessful();
-            else
-                login->loginError(getLocalizedInfo(), !hadDownloadError());
-        }   // if dialog
-
-        // Check if failure happened during automatic (saved) signin.
-        else if (!isSuccess())
-        {
-            if (GUIEngine::getCurrentScreen() != MainMenuScreen::getInstance() ||
-                GUIEngine::ModalDialog::isADialogActive())
-            {
-                // User has already opened another menu, so use message queue
-                // to inform user that login failed.
-                // Same thing if a dialog is active, can't navigate to other
-                // screen when a dialog is active
-                MessageQueue::add(MessageQueue::MT_ERROR, getLocalizedInfo());
-                return;
-            }
-
-            // User still at main menu screen, push user screen. Note that
-            // this function is called from the main thread, so we can
-            // push screens without synchronisations.
-            UserScreen::getInstance()->push();
-            UserScreen::getInstance()->loginError(getLocalizedInfo(),
-                !hadDownloadError());
-        }
-#endif
     }   // SignInRequest::callback
 
     // ------------------------------------------------------------------------
@@ -359,10 +318,6 @@ namespace Online
     void OnlinePlayerProfile::signOut(bool success, const XMLNode *input,
                                       const irr::core::stringw &info)
     {
-#ifndef SERVER_ONLY // No GUI files in server builds
-        GUIEngine::Screen *screen = GUIEngine::getCurrentScreen();
-        BaseUserScreen *user_screen = dynamic_cast<BaseUserScreen*>(screen);
-#endif
 
         // We can't do much of error handling here, no screen waits for
         // a logout to finish, so we can only log the message to screen,
@@ -373,15 +328,6 @@ namespace Online
                       "There were some connection issues while logging out. "
                       "Report a bug if this caused issues.");
             Log::warn("OnlinePlayerProfile::signOut", core::stringc(info.c_str()).c_str());
-#ifndef SERVER_ONLY // No GUI files in server builds
-            if (user_screen)
-                user_screen->logoutError(info);
-        }
-        else
-        {
-            if (user_screen)
-                user_screen->logoutSuccessful();
-#endif
         }
 
         ProfileManager::get()->clearPersistent();
@@ -518,9 +464,6 @@ namespace Online
                 }
                 else if (went_offline)
                 {
-#ifndef SERVER_ONLY
-                    OnlineProfileFriends::getInstance()->refreshFriendsList();
-#endif
                 }
             }
 
@@ -603,9 +546,6 @@ namespace Online
             }
 
             MessageQueue::add(MessageQueue::MT_FRIEND, message);
-#ifndef SERVER_ONLY
-            OnlineProfileFriends::getInstance()->refreshFriendsList();
-#endif
             PlayerManager::getCurrentPlayer()->getProfile()
                 ->unsetHasFetchedFriends();
         }

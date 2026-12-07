@@ -21,10 +21,6 @@
 #include "io/file_manager.hpp"
 
 #include "config/user_config.hpp"
-#include "graphics/irr_driver.hpp"
-#include "graphics/material_manager.hpp"
-#include "guiengine/engine.hpp"
-#include "guiengine/skin.hpp"
 #include "karts/kart_properties_manager.hpp"
 #include "tracks/track_manager.hpp"
 #include "utils/command_line.hpp"
@@ -32,10 +28,6 @@
 #include "utils/log.hpp"
 #include "utils/mem_utils.hpp"
 #include "utils/string_utils.hpp"
-
-#ifdef ANDROID
-#include "io/assets_android.hpp"
-#endif
 
 #ifdef __HAIKU__
 #include <Path.h>
@@ -104,20 +96,13 @@ bool macSetBundlePathIfRelevant(std::string& data_dir)
 
     // IOS version of stk store data folder directly inside supertuxkart.app
     std::string contents = std::string(path) + "/";
-#ifndef IOS_STK
     contents += std::string("Contents");
-#endif
     if(contents.find(".app") != std::string::npos)
     {
-#ifdef IOS_STK
-        data_dir = contents;
-        return true;
-#else
         Log::debug("[FileManager]", "yes");
         // executable is inside an app bundle, use app bundle-relative paths
         data_dir = contents + std::string("/Resources/");
         return true;
-#endif
     }
     else
     {
@@ -154,11 +139,6 @@ FileManager::FileManager()
 
     m_file_system = irr::io::createFileSystem();
 
-#ifdef ANDROID
-    AssetsAndroid android_assets(this);
-    android_assets.init();
-#endif
-
     std::string exe_path;
 
     // Search for the root directory
@@ -179,12 +159,6 @@ FileManager::FileManager()
         root_dir = std::string(getenv("SUPERTUXKART_DATADIR"))+"/data/" ;
 #ifdef __APPLE__
     else if( macSetBundlePathIfRelevant( root_dir ) ) { root_dir = root_dir + "data/"; }
-#endif
-#ifdef __SWITCH__
-    else if(fileExists("sdmc:/stk-data/", version))
-        root_dir = "sdmc:/stk-data/";
-    else if(fileExists("romfs:/data/", version))
-        root_dir = "romfs:/data/";
 #endif
     else if(fileExists("./data/", version))
         root_dir = "./data/" ;
@@ -226,17 +200,6 @@ FileManager::FileManager()
     addRootDirs(root_dir);
 
     std::string assets_dir;
-#ifdef MOBILE_STK
-    m_stk_assets_download_dir = getenv("HOME");
-#ifdef IOS_STK
-    m_stk_assets_download_dir += "/Library/Application Support/SuperTuxKart/stk-assets/";
-#elif defined (ANDROID)
-    m_stk_assets_download_dir += "/stk-assets/";
-#else
-#error You must set m_stk_assets_download_dir to appropriate place for your platform
-#endif
-
-#else
     if (getenv("SUPERTUXKART_ASSETS_DIR") != NULL)
     {
         assets_dir = std::string(getenv("SUPERTUXKART_ASSETS_DIR"));
@@ -254,7 +217,6 @@ FileManager::FileManager()
         //is this needed?
         assets_dir = std::string(getenv("SUPERTUXKART_ROOT_PATH"));
     }
-#endif
     if (!assets_dir.empty() && assets_dir != root_dir)
     {
         addRootDirs(assets_dir);
@@ -262,16 +224,13 @@ FileManager::FileManager()
 
     checkAndCreateConfigDir();
     checkAndCreateAddonsDir();
-    checkAndCreateScreenshotDir();
-    checkAndCreateReplayDir();
-    checkAndCreateCachedTexturesDir();
     checkAndCreateGPDir();
 
     redirectOutput();
 }   // FileManager
 
 // ----------------------------------------------------------------------------
-/** Reset subdirectories to initial state, for example after download assets
+/** Sets the default name of every asset subdirectory.
  */
 void FileManager::resetSubdir()
 {
@@ -280,20 +239,13 @@ void FileManager::resetSubdir()
     m_subdir_name[CHALLENGE  ] = "challenges";
     m_subdir_name[GFX        ] = "gfx";
     m_subdir_name[GRANDPRIX  ] = "grandprix";
-    m_subdir_name[GUI_ICON   ] = "gui/icons";
-    m_subdir_name[GUI_SCREEN ] = "gui/screens";
-    m_subdir_name[GUI_DIALOG ] = "gui/dialogs";
     m_subdir_name[LIBRARY    ] = "library";
     m_subdir_name[MODEL      ] = "models";
     m_subdir_name[MUSIC      ] = "music";
-    m_subdir_name[REPLAY     ] = "replay";
     m_subdir_name[SCRIPT     ] = "tracks";
     m_subdir_name[SFX        ] = "sfx";
-    m_subdir_name[SKIN       ] = "skins";
     m_subdir_name[SHADER     ] = "shaders";
     m_subdir_name[TEXTURE    ] = "textures";
-    m_subdir_name[TTF        ] = "ttf";
-    m_subdir_name[TRANSLATION] = "po";
 }   // resetSubdir
 
 // ----------------------------------------------------------------------------
@@ -311,8 +263,6 @@ void FileManager::discoverPaths()
               m_user_config_dir.c_str());
     Log::info("[FileManager]", "Addons files will be stored in '%s'.",
                m_addons_dir.c_str());
-    Log::info("[FileManager]", "Screenshots will be stored in '%s'.",
-               m_screenshot_dir.c_str());
     Log::info("[FileManager]", "User-defined grand prix will be stored in '%s'.",
                m_gp_dir.c_str());
 
@@ -353,7 +303,15 @@ void FileManager::discoverPaths()
     bool was_error = false;
     for(unsigned int i=ASSET_MIN; i<=ASSET_MAX; i++)
     {
-        if(!dir_found[i])
+        if(!dir_found[i] && (i == CHALLENGE || i == SHADER))
+        {
+            // Dedicated-server packages do not ship these directories.
+            // Keep an absolute path so that lookups fail cleanly.
+            m_subdir_name[i] = m_root_dirs[0] + m_subdir_name[i] + "/";
+            Log::debug("[FileManager]", "Optional directory '%s' not found.",
+                       m_subdir_name[i].c_str());
+        }
+        else if(!dir_found[i])
         {
             Log::warn("[FileManager]", "Directory '%s' not found, aborting.",
                       m_subdir_name[i].c_str());
@@ -440,8 +398,6 @@ void FileManager::addAssetsSearchPath()
     if (fileExists(m_subdir_name[TEXTURE]+"deprecated/"))
         pushTextureSearchPath(m_subdir_name[TEXTURE]+"deprecated/", "deprecatedtex");
 
-    pushTextureSearchPath(m_subdir_name[GUI_ICON], "gui/icons");
-
     pushModelSearchPath  (m_subdir_name[MODEL]);
     pushMusicSearchPath  (m_subdir_name[MUSIC]);
 
@@ -454,22 +410,6 @@ void FileManager::addAssetsSearchPath()
             pushMusicSearchPath(dirs[i]);
     }
 }   // addAssetsSearchPath
-
-//-----------------------------------------------------------------------------
-void FileManager::reinitAfterDownloadAssets()
-{
-    m_file_system->removeAllFileArchives();
-    m_texture_search_path.clear();
-    m_model_search_path.clear();
-    m_music_search_path.clear();
-    discoverPaths();
-    addAssetsSearchPath();
-    // Add back addons search path
-    KartPropertiesManager::addKartSearchDir(
-                 file_manager->getAddonsFile("karts/"));
-    track_manager->addTrackSearchDir(
-                 file_manager->getAddonsFile("tracks/"));
-}   // reinitAfterDownloadAssets
 
 //-----------------------------------------------------------------------------
 FileManager::~FileManager()
@@ -755,12 +695,6 @@ std::string FileManager::getAssetChecked(FileManager::AssetType type,
 std::string FileManager::getAsset(FileManager::AssetType type,
                                   const std::string &name) const
 {
-#ifndef SERVER_ONLY
-    if (type == GUI_ICON && GUIEngine::getSkin()->hasIconTheme())
-    {
-        return GUIEngine::getSkin()->getThemedIcon("gui/icons/" + name);
-    }
-#endif
     return m_subdir_name[type] + name;
 }   // getAsset
 
@@ -775,30 +709,6 @@ std::string FileManager::getAsset(const std::string &name) const
     findFile(path, name, m_root_dirs);
     return path;
 }   // getAsset
-
-//-----------------------------------------------------------------------------
-/** Returns the directory in which screenshots should be stored.
- */
-std::string FileManager::getScreenshotDir() const
-{
-    return m_screenshot_dir;
-}   // getScreenshotDir
-
-//-----------------------------------------------------------------------------
-/** Returns the directory in which replay file should be stored.
- */
-std::string FileManager::getReplayDir() const
-{
-    return m_replay_dir;
-}   // getReplayDir
-
-//-----------------------------------------------------------------------------
-/** Returns the directory in which resized textures should be cached.
-*/
-std::string FileManager::getCachedTexturesDir() const
-{
-    return m_cached_textures_dir;
-}   // getCachedTexturesDir
 
 //-----------------------------------------------------------------------------
 /** Returns the directory in which user-defined grand prix should be stored.
@@ -1114,83 +1024,6 @@ void FileManager::checkAndCreateAddonsDir()
     }
 
 }   // checkAndCreateAddonsDir
-
-// ----------------------------------------------------------------------------
-/** Creates the directories for screenshots. This will set m_screenshot_dir
- *  with the appropriate path.
- */
-void FileManager::checkAndCreateScreenshotDir()
-{
-#if defined(WIN32) || defined(__HAIKU__)
-    m_screenshot_dir  = m_user_config_dir+"screenshots/";
-#elif defined(__APPLE__)
-    m_screenshot_dir  = getenv("HOME");
-    m_screenshot_dir += "/Library/Application Support/SuperTuxKart/Screenshots/";
-#else
-    m_screenshot_dir  = checkAndCreateLinuxDir("XDG_DATA_HOME", "supertuxkart",
-                                          ".local/share", ".stkscreenshots");
-    m_screenshot_dir += "screenshots/";
-#endif
-
-    if(!checkAndCreateDirectory(m_screenshot_dir))
-    {
-        Log::error("FileManager", "Can not create screenshot directory '%s', "
-                   "falling back to '.'.", m_screenshot_dir.c_str());
-        m_screenshot_dir = ".";
-    }
-
-}   // checkAndCreateScreenshotDir
-
-// ----------------------------------------------------------------------------
-/** Creates the directories for replay recorded. This will set m_replay_dir
- *  with the appropriate path.
- */
-void FileManager::checkAndCreateReplayDir()
-{
-#if defined(WIN32) || defined(__HAIKU__)
-    m_replay_dir = m_user_config_dir + "replay/";
-#elif defined(__APPLE__)
-    m_replay_dir  = getenv("HOME");
-    m_replay_dir += "/Library/Application Support/SuperTuxKart/replay/";
-#else
-    m_replay_dir = checkAndCreateLinuxDir("XDG_DATA_HOME", "supertuxkart",
-                                          ".local/share", ".supertuxkart");
-    m_replay_dir += "replay/";
-#endif
-
-    if(!checkAndCreateDirectory(m_replay_dir))
-    {
-        Log::error("FileManager", "Can not create replay directory '%s', "
-                   "falling back to '.'.", m_replay_dir.c_str());
-        m_replay_dir = ".";
-    }
-
-}   // checkAndCreateReplayDir
-
-// ----------------------------------------------------------------------------
-/** Creates the directories for cached textures. This will set
-*  m_cached_textures_dir with the appropriate path.
-*/
-void FileManager::checkAndCreateCachedTexturesDir()
-{
-#if defined(WIN32) || defined(__HAIKU__)
-    m_cached_textures_dir = m_user_config_dir + "cached-textures/";
-#elif defined(__APPLE__)
-    m_cached_textures_dir = getenv("HOME");
-    m_cached_textures_dir += "/Library/Application Support/SuperTuxKart/CachedTextures/";
-#else
-    m_cached_textures_dir = checkAndCreateLinuxDir("XDG_CACHE_HOME", "supertuxkart", ".cache/", ".");
-    m_cached_textures_dir += "cached-textures/";
-#endif
-
-    if (!checkAndCreateDirectory(m_cached_textures_dir))
-    {
-        Log::error("FileManager", "Can not create cached textures directory '%s', "
-            "falling back to '.'.", m_cached_textures_dir.c_str());
-        m_cached_textures_dir = ".";
-    }
-
-}   // checkAndCreateCachedTexturesDir
 
 // ----------------------------------------------------------------------------
 /** Creates the directories for user-defined grand prix. This will set m_gp_dir
@@ -1545,12 +1378,8 @@ bool FileManager::removeDirectory(const std::string &name) const
             // We need to remove whole data directory on Android though, i.e.
             // when we install newer STK version and new assets are extracted.
             // So enable it only for Android for now.
-            #ifdef MOBILE_STK
-            removeDirectory(file);
-            #else
             if (file.find(m_addons_dir) != std::string::npos)
                 removeDirectory(file);
-            #endif
         }
         else
         {

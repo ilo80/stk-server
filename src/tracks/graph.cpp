@@ -19,12 +19,8 @@
 #include "tracks/graph.hpp"
 
 #include "config/user_config.hpp"
-#include "graphics/central_settings.hpp"
 #include "graphics/irr_driver.hpp"
 #include "graphics/render_target.hpp"
-#include "graphics/material_manager.hpp"
-#include "graphics/sp/sp_mesh.hpp"
-#include "graphics/sp/sp_mesh_buffer.hpp"
 #include "guiengine/engine.hpp"
 #include "race/race_manager.hpp"
 #include "tracks/arena_node_3d.hpp"
@@ -35,10 +31,6 @@
 
 #include <ICameraSceneNode.h>
 #include <ISceneManager.h>
-
-#ifndef SERVER_ONLY
-#include <ge_main.hpp>
-#endif
 
 const int Graph::UNKNOWN_SECTOR = -1;
 const float Graph::MIN_HEIGHT_TESTING = -1.0f;
@@ -77,42 +69,7 @@ void Graph::createDebugMesh()
 {
     if (getNumNodes() <= 0) return;  // no debug output if not graph
 
-#ifndef SERVER_ONLY
-    if (CVS->isGLSL())
-    {
-        createMeshSP(/*show_invisible*/true,
-                     /*enable_transparency*/true);
-        video::S3DVertexSkinnedMesh *v =
-            (video::S3DVertexSkinnedMesh*)m_mesh_buffer->getVertices();
-        for (unsigned int i = 0; i < m_mesh_buffer->getVertexCount(); i++)
-        {
-            // Swap the alpha and back
-            v[i].m_color.setAlpha((i%2) ? 64 : 255);
-        }
-    }
-    else
-    {
-        createMesh(/*show_invisible*/true,
-                   /*enable_transparency*/true);
-        video::S3DVertex *v = (video::S3DVertex*)m_mesh_buffer->getVertices();
-        for (unsigned int i = 0; i < m_mesh_buffer->getVertexCount(); i++)
-        {
-            // Swap the alpha and back
-            v[i].Color.setAlpha((i%2) ? 64 : 255);
-        }
-    }
-#endif
-
-#ifndef SERVER_ONLY
-    bool vk = (GE::getVKDriver() != NULL);
-    if (vk)
-        GE::getGEConfig()->m_convert_irrlicht_mesh = true;
-#endif
     m_node = irr_driver->addMesh(m_mesh, "track-debug-mesh");
-#ifndef SERVER_ONLY
-    if (vk)
-        GE::getGEConfig()->m_convert_irrlicht_mesh = false;
-#endif
 
 #ifdef DEBUG
     m_node->setName("track-debug-mesh");
@@ -141,149 +98,6 @@ void Graph::createMesh(bool show_invisible, bool enable_transparency,
                        const video::SColor *track_color, bool invert_x_z,
                        bool flatten)
 {
-#ifndef SERVER_ONLY
-    // The debug track will not be lighted or culled.
-    video::SMaterial m;
-    m.BackfaceCulling  = false;
-    m.Lighting         = false;
-    if (enable_transparency)
-        m.MaterialType = video::EMT_TRANSPARENT_ALPHA_CHANNEL;
-    m_mesh             = irr_driver->createQuadMesh(&m);
-    m_mesh_buffer      = m_mesh->getMeshBuffer(0);
-    assert(m_mesh_buffer->getVertexType()==video::EVT_STANDARD);
-
-    unsigned int n = 0;
-    const unsigned int total_nodes = getNumNodes();
-
-    // Count the number of quads to display (some quads might be invisible)
-    for (unsigned int i = 0; i < total_nodes; i++)
-    {
-        if (show_invisible || !m_all_nodes[i]->isInvisible())
-            n++;
-    }
-
-    // Four vertices for each of the n-1 remaining quads
-    video::S3DVertex *new_v = new video::S3DVertex[4*n];
-    // Each quad consists of 2 triangles with 3 elements, so
-    // we need 2*3 indices for each quad.
-    irr::u16         *ind   = new irr::u16[6*n];
-    video::SColor     c(255, 255, 0, 0);
-
-    if (track_color)
-        c = *track_color;
-
-    // Now add all quads
-    int i = 0;
-    for (unsigned int count = 0; count < total_nodes; count++)
-    {
-        // Ignore invisible quads
-        if (!show_invisible && m_all_nodes[count]->isInvisible())
-            continue;
-
-        // Swap the colours from red to blue and back
-        if (!track_color)
-        {
-            c.setRed ((i%2) ? 255 : 0);
-            c.setBlue((i%2) ? 0 : 255);
-        }
-
-        video::SColor this_color = c;
-        differentNodeColor(count, &this_color);
-        // Transfer the 4 points of the current quad to the list of vertices
-        m_all_nodes[count]->getVertices(new_v+4*i, this_color);
-        auto* vptr = new_v + 4 * i;
-        if (invert_x_z)
-        {
-            vptr[0].Pos.X = -vptr[0].Pos.X;
-            vptr[0].Pos.Z = -vptr[0].Pos.Z;
-            vptr[1].Pos.X = -vptr[1].Pos.X;
-            vptr[1].Pos.Z = -vptr[1].Pos.Z;
-            vptr[2].Pos.X = -vptr[2].Pos.X;
-            vptr[2].Pos.Z = -vptr[2].Pos.Z;
-            vptr[3].Pos.X = -vptr[3].Pos.X;
-            vptr[3].Pos.Z = -vptr[3].Pos.Z;
-        }
-        if (flatten)
-        {
-            // Vulkan driver needs 0.1 instead of 0
-            vptr[0].Pos.Y = 0.1f;
-            vptr[1].Pos.Y = 0.1f;
-            vptr[2].Pos.Y = 0.1f;
-            vptr[3].Pos.Y = 0.1f;
-        }
-
-        // Set up the indices for the triangles
-        // (note, afaik with opengl we could use quads directly, but the code
-        // would not be portable to directx anymore).
-        ind[6*i  ] = 4*i+2;  // First triangle: vertex 0, 1, 2
-        ind[6*i+1] = 4*i+1;
-        ind[6*i+2] = 4*i;
-        ind[6*i+3] = 4*i+3;  // second triangle: vertex 0, 1, 3
-        ind[6*i+4] = 4*i+2;
-        ind[6*i+5] = 4*i;
-        i++;
-    }
-
-    m_mesh_buffer->append(new_v, n*4, ind, n*6);
-
-    if (hasLapLine())
-    {
-        video::S3DVertex lap_v[4];
-        irr::u16         lap_ind[6];
-        video::SColor    lap_color(128, 255, 0, 0);
-        m_all_nodes[0]->getVertices(lap_v, lap_color);
-        if (flatten)
-        {
-            lap_v[0].Pos.Y = 0.1f;
-            lap_v[1].Pos.Y = 0.1f;
-            lap_v[2].Pos.Y = 0.1f;
-            lap_v[3].Pos.Y = 0.1f;
-        }
-
-        // Now scale the length (distance between vertix 0 and 3
-        // and between 1 and 2) to be 'length':
-        // Length of the lap line about 3% of the 'height'
-        // of the track.
-        const float length = (m_bb_max.getZ()-m_bb_min.getZ())*0.03f;
-
-        core::vector3df dl = lap_v[3].Pos-lap_v[0].Pos;
-        float ll2 = dl.getLengthSQ();
-        if (ll2 < 0.001)
-            lap_v[3].Pos = lap_v[0].Pos+core::vector3df(0, 0, 1);
-        else
-            lap_v[3].Pos = lap_v[0].Pos+dl*length/sqrt(ll2);
-
-        core::vector3df dr = lap_v[2].Pos-lap_v[1].Pos;
-        float lr2 = dr.getLengthSQ();
-        if (lr2 < 0.001)
-            lap_v[2].Pos = lap_v[1].Pos+core::vector3df(0, 0, 1);
-        else
-            lap_v[2].Pos = lap_v[1].Pos+dr*length/sqrt(lr2);
-        lap_ind[0] = 2;
-        lap_ind[1] = 1;
-        lap_ind[2] = 0;
-        lap_ind[3] = 3;
-        lap_ind[4] = 2;
-        lap_ind[5] = 0;
-        // Set it a bit higher to avoid issued with z fighting,
-        // i.e. part of the lap line might not be visible.
-        for (unsigned int i = 0; i < 4; i++)
-            lap_v[i].Pos.Y += 0.1f;
-        m_mesh_buffer->append(lap_v, 4, lap_ind, 6);
-    }
-
-    // Instead of setting the bounding boxes, we could just disable culling,
-    // since the debug track should always be drawn.
-    //m_node->setAutomaticCulling(scene::EAC_OFF);
-    m_mesh_buffer->recalculateBoundingBox();
-    m_mesh->setBoundingBox(m_mesh_buffer->getBoundingBox());
-
-    m_mesh_buffer->getMaterial().setTexture(0, irr_driver
-        ->getTexture("unlit.png"));
-
-    delete[] ind;
-    delete[] new_v;
-#endif
 }   // createMesh
 
 // -----------------------------------------------------------------------------
@@ -292,131 +106,6 @@ void Graph::createMesh(bool show_invisible, bool enable_transparency,
 void Graph::createMeshSP(bool show_invisible, bool enable_transparency,
                          const video::SColor *track_color, bool invert_x_z)
 {
-#ifndef SERVER_ONLY
-
-    SP::SPMesh* spm = new SP::SPMesh();
-    SP::SPMeshBuffer* spmb = new SP::SPMeshBuffer();
-    m_mesh = spm;
-    m_mesh_buffer = spmb;
-
-    unsigned int n = 0;
-    const unsigned int total_nodes = getNumNodes();
-
-    // Count the number of quads to display (some quads might be invisible)
-    for (unsigned int i = 0; i < total_nodes; i++)
-    {
-        if (show_invisible || !m_all_nodes[i]->isInvisible())
-            n++;
-    }
-
-    // Four vertices for each of the n-1 remaining quads
-    std::vector<video::S3DVertexSkinnedMesh> vertices;
-    vertices.resize(4 * n);
-    // Each quad consists of 2 triangles with 3 elements, so
-    // we need 2*3 indices for each quad.
-    std::vector<uint16_t> indices;
-    indices.resize(6 * n);
-    video::SColor c(255, 255, 0, 0);
-
-    if (track_color)
-        c = *track_color;
-
-    // Now add all quads
-    int i = 0;
-    for (unsigned int count = 0; count < total_nodes; count++)
-    {
-        // Ignore invisible quads
-        if (!show_invisible && m_all_nodes[count]->isInvisible())
-            continue;
-
-        // Swap the colours from red to blue and back
-        if (!track_color)
-        {
-            c.setRed ((i % 2) ? 255 : 0);
-            c.setBlue((i % 2) ? 0 : 255);
-        }
-
-        video::SColor this_color = c;
-        differentNodeColor(count, &this_color);
-        // Transfer the 4 points of the current quad to the list of vertices
-        m_all_nodes[count]->getSPMVertices(vertices.data() + (4 * i), this_color);
-        if (invert_x_z)
-        {
-            auto* vptr = vertices.data() + (4 * i);
-            vptr[0].m_position.X = -vptr[0].m_position.X;
-            vptr[0].m_position.Z = -vptr[0].m_position.Z;
-            vptr[1].m_position.X = -vptr[1].m_position.X;
-            vptr[1].m_position.Z = -vptr[1].m_position.Z;
-            vptr[2].m_position.X = -vptr[2].m_position.X;
-            vptr[2].m_position.Z = -vptr[2].m_position.Z;
-            vptr[3].m_position.X = -vptr[3].m_position.X;
-            vptr[3].m_position.Z = -vptr[3].m_position.Z;
-        }
-
-        // Set up the indices for the triangles
-        indices[6 * i] = 4 * i + 2;  // First triangle: vertex 0, 1, 2
-        indices[6 * i + 1] = 4 * i + 1;
-        indices[6 * i + 2] = 4 * i;
-        indices[6 * i + 3] = 4 * i + 3;  // second triangle: vertex 0, 1, 3
-        indices[6 * i + 4] = 4 * i + 2;
-        indices[6 * i + 5] = 4 * i;
-        i++;
-    }
-
-    if (hasLapLine())
-    {
-        video::S3DVertexSkinnedMesh lap_v[4];
-        uint16_t lap_ind[6];
-        video::SColor lap_color(128, 255, 0, 0);
-        m_all_nodes[0]->getSPMVertices(lap_v, lap_color);
-
-        // Now scale the length (distance between vertix 0 and 3
-        // and between 1 and 2) to be 'length':
-        // Length of the lap line about 3% of the 'height'
-        // of the track.
-        const float length = (m_bb_max.getZ() - m_bb_min.getZ()) * 0.03f;
-
-        core::vector3df dl = lap_v[3].m_position-lap_v[0].m_position;
-        float ll2 = dl.getLengthSQ();
-        if (ll2 < 0.001)
-            lap_v[3].m_position = lap_v[0].m_position + core::vector3df(0, 0, 1);
-        else
-            lap_v[3].m_position = lap_v[0].m_position + dl * length / sqrt(ll2);
-
-        core::vector3df dr = lap_v[2].m_position - lap_v[1].m_position;
-        float lr2 = dr.getLengthSQ();
-        if (lr2 < 0.001)
-            lap_v[2].m_position = lap_v[1].m_position + core::vector3df(0, 0, 1);
-        else
-            lap_v[2].m_position = lap_v[1].m_position + dr * length / sqrt(lr2);
-        lap_ind[0] = 4 * n + 2;
-        lap_ind[1] = 4 * n + 1;
-        lap_ind[2] = 4 * n;
-        lap_ind[3] = 4 * n + 3;
-        lap_ind[4] = 4 * n + 2;
-        lap_ind[5] = 4 * n;
-        // Set it a bit higher to avoid issued with z fighting,
-        // i.e. part of the lap line might not be visible.
-        for (unsigned int i = 0; i < 4; i++)
-            lap_v[i].m_position.Y += 0.1f;
-        std::copy(lap_v, lap_v + 4, std::back_inserter(vertices));
-        std::copy(lap_ind, lap_ind +6, std::back_inserter(indices));
-    }
-
-    spmb->setSPMVertices(vertices);
-    spmb->setIndices(indices);
-    spmb->recalculateBoundingBox();
-    std::string shader_name = enable_transparency ? "alphablend" : "unlit";
-#ifndef SERVER_ONLY
-    if (!CVS->isDeferredEnabled())
-    {
-        shader_name = "solid";
-    }
-#endif
-    spmb->setSTKMaterial(material_manager->getDefaultSPMaterial(shader_name));
-    spm->addSPMeshBuffer(spmb);
-    spm->setBoundingBox(spmb->getBoundingBox());
-#endif
 }   // createMeshSP
 
 // -----------------------------------------------------------------------------
@@ -428,35 +117,13 @@ RenderTarget* Graph::makeMiniMap(const core::dimension2du &dimension,
                                  bool invert_x_z)
 {
     // Skip minimap when profiling
-#ifdef SERVER_ONLY
     return NULL;
-#else
-    if (GUIEngine::isNoGraphics()) return NULL;
-#endif
 
     const video::SColor oldClearColor = irr_driver->getClearColor();
     irr_driver->setClearbackBufferColor(video::SColor(0, 255, 255, 255));
     Track::getCurrentTrack()->forceFogDisabled(true);
-#ifndef SERVER_ONLY
-    m_render_target = irr_driver->createRenderTarget(dimension, name);
-#endif
     irr_driver->getSceneManager()
         ->setAmbientLight(video::SColor(255, 255, 255, 255));
-
-#ifndef SERVER_ONLY
-    if (CVS->isGLSL())
-    {
-        createMeshSP(/*show_invisible part of the track*/ false,
-            /*enable_transparency*/ false, /*track_color*/&fill_color,
-            invert_x_z);
-    }
-    else
-    {
-        createMesh(/*show_invisible part of the track*/ false,
-            /*enable_transparency*/ false, /*track_color*/&fill_color,
-            invert_x_z, true/*flatten*/);
-    }
-#endif
 
     // Adjust bounding boxes for flags in CTF
     if (Track::getCurrentTrack()->isCTF() &&
@@ -475,26 +142,8 @@ RenderTarget* Graph::makeMiniMap(const core::dimension2du &dimension,
 
     Vec3 bb_min = m_bb_min;
     Vec3 bb_max = m_bb_max;
-#ifndef SERVER_ONLY
-    if (!CVS->isGLSL())
-    {
-        // Flatten the minimap for DirectX 9 driver, otherwise some vertices
-        // too far from camera will not be rendered
-        bb_min.setY(0);
-        bb_max.setY(0);
-    }
-#endif
 
-#ifndef SERVER_ONLY
-    bool vk = (GE::getVKDriver() != NULL);
-    if (vk)
-        GE::getGEConfig()->m_convert_irrlicht_mesh = true;
-#endif
     m_node = irr_driver->addMesh(m_mesh, "mini_map");
-#ifndef SERVER_ONLY
-    if (vk)
-        GE::getGEConfig()->m_convert_irrlicht_mesh = false;
-#endif
 
 #ifdef DEBUG
     m_node->setName("minimap-mesh");
@@ -631,10 +280,6 @@ void Graph::createQuad(const Vec3 &p0, const Vec3 &p1, const Vec3 &p2,
     }
     else
     {
-#ifndef SERVER_ONLY
-        Log::debug("Graph", "2d node created, normal: %f, %f, %f",
-            normal.x(), normal.y(), normal.z());
-#endif
         if (is_arena)
         {
             q = new ArenaNode(p0, p1, p2, p3, normal, node_index);

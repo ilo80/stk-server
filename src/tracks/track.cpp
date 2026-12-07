@@ -28,27 +28,17 @@
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
 #include "graphics/CBatchingMesh.hpp"
-#include "graphics/central_settings.hpp"
-#include "graphics/cpu_particle_manager.hpp"
 #include "graphics/irr_driver.hpp"
-#include "graphics/lod_node.hpp"
 #include "graphics/material.hpp"
 #include "graphics/material_manager.hpp"
 #include "graphics/mesh_tools.hpp"
 #include "graphics/moving_texture.hpp"
-#include "graphics/particle_emitter.hpp"
-#include "graphics/particle_kind.hpp"
 #include "graphics/particle_kind_manager.hpp"
 #include "graphics/render_target.hpp"
-#include "graphics/shader_based_renderer.hpp"
-#include "graphics/shader_files_manager.hpp"
 #include "graphics/stk_tex_manager.hpp"
-#include "graphics/sp/sp_base.hpp"
 #include "graphics/sp/sp_mesh.hpp"
 #include "graphics/sp/sp_mesh_buffer.hpp"
 #include "graphics/sp/sp_mesh_node.hpp"
-#include "graphics/sp/sp_shader_manager.hpp"
-#include "graphics/sp/sp_texture_manager.hpp"
 #include "io/file_manager.hpp"
 #include "io/xml_node.hpp"
 #include "items/item.hpp"
@@ -99,12 +89,6 @@
 #include <stdexcept>
 #include <sstream>
 #include <wchar.h>
-
-#ifndef SERVER_ONLY
-#include <ge_main.hpp>
-#include <ge_occlusion_culling.hpp>
-#include <ge_texture.hpp>
-#endif
 
 using namespace irr;
 
@@ -332,20 +316,6 @@ void Track::cleanup()
 
     Graph::destroy();
     m_item_manager = nullptr;
-#ifndef SERVER_ONLY
-    if (!GUIEngine::isNoGraphics())
-        GE::resetOcclusionCulling();
-    if (CVS->isGLSL())
-    {
-        if (!GUIEngine::isNoGraphics())
-        {
-            CPUParticleManager::getInstance()->cleanMaterialMap();
-        }
-        
-        SP::resetEmptyFogColor();
-    }
-    ParticleKindManager::get()->cleanUpTrackSpecificGfx();
-#endif
 
     for (unsigned int i = 0; i < m_animated_textures.size(); i++)
     {
@@ -377,11 +347,6 @@ void Track::cleanup()
     }
     m_object_physics_only_nodes.clear();
 
-#ifndef SERVER_ONLY
-    irr_driver->removeNode(m_sun);
-    if (CVS->isGLSL())
-        m_sun->drop();
-#endif
     delete m_track_mesh;
     m_track_mesh = NULL;
 
@@ -390,11 +355,6 @@ void Track::cleanup()
 
     delete m_gfx_effect_mesh;
     m_gfx_effect_mesh = NULL;
-
-#ifndef SERVER_ONLY
-    if (CVS->isGLSL())
-        irr_driver->cleanSunInterposer();
-#endif
 
 
     // The m_all_cached_mesh contains each mesh loaded from a file, which
@@ -448,19 +408,6 @@ void Track::cleanup()
         material_manager->popTempMaterial();
     }
 
-#ifndef SERVER_ONLY
-    irr_driver->clearGlowingNodes();
-    irr_driver->clearLights();
-    irr_driver->clearForcedBloom();
-    irr_driver->clearBackgroundNodes();
-
-    if (CVS->isGLSL())
-    {
-        SP::SPShaderManager::get()->removeUnusedShaders();
-        ShaderFilesManager::getInstance()->removeUnusedShaderFiles();
-        SP::SPTextureManager::get()->removeUnusedTextures();
-    }
-#endif
     if(UserConfigParams::logMemory())
     {
         Log::debug("Track",
@@ -1017,50 +964,6 @@ void Track::convertTrackToBullet(scene::ISceneNode *node,
         Vec3 vertices[3];
         Vec3 normals[3];
 
-#ifndef SERVER_ONLY
-        SP::SPMeshBuffer* spmb = dynamic_cast<SP::SPMeshBuffer*>(mb);
-        if (spmb)
-        {
-            video::S3DVertexSkinnedMesh* mbVertices = (video::S3DVertexSkinnedMesh*)mb->getVertices();
-            for (unsigned int matrix_index = 0; matrix_index < matrices.size(); matrix_index++)
-            {
-                for (unsigned int j = 0; j < mb->getIndexCount(); j += 3)
-                {
-                    TriangleMesh* tmesh = m_track_mesh;
-                    Material* material = spmb->getSTKMaterial(j);
-                    if (material->isSurface())
-                    {
-                        tmesh = m_gfx_effect_mesh;
-                    }
-                    else if (material->isIgnore())
-                    {
-                        continue;
-                    }
-                    for (unsigned int k = 0; k < 3; k++)
-                    {
-                        int indx = mbIndices[j + k];
-                        core::vector3df v = mbVertices[indx].m_position;
-                        matrices[matrix_index].transformVect(v);
-                        vertices[k] = v;
-                        normals[k] = MiniGLM::decompressVector3(mbVertices[indx].m_normal);
-                    }   // for k
-                    if (occluder)
-                    {
-                        if (!material->isTransparent() && !material->isIgnore())
-                            occluder->push_back({vertices[0], vertices[1], vertices[2]});
-                    }
-                    else if (tmesh)
-                    {
-                        tmesh->addTriangle(vertices[0], vertices[1],
-                            vertices[2], normals[0],
-                            normals[1], normals[2],
-                            material);
-                    }
-                }   // for j
-            } // for matrix_index
-        }
-        else
-#endif
         {
             const video::SMaterial& irrMaterial = mb->getMaterial();
             std::string t1_full_path, t2_full_path;
@@ -1225,20 +1128,6 @@ void Track::convertTrackToBullet(scene::ISceneNode *node,
 
 void Track::loadMinimap()
 {
-#ifndef SERVER_ONLY
-    if (GUIEngine::isNoGraphics())
-        return;
-
-    //Create the minimap resizing it as necessary.
-    core::dimension2du mini_map_size = World::getWorld()->getRaceGUI()->getMiniMapSize();
-
-    //Use twice the size of the rendered minimap to reduce significantly aliasing
-    m_render_target = Graph::get()->makeMiniMap(mini_map_size * 2,
-        "minimap::" + m_ident, video::SColor(127, 255, 255, 255),
-        m_minimap_invert_x_z);
-
-    updateMiniMapScale();
-#endif
 }   // loadMinimap
 
 // ----------------------------------------------------------------------------
@@ -1298,12 +1187,7 @@ bool Track::loadMainTrack(const XMLNode &root)
 
     scene::ISceneNode* scene_node = NULL;
     scene::IMesh* tangent_mesh = NULL;
-#ifdef SERVER_ONLY
     if (false)
-#else
-    if (m_version < 7 && !CVS->isGLSL() && !GUIEngine::isNoGraphics() &&
-        !ge_spm)
-#endif
     {
         // The mesh as returned does not have all mesh buffers with the same
         // texture combined. This can result in a _HUGE_ overhead. E.g. instead
@@ -1350,15 +1234,6 @@ bool Track::loadMainTrack(const XMLNode &root)
     scene_node->setPosition(xyz);
     scene_node->setRotation(hpr);
     handleAnimatedTextures(scene_node, *track_node);
-#ifndef SERVER_ONLY
-    if (!GUIEngine::isNoGraphics() &&
-        GE::getDriver()->getDriverType() == video::EDT_VULKAN)
-    {
-        std::vector<std::array<btVector3, 3> > tris;
-        convertTrackToBullet(scene_node, &tris);
-        GE::getOcclusionCulling()->addOccluderMesh(tris);
-    }
-#endif
     m_all_nodes.push_back(scene_node);
 
     MeshTools::minMax3D(tangent_mesh, &m_aabb_min, &m_aabb_max);
@@ -1450,9 +1325,6 @@ bool Track::loadMainTrack(const XMLNode &root)
             const ChallengeData* c = NULL;
             if (has_challenge)
                 c = unlock_manager->getChallengeData(challenge);
-#ifndef SERVER_ONLY
-            load_cloned_mesh = CVS->isGLSL() && c && !c->isGrandPrix();
-#endif
             // TODO: check if mesh is animated or not
             scene::IMesh *a_mesh = load_cloned_mesh ?
                 getClonedMesh(full_path) : irr_driver->getMesh(full_path);
@@ -1591,8 +1463,7 @@ bool Track::loadMainTrack(const XMLNode &root)
     }
 
     // Free the tangent (track mesh) after converting to physics
-    if (GUIEngine::isNoGraphics())
-        tangent_mesh->freeMeshVertexBuffer();
+    tangent_mesh->freeMeshVertexBuffer();
 
     if (m_track_mesh == NULL)
     {
@@ -1610,11 +1481,8 @@ bool Track::loadMainTrack(const XMLNode &root)
 // ----------------------------------------------------------------------------
 void Track::freeCachedMeshVertexBuffer()
 {
-    if (GUIEngine::isNoGraphics())
-    {
-        for (unsigned i = 0; i < m_all_cached_meshes.size(); i++)
-            m_all_cached_meshes[i]->freeMeshVertexBuffer();
-    }
+    for (unsigned i = 0; i < m_all_cached_meshes.size(); i++)
+        m_all_cached_meshes[i]->freeMeshVertexBuffer();
 }   // freeCachedMeshVertexBuffer
 
 // ----------------------------------------------------------------------------
@@ -1943,14 +1811,6 @@ void Track::loadTrackModel(bool reverse_track, unsigned int mode_id)
     file_manager->pushModelSearchPath(m_root);
     main_loop->renderGUI(3100);
 
-#ifndef SERVER_ONLY
-    if (!GUIEngine::isNoGraphics())
-        GE::resetOcclusionCulling();
-    if (CVS->isGLSL())
-    {
-        SP::SPShaderManager::get()->loadSPShaders(m_root);
-    }
-#endif
     main_loop->renderGUI(3200);
 
     // First read the temporary materials.xml file if it exists
@@ -2088,31 +1948,6 @@ void Track::loadTrackModel(bool reverse_track, unsigned int mode_id)
     }
     main_loop->renderGUI(3500);
 
-#ifndef SERVER_ONLY
-    if (!GUIEngine::isNoGraphics() && CVS->isGLSL() && m_use_fog)
-    {
-        glBindBuffer(GL_UNIFORM_BUFFER, SP::sp_fog_ubo);
-        glBufferSubData(GL_UNIFORM_BUFFER, 0, 4, &m_fog_start);
-        glBufferSubData(GL_UNIFORM_BUFFER, 4, 4, &m_fog_end);
-        glBufferSubData(GL_UNIFORM_BUFFER, 8, 4, &m_fog_max);
-        // Fog density
-        float val = -(1.0f / (40.0f * (m_fog_start + 0.001f)));
-        glBufferSubData(GL_UNIFORM_BUFFER, 12, 4, &val);
-        val = (float)m_fog_color.getRed() / 255.0f;
-        glBufferSubData(GL_UNIFORM_BUFFER, 16, 4, &val);
-        val = (float)m_fog_color.getGreen() / 255.0f;
-        glBufferSubData(GL_UNIFORM_BUFFER, 20, 4, &val);
-        val = (float)m_fog_color.getBlue() / 255.0f;
-        glBufferSubData(GL_UNIFORM_BUFFER, 24, 4, &val);
-        val = 0.0f;
-        glBufferSubData(GL_UNIFORM_BUFFER, 28, 4, &val);
-        glBindBuffer(GL_UNIFORM_BUFFER, 0);
-    }
-    else if (CVS->isGLSL())
-    {
-        SP::resetEmptyFogColor();
-    }
-#endif
     main_loop->renderGUI(3600);
 
     if (const XMLNode *node = root->getNode("lightshaft"))
@@ -2202,48 +2037,10 @@ void Track::loadTrackModel(bool reverse_track, unsigned int mode_id)
     // It's important to execute this BEFORE the code that creates the skycube,
     // otherwise the skycube node could be modified to have fog enabled, which
     // we don't want
-#ifndef SERVER_ONLY
-    if (m_use_fog && Camera::getDefaultCameraType()!=Camera::CM_TYPE_DEBUG &&
-        !CVS->isGLSL())
-    {
-        /* NOTE: if LINEAR type, density does not matter, if EXP or EXP2, start
-           and end do not matter */
-        irr_driver->getVideoDriver()->setFog(m_fog_color,
-                                             video::EFT_FOG_LINEAR,
-                                             m_fog_start, m_fog_end,
-                                             1.0f);
-    }
-#endif
 
     // Sky dome and boxes support
     // --------------------------
     irr_driver->suppressSkyBox();
-#ifndef SERVER_ONLY
-    if(m_sky_type==SKY_BOX && m_sky_textures.size() == 6)
-    {
-        if (CVS->isGLSL())
-        {
-            std::vector<video::IImage*> sky;
-            for (void* t : m_sky_textures)
-                sky.push_back((video::IImage*)t);
-            std::vector<video::IImage*> sh;
-            for (void* t : m_spherical_harmonics_textures)
-                sh.push_back((video::IImage*)t);
-            SP::getRenderer()->addSkyBox(sky, sh);
-        }
-        else
-        {
-            std::vector<video::ITexture*> textures;
-            for (void* t : m_sky_textures)
-                textures.push_back((video::ITexture*)t);
-            m_all_nodes.push_back(irr_driver->addSkyBox(textures, {}));
-        }
-    }
-    else if(m_sky_type==SKY_COLOR)
-    {
-        irr_driver->setClearbackBufferColor(m_sky_color);
-    }
-#endif
     main_loop->renderGUI(5400);
 
     // ---- Set ambient color
@@ -2260,30 +2057,6 @@ void Track::loadTrackModel(bool reverse_track, unsigned int mode_id)
     const video::SColorf tmpf(m_sun_diffuse_color);
     m_sun = irr_driver->addLight(m_sun_position, 0., 0., tmpf.r, tmpf.g, tmpf.b, true);
 
-#ifndef SERVER_ONLY
-    if (!CVS->isGLSL())
-    {
-        scene::ILightSceneNode *sun_ = (scene::ILightSceneNode *) m_sun;
-
-        sun_->setLightType(video::ELT_DIRECTIONAL);
-
-        // The angle of the light is rather important - let the sun
-        // point towards (0,0,0).
-        if (m_sun_position.getLengthSQ() < 0.03f)
-            // Backward compatibility: if no sun is specified, use the
-            // old hardcoded default angle
-            m_sun->setRotation(core::vector3df(180, 45, 45));
-        else
-            m_sun->setRotation((-m_sun_position).getHorizontalAngle());
-
-        sun_->getLightData().SpecularColor = m_sun_specular_color;
-    }
-    else
-    {
-        irr_driver->createSunInterposer();
-        m_sun->grab();
-    }
-#endif
     main_loop->renderGUI(5500);
 
     // Join all static physics only object to main track if possible
@@ -2305,18 +2078,6 @@ void Track::loadTrackModel(bool reverse_track, unsigned int mode_id)
     for (auto* obj : objs_removing)
         m_track_object_manager->removeObject(obj);
 
-    if (!GUIEngine::isNoGraphics())
-    {
-        m_height_map_mesh = new TriangleMesh(/*can_be_transformed*/false);
-        m_height_map_mesh->copyFrom(*m_track_mesh);
-        TriangleMesh* gfx_effect_mesh = m_gfx_effect_mesh;
-        std::swap(m_track_mesh, m_height_map_mesh);
-        m_gfx_effect_mesh = NULL;
-        createPhysicsModel(main_track_count, true/*for_height_map*/);
-
-        std::swap(m_track_mesh, m_height_map_mesh);
-        std::swap(m_gfx_effect_mesh, gfx_effect_mesh);
-    }
     createPhysicsModel(main_track_count, false/*for_height_map*/);
 
     main_loop->renderGUI(5600);
@@ -2403,13 +2164,6 @@ void Track::loadTrackModel(bool reverse_track, unsigned int mode_id)
     main_loop->renderGUI(6100);
 
     STKTexManager::getInstance()->unsetTextureErrorMessage();
-#ifndef SERVER_ONLY
-    if (CVS->isGLSL())
-    {
-        m_sky_textures.clear();
-        m_spherical_harmonics_textures.clear();
-    }
-#endif   // !SERVER_ONLY
 }   // loadTrackModel
 
 //-----------------------------------------------------------------------------
@@ -2569,42 +2323,13 @@ void Track::handleSky(const XMLNode &xml_node, const std::string &filename)
         for (unsigned int i = 0; i<v.size(); i++)
         {
             void* obj = NULL;
-#ifndef SERVER_ONLY
-            if (CVS->isGLSL())
             {
-                video::IImage* img = getSkyTexture(v[i]);
-                obj = img;
-            }
-            else
-#endif   // !SERVER_ONLY
-            {
-#ifndef SERVER_ONLY
-                std::string fullpath;
-                if (GE::getDriver()->getDriverType() == video::EDT_VULKAN)
-                {
-                    io::path p = file_manager->searchTexture(v[i]).c_str();
-                    if (!p.empty())
-                    {
-                        fullpath = file_manager->getFileSystem()
-                            ->getAbsolutePath(p).c_str();
-                        GE::getGEConfig()->m_ondemand_load_texture_paths.
-                            insert(fullpath);
-                    }
-                }
-#endif
                 video::ITexture* t = irr_driver->getTexture(v[i]);
                 if (t)
                 {
                     t->grab();
                     obj = t;
                 }
-#ifndef SERVER_ONLY
-                if (GE::getDriver()->getDriverType() == video::EDT_VULKAN)
-                {
-                    GE::getGEConfig()->m_ondemand_load_texture_paths.erase(
-                        fullpath);
-                }
-#endif
             }
             if (obj)
             {
@@ -2633,30 +2358,6 @@ void Track::handleSky(const XMLNode &xml_node, const std::string &filename)
         std::string sh_textures;
         xml_node.get("sh-texture", &sh_textures);
         v = StringUtils::split(sh_textures, ' ');
-
-#ifndef SERVER_ONLY
-        for (unsigned int i = 0; i<v.size(); i++)
-        {
-            if (CVS->isGLSL())
-            {
-                video::IImage* img = getSkyTexture(v[i]);
-                if (img)
-                {
-                    m_spherical_harmonics_textures.push_back(img);
-                }
-                else
-                {
-                    Log::error("Track", "Sky-box spherical harmonics texture '%s' not found - ignored.",
-                        v[i].c_str());
-                }
-            }
-            else
-            {
-                // We only need m_spherical_harmonics_textures.size()
-                m_spherical_harmonics_textures.push_back((void*)0x0);
-            }
-        }   // for i<v.size()
-#endif   // !SERVER_ONLY
 
     }
     else if (xml_node.getName() == "sky-color")
@@ -2987,17 +2688,6 @@ float Track::getAngle(int n) const
 //-----------------------------------------------------------------------------
 void Track::uploadNodeVertexBuffer(scene::ISceneNode *node)
 {
-#ifndef SERVER_ONLY
-    if (!CVS->isGLSL())
-    {
-        return;
-    }
-    SP::SPMeshNode* spmn = dynamic_cast<SP::SPMeshNode*>(node);
-    if (spmn)
-    {
-        SP::uploadSPM(spmn->getSPM());
-    }
-#endif
 }   // uploadNodeVertexBuffer
 
 //-----------------------------------------------------------------------------
@@ -3109,20 +2799,7 @@ void Track::cleanChildTrack()
 //-----------------------------------------------------------------------------
 video::IImage* Track::getSkyTexture(std::string path) const
 {
-#ifdef SERVER_ONLY
     return NULL;
-#else
-    if (path.find('/') == std::string::npos)
-    {
-        io::path relative_path = file_manager->searchTexture(path).c_str();
-        if (relative_path.empty())
-            return NULL;
-        path = file_manager->getFileSystem()->getAbsolutePath(relative_path)
-            .c_str();
-    }
-    return GE::getResizedImage(path, irr_driver->getVideoDriver()
-        ->getDriverAttributes().getAttributeAsDimension2d("MAX_TEXTURE_SIZE"));
-#endif
 }   // getSkyTexture
 
 //-----------------------------------------------------------------------------

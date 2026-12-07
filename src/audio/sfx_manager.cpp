@@ -24,7 +24,6 @@
 #include "io/file_manager.hpp"
 #include "modes/world.hpp"
 #include "race/race_manager.hpp"
-#include "states_screens/state_manager.hpp"
 #include "utils/stk_process.hpp"
 #include "utils/profiler.hpp"
 #include "utils/string_utils.hpp"
@@ -90,20 +89,6 @@ SFXManager::SFXManager()
 
     loadSfx();
 
-#ifdef ENABLE_SOUND
-    if (UserConfigParams::m_enable_sound)
-    {
-        // The thread is created even if there atm sfx are disabled
-        // (since the user might enable it later).
-#ifndef __SWITCH__
-        m_thread = std::thread(std::bind(mainLoop, this));
-#endif
-        setMasterSFXVolume( UserConfigParams::m_sfx_volume );
-        m_sfx_commands.lock();
-        m_sfx_commands.getData().clear();
-        m_sfx_commands.unlock();
-    }
-#endif
 }  // SoundManager
 
 //-----------------------------------------------------------------------------
@@ -111,12 +96,6 @@ SFXManager::SFXManager()
  */
 SFXManager::~SFXManager()
 {
-#if defined(ENABLE_SOUND) && !defined(__SWITCH__)
-    if (UserConfigParams::m_enable_sound)
-    {
-        m_thread.join();
-    }
-#endif
 
     // ---- clear m_all_sfx
     // not strictly necessary, but might avoid copy&paste problems
@@ -166,13 +145,6 @@ SFXManager::~SFXManager()
  */
 void SFXManager::queue(SFXCommands command,  SFXBase *sfx)
 {
-#ifdef ENABLE_SOUND
-    if (!UserConfigParams::m_enable_sound || STKProcess::getType() != PT_MAIN)
-        return;
-
-    SFXCommand *sfx_command = new SFXCommand(command, sfx);
-    queueCommand(sfx_command);
-#endif
 }   // queue
 
 //----------------------------------------------------------------------------
@@ -185,13 +157,6 @@ void SFXManager::queue(SFXCommands command,  SFXBase *sfx)
  */
 void SFXManager::queue(SFXCommands command, SFXBase *sfx, float f)
 {
-#ifdef ENABLE_SOUND
-    if (!UserConfigParams::m_enable_sound || STKProcess::getType() != PT_MAIN)
-        return;
-
-    SFXCommand *sfx_command = new SFXCommand(command, sfx, f);
-    queueCommand(sfx_command);
-#endif
 }   // queue(float)
 
 //----------------------------------------------------------------------------
@@ -204,27 +169,12 @@ void SFXManager::queue(SFXCommands command, SFXBase *sfx, float f)
  */
 void SFXManager::queue(SFXCommands command, SFXBase *sfx, const Vec3 &p)
 {
-#ifdef ENABLE_SOUND
-    if (!UserConfigParams::m_enable_sound || STKProcess::getType() != PT_MAIN)
-        return;
-
-    SFXCommand *sfx_command = new SFXCommand(command, sfx, p);
-    queueCommand(sfx_command);
-#endif
 }   // queue (Vec3)
 
 //----------------------------------------------------------------------------
 
 void SFXManager::queue(SFXCommands command, SFXBase *sfx, const Vec3 &p, SFXBuffer* buffer)
 {
-#ifdef ENABLE_SOUND
-    if (!UserConfigParams::m_enable_sound || STKProcess::getType() != PT_MAIN)
-        return;
-
-    SFXCommand *sfx_command = new SFXCommand(command, sfx, p);
-    sfx_command->m_buffer = buffer;
-    queueCommand(sfx_command);
-#endif
 }   // queue (Vec3)
 
 //----------------------------------------------------------------------------
@@ -239,13 +189,6 @@ void SFXManager::queue(SFXCommands command, SFXBase *sfx, const Vec3 &p, SFXBuff
 void SFXManager::queue(SFXCommands command, SFXBase *sfx, float f,
                        const Vec3 &p)
 {
-#ifdef ENABLE_SOUND
-    if (!UserConfigParams::m_enable_sound || STKProcess::getType() != PT_MAIN)
-        return;
-
-    SFXCommand *sfx_command = new SFXCommand(command, sfx, f, p);
-    queueCommand(sfx_command);
-#endif
 }   // queue(float, Vec3)
 
 //----------------------------------------------------------------------------
@@ -254,13 +197,6 @@ void SFXManager::queue(SFXCommands command, SFXBase *sfx, float f,
  */
 void SFXManager::queue(SFXCommands command, MusicInformation *mi)
 {
-#ifdef ENABLE_SOUND
-    if (!UserConfigParams::m_enable_sound || STKProcess::getType() != PT_MAIN)
-        return;
-
-    SFXCommand *sfx_command = new SFXCommand(command, mi);
-    queueCommand(sfx_command);
-#endif
 }   // queue(MusicInformation)
 //----------------------------------------------------------------------------
 /** Queues a command for the music manager that takes a floating point value
@@ -270,13 +206,6 @@ void SFXManager::queue(SFXCommands command, MusicInformation *mi)
  */
 void SFXManager::queue(SFXCommands command, MusicInformation *mi, float f)
 {
-#ifdef ENABLE_SOUND
-    if (!UserConfigParams::m_enable_sound || STKProcess::getType() != PT_MAIN)
-        return;
-
-    SFXCommand *sfx_command = new SFXCommand(command, mi, f);
-    queueCommand(sfx_command);
-#endif
 }   // queue(MusicInformation)
 
 //----------------------------------------------------------------------------
@@ -286,34 +215,6 @@ void SFXManager::queue(SFXCommands command, MusicInformation *mi, float f)
  */
 void SFXManager::queueCommand(SFXCommand *command)
 {
-#ifdef ENABLE_SOUND
-    if (!UserConfigParams::m_enable_sound || STKProcess::getType() != PT_MAIN)
-        return;
-        
-    m_sfx_commands.lock();
-    if (StateManager::get()->getGameState() != GUIEngine::MENU &&
-        m_sfx_commands.getData().size() > 20*RaceManager::get()->getNumberOfKarts()+20 &&
-        RaceManager::get()->getMinorMode() != RaceManager::MINOR_MODE_CUTSCENE)
-    {
-        if(command->m_command==SFX_POSITION || command->m_command==SFX_LOOP ||
-           command->m_command==SFX_SPEED    ||
-           command->m_command==SFX_SPEED_POSITION                               )
-        {
-            delete command;
-            static int count_messages = 0;
-            if(count_messages < 5)
-            {
-                Log::warn("SFXManager", "Throttling sfx - queue size %d",
-                         m_sfx_commands.getData().size());
-                count_messages++;
-            }
-            m_sfx_commands.unlock();
-            return;
-        }   // if throttling
-    }
-    m_sfx_commands.getData().push_back(command);
-    m_sfx_commands.unlock();
-#endif
 }   // queueCommand
 
 //----------------------------------------------------------------------------
@@ -322,15 +223,6 @@ void SFXManager::queueCommand(SFXCommand *command)
  */
 void SFXManager::stopThread()
 {
-#ifdef ENABLE_SOUND
-    if (UserConfigParams::m_enable_sound)
-    {
-        queue(SFX_EXIT);
-        // Make sure the thread wakes up.
-        m_condition_variable.notify_one();
-    }
-    else
-#endif
     {
         setCanBeDeleted();
     }
@@ -344,153 +236,6 @@ void SFXManager::stopThread()
  */
 void SFXManager::mainLoop(void *obj)
 {
-#ifdef ENABLE_SOUND
-    if (!UserConfigParams::m_enable_sound)
-        return;
-        
-#ifndef __SWITCH__
-    VS::setThreadName("SFXManager");
-#endif
-    SFXManager *me = (SFXManager*)obj;
-
-    std::unique_lock<std::mutex> ul = me->m_sfx_commands.acquireMutex();
-
-#ifdef __SWITCH__
-    int iterCount = 0;
-#endif
-    // Wait till we have an empty sfx in the queue
-    while (
-#ifdef __SWITCH__
-           // Don't spend too much time working on audio
-           ++iterCount != 30 && !me->m_sfx_commands.getData().empty()
-#else
-           me->m_sfx_commands.getData().empty() || me->m_sfx_commands.getData().front()->m_command!=SFX_EXIT
-#endif
-    )
-    {
-        PROFILER_PUSH_CPU_MARKER("Wait", 255, 0, 0);
-        bool empty = me->m_sfx_commands.getData().empty();
-
-        // Wait in cond_wait for a request to arrive. The 'while' is necessary
-        // since "spurious wakeups from the pthread_cond_wait ... may occur"
-        // (pthread_cond_wait man page)!
-#ifndef __SWITCH__
-        while (empty)
-        {
-            me->m_condition_variable.wait(ul);
-            empty = me->m_sfx_commands.getData().empty();
-        }
-#endif
-        SFXCommand *current = me->m_sfx_commands.getData().front();
-        me->m_sfx_commands.getData().erase(me->m_sfx_commands.getData().begin());
-
-        if (current->m_command == SFX_EXIT)
-        {
-            delete current;
-#ifdef __SWITCH__
-            return;
-#else
-            break;
-#endif
-        }
-        bool empty_queue = me->m_sfx_commands.getData().empty();
-        ul.unlock();
-        PROFILER_POP_CPU_MARKER();
-        PROFILER_PUSH_CPU_MARKER("Execute", 0, 255, 0);
-        switch (current->m_command)
-        {
-        case SFX_PLAY:     current->m_sfx->reallyPlayNow();       break;
-        case SFX_PLAY_POSITION:
-            current->m_sfx->reallyPlayNow(current->m_parameter, current->m_buffer);  break;
-        case SFX_STOP:     current->m_sfx->reallyStopNow();       break;
-        case SFX_PAUSE:    current->m_sfx->reallyPauseNow();      break;
-        case SFX_RESUME:   current->m_sfx->reallyResumeNow();     break;
-        case SFX_SPEED:    current->m_sfx->reallySetSpeed(
-                                  current->m_parameter.getX());   break;
-        case SFX_POSITION: current->m_sfx->reallySetPosition(
-                                         current->m_parameter);   break;
-        case SFX_SPEED_POSITION: current->m_sfx->reallySetSpeedPosition(
-                                         // Extract float from W component
-                                         current->m_parameter.getW(),
-                                         current->m_parameter);   break;
-        case SFX_VOLUME:   current->m_sfx->reallySetVolume(
-                                  current->m_parameter.getX());   break;
-        case SFX_MASTER_VOLUME:
-            current->m_sfx->reallySetMasterVolumeNow(
-                                  current->m_parameter.getX());   break;
-        case SFX_LOOP:     current->m_sfx->reallySetLoop(
-                             current->m_parameter.getX() != 0);   break;
-        case SFX_DELETE:     me->deleteSFX(current->m_sfx);       break;
-        case SFX_PAUSE_ALL:  me->reallyPauseAllNow();             break;
-        case SFX_RESUME_ALL: me->reallyResumeAllNow();            break;
-        case SFX_LISTENER:   me->reallyPositionListenerNow();     break;
-        case SFX_UPDATE:     me->reallyUpdateNow(current);        break;
-        case SFX_MUSIC_START:
-        {
-            if (!current->m_music_information->preStart())
-                break;
-            current->m_music_information->setDefaultVolume();
-            current->m_music_information->startMusic();           break;
-        }
-        case SFX_MUSIC_STOP:
-            current->m_music_information->stopMusic();            break;
-        case SFX_MUSIC_PAUSE:
-            current->m_music_information->pauseMusic();           break;
-        case SFX_MUSIC_RESUME:
-            current->m_music_information->resumeMusic();
-            // This might be necessary if the volume was changed
-            // in the in-game menu
-            current->m_music_information->setDefaultVolume();     break;
-        case SFX_MUSIC_SWITCH_FAST:
-            current->m_music_information->switchToFastMusic();    break;
-        case SFX_MUSIC_SET_TMP_VOLUME:
-        {
-            MusicInformation *mi = current->m_music_information;
-            mi->setTemporaryVolume(current->m_parameter.getX());  break;
-        }
-        case SFX_MUSIC_WAITING:
-               current->m_music_information->preStart();
-               current->m_music_information->setMusicWaiting();   break;
-        case SFX_MUSIC_DEFAULT_VOLUME:
-        {
-            current->m_music_information->setDefaultVolume();
-            break;
-        }
-        case SFX_CREATE_SOURCE:
-            current->m_sfx->init(); break;
-        default: assert("Not yet supported.");
-        }
-        delete current;
-        current = NULL;
-        PROFILER_POP_CPU_MARKER();
-        PROFILER_PUSH_CPU_MARKER("yield", 0, 0, 255);
-        if (empty_queue && me->sfxAllowed())
-        {
-            // Wait some time to let other threads run, then queue an
-            // update event to keep music playing.
-            uint64_t t = StkTime::getMonoTimeMs();
-            StkTime::sleep(1);
-            t = StkTime::getMonoTimeMs() - t;
-            me->queue(SFX_UPDATE, (SFXBase*)NULL, float(t / 1000.0));
-        }
-        ul = me->m_sfx_commands.acquireMutex();
-        PROFILER_POP_CPU_MARKER();
-    }   // while
-
-    // Signal that the sfx manager can now be deleted.
-    // We signal this even before cleaning up memory, since there is no
-    // need to keep the user waiting for STK to exit.
-    me->setCanBeDeleted();
-
-#ifndef __SWITCH__
-    // Clean up memory to avoid leak detection
-    while(!me->m_sfx_commands.getData().empty())
-    {
-        delete me->m_sfx_commands.getData().front();
-        me->m_sfx_commands.getData().erase(me->m_sfx_commands.getData().begin());
-    }
-#endif // __SWITCH__
-#endif // ENABLE_SOUD
     return;
 }   // mainLoop
 
@@ -701,14 +446,6 @@ SFXBase* SFXManager::createSoundSource(SFXBuffer* buffer,
 
     SFXBase* sfx = NULL;
     
-#ifdef ENABLE_SOUND
-    if (UserConfigParams::m_enable_sound && STKProcess::getType() == PT_MAIN)
-    {
-        //assert( alIsBuffer(buffer->getBufferID()) ); crashes on server
-        sfx = new SFXOpenAL(buffer, positional, buffer->getGain(), owns_buffer);
-    }
-    else
-#endif
     {
         sfx = new DummySFX(buffer, positional, buffer->getGain());
         
@@ -800,18 +537,6 @@ void SFXManager::deleteSFXMapping(const std::string &name)
  */
 void SFXManager::update()
 {
-#ifdef ENABLE_SOUND
-    if (!UserConfigParams::m_enable_sound)
-        return;
-
-    queue(SFX_UPDATE, (SFXBase*)NULL);
-    // Wake up the sfx thread to handle all queued up audio commands.
-    m_condition_variable.notify_one();
-
-#ifdef __SWITCH__
-    mainLoop(this);
-#endif
-#endif
 }   // update
 
 //----------------------------------------------------------------------------
@@ -821,43 +546,6 @@ void SFXManager::update()
 */
 void SFXManager::reallyUpdateNow(SFXCommand *current)
 {
-#ifdef ENABLE_SOUND
-    if (!UserConfigParams::m_enable_sound)
-        return;
-
-    if (m_last_update_time == std::numeric_limits<uint64_t>::max())
-    {
-        // first time
-        m_last_update_time = StkTime::getMonoTimeMs();
-    }
-
-    uint64_t previous_update_time = m_last_update_time;
-    m_last_update_time = StkTime::getMonoTimeMs();
-    float dt = float(m_last_update_time - previous_update_time) / 1000.0f;
-
-    assert(current->m_command==SFX_UPDATE);
-    if (music_manager->getCurrentMusic())
-        music_manager->getCurrentMusic()->update(dt);
-    m_all_sfx.lock();
-    for (std::vector<SFXBase*>::iterator i =  m_all_sfx.getData().begin();
-                                         i != m_all_sfx.getData().end(); i++)
-    {
-        if((*i)->getStatus()==SFXBase::SFX_PLAYING)
-            (*i)->updatePlayingSFX(dt);
-    }   // for i in m_all_sfx
-    m_all_sfx.unlock();
-
-    // We need to lock the quick sounds during update, since adding more
-    // quick sounds by another thread could invalidate the iterator.
-    m_quick_sounds.lock();
-    std::map<std::string, SFXBase*>::iterator i = m_quick_sounds.getData().begin();
-    for (; i != m_quick_sounds.getData().end(); i++)
-    {
-        if (i->second->getStatus() == SFXBase::SFX_PLAYING)
-            i->second->updatePlayingSFX(dt);
-    }   // for i in m_all_sfx
-    m_quick_sounds.unlock();
-#endif
 }   // reallyUpdateNow
 
 //----------------------------------------------------------------------------
@@ -963,20 +651,6 @@ void SFXManager::reallyResumeAllNow()
  */
 bool SFXManager::checkError(const std::string &context)
 {
-#ifdef ENABLE_SOUND
-    if (!UserConfigParams::m_enable_sound)
-        return true;
-
-    // Check (and clear) the error flag
-    int error = alGetError();
-
-    if (error != AL_NO_ERROR)
-    {
-        Log::error("SFXManager", "SFXOpenAL OpenAL error while %s: %s",
-                   context.c_str(), SFXManager::getErrorString(error).c_str());
-        return false;
-    }
-#endif
     return true;
 }   // checkError
 
@@ -1018,21 +692,6 @@ void SFXManager::setMasterSFXVolume(float gain)
 //-----------------------------------------------------------------------------
 const std::string SFXManager::getErrorString(int err)
 {
-#ifdef ENABLE_SOUND
-    if (!UserConfigParams::m_enable_sound)
-        return std::string("sound disabled");
-
-    switch(err)
-    {
-        case AL_NO_ERROR:          return std::string("AL_NO_ERROR"         );
-        case AL_INVALID_NAME:      return std::string("AL_INVALID_NAME"     );
-        case AL_INVALID_ENUM:      return std::string("AL_INVALID_ENUM"     );
-        case AL_INVALID_VALUE:     return std::string("AL_INVALID_VALUE"    );
-        case AL_INVALID_OPERATION: return std::string("AL_INVALID_OPERATION");
-        case AL_OUT_OF_MEMORY:     return std::string("AL_OUT_OF_MEMORY"    );
-        default:                   return std::string("UNKNOWN");
-    };
-#endif
 
     return std::string("sound disabled");
 }   // getErrorString
@@ -1061,30 +720,6 @@ void SFXManager::positionListener(const Vec3 &position, const Vec3 &front,
  */
 void SFXManager::reallyPositionListenerNow()
 {
-#ifdef ENABLE_SOUND
-    if (!sfxAllowed()) return;
-
-    m_listener_position.lock();
-    {
-
-        //forward vector
-        float orientation[6];
-        orientation[0] = m_listener_front.getX();
-        orientation[1] = m_listener_front.getY();
-        orientation[2] = -m_listener_front.getZ();
-
-        //up vector
-        orientation[3] = m_listener_up.getX();
-        orientation[4] = m_listener_up.getY();
-        orientation[5] = -m_listener_up.getZ();
-
-        const Vec3 &pos = m_listener_position.getData();
-        alListener3f(AL_POSITION, pos.getX(), pos.getY(), -pos.getZ());
-        alListenerfv(AL_ORIENTATION, orientation);
-    }
-    m_listener_position.unlock();
-
-#endif
 }   // reallyPositionListenerNow
 
 //-----------------------------------------------------------------------------
@@ -1096,31 +731,6 @@ void SFXManager::reallyPositionListenerNow()
  */
 SFXBase* SFXManager::quickSound(const std::string &sound_type)
 {
-#ifdef ENABLE_SOUND
-    if (!sfxAllowed()) return NULL;
-
-    std::unique_lock<std::mutex> ul = m_quick_sounds.acquireMutex();
-    std::map<std::string, SFXBase*>::iterator sound =
-                                     m_quick_sounds.getData().find(sound_type);
-
-    if (sound == m_quick_sounds.getData().end())
-    {
-        // sound not yet in our local list of quick sounds
-        SFXBase* new_sound = createSoundSource(sound_type, false);
-        if (new_sound == NULL) return NULL;
-        new_sound->play();
-        m_quick_sounds.getData()[sound_type] = new_sound;
-        return new_sound;
-    }
-    else
-    {
-        SFXBase *base_sound = sound->second;
-        if (base_sound->getStatus() != SFXBase::SFX_PLAYING)
-            base_sound->play();
-        return base_sound;
-    }
-#else
     return NULL;
-#endif
 }   // quickSound
 

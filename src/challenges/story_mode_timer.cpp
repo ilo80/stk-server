@@ -278,15 +278,6 @@ void StoryModeTimer::testPlayerRun()
     if(!m_player_can_speedrun && UserConfigParams::m_speedrun_mode)
     {
         UserConfigParams::m_speedrun_mode = false;
-#ifndef SERVER_ONLY
-        new MessageDialog(_("Speedrun mode disabled. It can only be enabled if the game"
-                            " has not been closed since the launch of the story mode.\n\n"
-                            "Closing the game before the story mode's"
-                            " completion invalidates the timer.\n\n"
-                            "To use the speedrun mode, please use a new profile."),
-                            MessageDialog::MESSAGE_DIALOG_OK,
-                            NULL, false, false, 0.6f, 0.7f);
-#endif
     }
 
     m_player_tested = true;

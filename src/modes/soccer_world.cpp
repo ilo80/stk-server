@@ -22,7 +22,6 @@
 #include "audio/sfx_base.hpp"
 #include "config/user_config.hpp"
 #include "io/file_manager.hpp"
-#include "graphics/irr_driver.hpp"
 #include "karts/abstract_kart_animation.hpp"
 #include "karts/kart_model.hpp"
 #include "karts/kart_properties.hpp"
@@ -33,7 +32,6 @@
 #include "network/stk_host.hpp"
 #include "network/stk_peer.hpp"
 #include "physics/physics.hpp"
-#include "states_screens/race_gui_base.hpp"
 #include "tracks/check_goal.hpp"
 #include "tracks/check_manager.hpp"
 #include "tracks/graph.hpp"
@@ -525,21 +523,6 @@ void SoccerWorld::onCheckGoalTriggered(bool first_goal)
             m_karts[m_ball_hitter]->getKartModel()
                 ->setAnimation(KartModel::AF_LOSE_START, true/* play_non_loop*/);
         }
-
-#ifndef SERVER_ONLY
-        // show a message once a goal is made
-        core::stringw msg;
-        if (sd.m_correct_goal)
-            msg = _("%s scored a goal!", sd.m_player);
-        else
-            msg = _("Oops, %s made an own goal!", sd.m_player);
-        if (m_race_gui)
-        {
-            m_race_gui->addMessage(msg, NULL, 3.0f,
-                video::SColor(255, 255, 0, 255), /*important*/true,
-                /*big_font*/false, /*outline*/true);
-        }
-#endif
 
         if (first_goal)
         {

@@ -71,57 +71,10 @@ public:
     virtual void draw(DrawCallType dct = DCT_NORMAL,
                       int material_id = -1) const
     {
-#ifndef SERVER_ONLY
-        glBindVertexArray(m_vao[0]);
-        glDrawArraysInstanced(
-            m_primitive_type == EPT_TRIANGLES ? GL_TRIANGLES :
-            m_primitive_type == EPT_TRIANGLE_STRIP ? GL_TRIANGLE_STRIP :
-            GL_TRIANGLE_FAN, 0, getVertexCount(), 1);
-#endif
     }
     // ------------------------------------------------------------------------
     virtual void uploadInstanceData()
     {
-#ifndef SERVER_ONLY
-        if (m_texture_trans.X != 0.0f || m_texture_trans.Y != 0.0f ||
-            m_update_trans || m_parent != NULL)
-        {
-            m_update_trans = false;
-            SPInstancedData id = SPInstancedData(getAbsoluteTransformation(),
-                m_texture_trans.X, m_texture_trans.Y, 0.0f, 0);
-            glBindBuffer(GL_ARRAY_BUFFER, m_ibo);
-            glBufferSubData(GL_ARRAY_BUFFER, 0, 44, id.getData());
-            glBindBuffer(GL_ARRAY_BUFFER, 0);
-        }
-        if (m_update_offset >= 0 && !m_vertices.empty())
-        {
-            glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
-            unsigned new_size = m_gl_vbo_size;
-            while (m_vertices.size() > new_size)
-            {
-                // Power of 2 allocation strategy, like std::vector in gcc
-                new_size <<= 1;
-            }
-            if (new_size != m_gl_vbo_size)
-            {
-                m_update_offset = 0;
-                m_gl_vbo_size = new_size;
-                m_vertices.reserve(m_gl_vbo_size);
-                glBufferData(GL_ARRAY_BUFFER, m_gl_vbo_size * 48,
-                    m_vertices.data(), GL_DYNAMIC_DRAW);
-            }
-            else
-            {
-                const int length =
-                    ((int)m_vertices.size() - m_update_offset) * 48;
-                assert(length > 0);
-                glBufferSubData(GL_ARRAY_BUFFER, m_update_offset * 48, length,
-                    m_vertices.data() + m_update_offset);
-            }
-            glBindBuffer(GL_ARRAY_BUFFER, 0);
-            m_update_offset = -1;
-        }
-#endif
     }
     // ------------------------------------------------------------------------
     virtual void uploadGLMesh() {}

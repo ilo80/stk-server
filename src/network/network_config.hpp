@@ -41,11 +41,6 @@ namespace Online
     class XMLRequest;
 }
 
-namespace GUIEngine
-{
-    class Screen;
-}
-
 class InputDevice;
 class PlayerProfile;
 
@@ -276,7 +271,6 @@ public:
     // ------------------------------------------------------------------------
     const std::string& getServerIdFile() const { return m_server_id_file; }
     // ------------------------------------------------------------------------
-    std::vector<GUIEngine::Screen*> getResetScreens(bool lobby = false) const;
     // ------------------------------------------------------------------------
     void setJoinedServerVersion(uint32_t v)    { m_joined_server_version = v; }
     // ------------------------------------------------------------------------

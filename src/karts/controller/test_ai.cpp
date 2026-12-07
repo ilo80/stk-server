@@ -24,7 +24,6 @@
 #ifdef AI_DEBUG
 #  include "graphics/irr_driver.hpp"
 #endif
-#include "graphics/show_curve.hpp"
 #include "graphics/slip_stream.hpp"
 #include "items/attachment.hpp"
 #include "items/item_manager.hpp"
@@ -38,9 +37,6 @@
 #include "karts/rescue_animation.hpp"
 #include "karts/skidding.hpp"
 #include "modes/linear_world.hpp"
-#ifndef SERVER_ONLY
-#include "modes/profile_world.hpp"
-#endif
 #include "physics/triangle_mesh.hpp"
 #include "race/race_manager.hpp"
 #include "tracks/drive_graph.hpp"
@@ -1492,10 +1488,6 @@ void SkiddingAI::computeNearestKarts()
     // Compute distance to nearest player kart
     float max_overall_distance = 0.0f;
     unsigned int n = RaceManager::get()->getNumPlayers();
-#ifndef SERVER_ONLY
-    if (ProfileWorld::isProfileMode())
-        n = 0;
-#endif
     for(unsigned int i=0; i<n; i++)
     {
         unsigned int kart_id =

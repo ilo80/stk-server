@@ -2922,11 +2922,7 @@ void ServerLobby::handleUnencryptedConnection(std::shared_ptr<STKPeer> peer,
         }
         for (unsigned i = 0; i < ai_add; i++)
         {
-#ifdef SERVER_ONLY
             core::stringw name = L"Bot";
-#else
-            core::stringw name = _("Bot");
-#endif
             name += core::stringw(" ") + StringUtils::toWString(i + 1);
             
             m_ai_profiles.push_back(std::make_shared<NetworkPlayerProfile>

@@ -147,11 +147,7 @@ SPMesh* convertEVTStandard(irr::scene::IMesh* mesh,
 // ----------------------------------------------------------------------------
 void uploadSPM(irr::scene::IMesh* mesh);
 // ----------------------------------------------------------------------------
-#ifdef SERVER_ONLY
 inline void setMaxTextureSize() {}
-#else
-void setMaxTextureSize();
-#endif
 // ----------------------------------------------------------------------------
 inline void unsetMaxTextureSize()          { sp_max_texture_size.store(2048); }
 // ----------------------------------------------------------------------------

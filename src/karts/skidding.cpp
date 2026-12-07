@@ -18,9 +18,6 @@
 
 #include "karts/skidding.hpp"
 
-#ifdef SKID_DEBUG
-#  include "graphics/show_curve.hpp"
-#endif
 #include "achievements/achievements_status.hpp"
 #include "config/player_manager.hpp"
 #include "karts/kart.hpp"
@@ -39,14 +36,6 @@
  */
 Skidding::Skidding(Kart *kart)
 {
-#ifdef SKID_DEBUG
-    m_predicted_curve = new ShowCurve(0.05f, 0.05f,
-                                      irr::video::SColor(128, 0, 128, 0));
-    m_actual_curve    = new ShowCurve(0.05f, 0.05f,
-                                      irr::video::SColor(128, 0, 0, 128));
-    m_predicted_curve->setVisible(false);
-    m_actual_curve->setVisible(false);
-#endif
     m_kart = kart;
     m_skid_reduce_turn_delta = m_kart->getKartProperties()->getSkidReduceTurnMax()
                              - m_kart->getKartProperties()->getSkidReduceTurnMin();
@@ -56,10 +45,6 @@ Skidding::Skidding(Kart *kart)
 // ----------------------------------------------------------------------------
 Skidding::~Skidding()
 {
-#ifdef SKID_DEBUG
-    delete m_predicted_curve;
-    delete m_actual_curve;
-#endif
 }   // ~Skidding
 
 // ----------------------------------------------------------------------------
@@ -464,38 +449,6 @@ void Skidding::update(int ticks, bool is_on_ground,
                     m_graphical_remaining_jump_time = m_remaining_jump_time;
             }
 
-#ifdef SKID_DEBUG
-#define SPEED 20.0f
-            m_real_steering = updateSteering(steering, dt);
-            m_actual_curve->clear();
-            m_actual_curve->setVisible(true);
-            m_predicted_curve->clear();
-            m_predicted_curve->setVisible(true);
-            m_predicted_curve->setPosition(m_kart->getXYZ());
-            m_predicted_curve->setHeading(m_kart->getHeading());
-            float angle = m_kart->getMaxSteerAngle(SPEED)
-                        * fabsf(getSteeringFraction());
-            //FIXME : what is this for ?
-            float r = kp->getWheelBase()
-                    / asinf(angle)*1.0f;
-
-            const int num_steps = 50;
-
-            float dx = 2*r / num_steps;
-
-            for(float x = 0; x <=2*r; x+=dx)
-            {
-                float real_x = m_skid_state==SKID_ACCUMULATE_LEFT ? -x : x;
-                Vec3 xyz(real_x, 0.2f, sqrt(r*r-(r-x)*(r-x))*(1.0f+SPEED/150.0f)
-                          *(1+(angle/m_kart->getMaxSteerAngle(SPEED)-0.6f)*0.1f));
-                Vec3 xyz1=m_kart->getTrans()(xyz);
-                Log::debug("Skidding", "predict %f %f %f speed %f angle %f",
-                    xyz1.getX(), xyz1.getY(), xyz1.getZ(),
-                    m_kart->getSpeed(), angle);
-                m_predicted_curve->addPoint(xyz);
-            }
-
-#endif
             m_skid_time  = 0;   // fallthrough
         }
     case SKID_BREAK:
@@ -505,23 +458,6 @@ void Skidding::update(int ticks, bool is_on_ground,
     case SKID_ACCUMULATE_LEFT:
     case SKID_ACCUMULATE_RIGHT:
         {
-#ifdef SKID_DEBUG
-            Vec3 v=m_kart->getVelocity();
-            if(v.length()>5)
-            {
-                float r = SPEED/sqrt(v.getX()*v.getX() + v.getZ()*v.getZ());
-                v.setX(v.getX()*r);
-                v.setZ(v.getZ()*r);
-                m_kart->getBody()->setLinearVelocity(v);
-
-            }
-
-            m_actual_curve->addPoint(m_kart->getXYZ());
-            Log::debug("Skidding", "actual %f %f %f turn %f speed %f angle %f",
-                m_kart->getXYZ().getX(),m_kart->getXYZ().getY(),m_kart->getXYZ().getZ(),
-                m_real_steering, m_kart->getSpeed(),
-                m_kart->getMaxSteerAngle(m_kart->getSpeed()));
-#endif
             m_skid_time += ticks;
             float bonus_time, bonus_speed, bonus_force;
             unsigned int level = getSkidBonus(&bonus_time, &bonus_speed,

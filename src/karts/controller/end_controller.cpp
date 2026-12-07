@@ -36,7 +36,6 @@
 #include <iostream>
 
 #ifdef AI_DEBUG
-#include "graphics/irr_driver.hpp"
 #endif
 
 #include "karts/abstract_kart.hpp"
@@ -44,7 +43,6 @@
 #include "karts/rescue_animation.hpp"
 #include "modes/linear_world.hpp"
 #include "race/race_manager.hpp"
-#include "states_screens/race_result_gui.hpp"
 #include "tracks/drive_graph.hpp"
 #include "tracks/drive_node.hpp"
 #include "tracks/track.hpp"
@@ -166,12 +164,6 @@ bool EndController::action(PlayerAction action, int value, bool dry_run)
 {
     if(action!=PA_FIRE) return true;
 
-#ifndef SERVER_ONLY
-    RaceResultGUI *race_result_gui =
-        dynamic_cast<RaceResultGUI*>(World::getWorld()->getRaceGUI());
-    if(!race_result_gui) return true;
-    race_result_gui->nextPhase();
-#endif
     return true;
 }   // action
 

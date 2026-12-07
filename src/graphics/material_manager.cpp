@@ -23,10 +23,8 @@
 #include <sstream>
 
 #include "config/user_config.hpp"
-#include "graphics/central_settings.hpp"
 #include "graphics/material.hpp"
 #include "graphics/particle_kind_manager.hpp"
-#include "graphics/sp/sp_texture_manager.hpp"
 #include "io/file_manager.hpp"
 #include "io/xml_node.hpp"
 #include "modes/world.hpp"
@@ -57,10 +55,6 @@ MaterialManager::MaterialManager()
  */
 MaterialManager::~MaterialManager()
 {
-#ifndef SERVER_ONLY
-    if (CVS->isGLSL())
-        SP::SPTextureManager::get()->stopThreads();
-#endif
 
     for(unsigned int i=0; i<m_materials.size(); i++)
     {
@@ -276,6 +270,23 @@ void MaterialManager::loadMaterial()
 
     // Save index of shared textures
     m_shared_material_index = (int)m_materials.size();
+
+    // Surface materials are matched by the resolved texture file. A data
+    // package without image files, or without the empty markers that the
+    // server asset assembler writes in their place, resolves none of them.
+    unsigned resolved = 0;
+    for (const Material* m : m_materials)
+    {
+        if (!m->getTexFullPath().empty())
+            resolved++;
+    }
+    if (!m_materials.empty() && resolved == 0)
+    {
+        Log::error("MaterialManager", "No texture file of the shared "
+            "materials was found. Track surfaces (reset, zipper, slowdown) "
+            "will not match clients. Rebuild the data package with "
+            "tools/assemble_server_assets.py.");
+    }
 }   // MaterialManager
 
 //-----------------------------------------------------------------------------

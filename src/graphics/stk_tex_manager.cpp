@@ -18,9 +18,7 @@
 #include "graphics/stk_tex_manager.hpp"
 #include "config/hardware_stats.hpp"
 #include "config/user_config.hpp"
-#include "graphics/central_settings.hpp"
 #include "graphics/server_dummy_texture.hpp"
-#include "guiengine/engine.hpp"
 #include "io/file_manager.hpp"
 #include "karts/kart_properties.hpp"
 #include "karts/kart_properties_manager.hpp"
@@ -30,32 +28,15 @@
 #include "utils/log.hpp"
 
 #include <algorithm>
-#ifndef SERVER_ONLY
-#include <ge_main.hpp>
-#include <ge_vulkan_driver.hpp>
-#include <ge_texture.hpp>
-#endif
 
 #include <IFileSystem.h>
 
 // ----------------------------------------------------------------------------
 STKTexManager::~STKTexManager()
 {
-#ifndef SERVER_ONLY
-    GE::GEVulkanDriver* gevd = GE::getVKDriver();
-    if (gevd)
-    {
-        gevd->waitIdle(/*flush_command_loader*/false);
-        gevd->setDisableWaitIdle(true);
-    }
-#endif
 
     removeTexture(NULL/*texture*/, true/*remove_all*/);
 
-#ifndef SERVER_ONLY
-    if (gevd)
-        gevd->setDisableWaitIdle(false);
-#endif
 }   // ~STKTexManager
 
 // ----------------------------------------------------------------------------
@@ -89,9 +70,7 @@ video::ITexture* STKTexManager::getTexture(const std::string& path,
 {
     if (path.empty())
     {
-#ifndef SERVER_ONLY
         Log::error("STKTexManager", "Texture name is empty.");
-#endif
         return NULL;
     }
 
@@ -99,11 +78,8 @@ video::ITexture* STKTexManager::getTexture(const std::string& path,
     if (ret != m_all_textures.end())
         return ret->second;
 
-#ifdef SERVER_ONLY
-    // Simulation code still uses texture identity to resolve surface
-    // materials. Preserve that identity without probing for client media.
-    return addTexture(new ServerDummyTexture(path));
-#else
+    // Resolve the file like upstream does, but never decode it: the server
+    // only needs the texture's path, which selects its surface material.
     video::ITexture* new_texture = NULL;
     std::string full_path;
     if (path.find('/') == std::string::npos)
@@ -115,35 +91,11 @@ video::ITexture* STKTexManager::getTexture(const std::string& path,
             return new_texture;
     }
 
-    if (GUIEngine::isNoGraphics())
-    {
-        new_texture =
-            new ServerDummyTexture(full_path.empty() ? path : full_path);
-    }
-    else
-    {
-        new_texture =
-            GE::createTexture(full_path.empty() ? path : full_path,
-            image_mani);
-    }
-    if (new_texture->loadingFailed())
-    {
-        const char* name = new_texture->getName().getPtr();
-        if (!m_texture_error_message.empty())
-        {
-            Log::error("STKTexManager", "%s",
-                m_texture_error_message.c_str());
-        }
-        Log::error("STKTexManager", "Texture %s not found or invalid.",
-            name);
-        m_all_textures[name] = NULL;
-        delete new_texture;
-        return NULL;
-    }
+    new_texture =
+        new ServerDummyTexture(full_path.empty() ? path : full_path);
 
     addTexture(new_texture);
     return new_texture;
-#endif
 }   // getTexture
 
 // ----------------------------------------------------------------------------
@@ -256,14 +208,6 @@ bool STKTexManager::hasTexture(const std::string& path)
 // ----------------------------------------------------------------------------
 void STKTexManager::reloadAllTextures(bool mesh_texture_only)
 {
-#ifndef SERVER_ONLY
-    GE::GEVulkanDriver* gevd = GE::getVKDriver();
-    if (gevd)
-    {
-        gevd->waitIdle();
-        gevd->setDisableWaitIdle(true);
-    }
-#endif
 
     std::set<std::string> mesh_texture_paths, icons;
     if (mesh_texture_only)
@@ -334,8 +278,4 @@ void STKTexManager::reloadAllTextures(bool mesh_texture_only)
             p.second->reload();
     }
 
-#ifndef SERVER_ONLY
-    if (gevd)
-        gevd->setDisableWaitIdle(false);
-#endif
 }   // reloadAllTextures

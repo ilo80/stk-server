@@ -22,14 +22,9 @@
 #include "audio/sfx_buffer.hpp"
 #include "challenges/unlock_manager.hpp"
 #include "config/user_config.hpp"
-#include "graphics/central_settings.hpp"
 #include "graphics/irr_driver.hpp"
 #include "graphics/light.hpp"
 #include "graphics/material_manager.hpp"
-#include "graphics/particle_emitter.hpp"
-#include "graphics/particle_kind_manager.hpp"
-#include "graphics/stk_particle.hpp"
-#include "graphics/sp/sp_shader_manager.hpp"
 #include "io/file_manager.hpp"
 #include "io/xml_node.hpp"
 #include "items/item_manager.hpp"
@@ -243,12 +238,6 @@ TrackObjectPresentationLibraryNode::TrackObjectPresentationLibraryNode(
         file_manager->pushTextureSearchPath(lib_path + "/", unique_id);
         file_manager->pushModelSearchPath(lib_path);
         material_manager->pushTempMaterial(lib_path + "/materials.xml");
-#ifndef SERVER_ONLY
-        if (CVS->isGLSL())
-        {
-            SP::SPShaderManager::get()->loadSPShaders(lib_path);
-        }
-#endif
         model_def_loader.addToLibrary(name, libroot);
 
         // Load LOD groups
@@ -475,21 +464,6 @@ TrackObjectPresentationMesh::TrackObjectPresentationMesh(
 
     m_model_file = model_file;
     file_manager->pushTextureSearchPath(StringUtils::getPath(model_file), "");
-#ifndef SERVER_ONLY
-    bool animated  = (UserConfigParams::m_particles_effects > 1 ||
-                      World::getWorld()->getIdent() == IDENT_CUTSCENE);
-    if (file_manager->fileExists(model_file))
-    {
-        if (animated)
-        {
-            m_mesh = irr_driver->getAnimatedMesh(model_file);
-        }
-        else
-        {
-            m_mesh = irr_driver->getMesh(model_file);
-        }
-    }
-#endif
 
     if (!m_mesh)
     {
@@ -825,33 +799,6 @@ TrackObjectPresentationBillboard::TrackObjectPresentationBillboard(
 // ----------------------------------------------------------------------------
 void TrackObjectPresentationBillboard::updateGraphics(float dt)
 {
-    if (GUIEngine::isNoGraphics()) return;
-#ifndef SERVER_ONLY
-    if (m_fade_out_when_close)
-    {
-        scene::ICameraSceneNode* curr_cam = irr_driver->getSceneManager()
-                                                      ->getActiveCamera();
-        const float dist =  m_node->getAbsolutePosition()
-                           .getDistanceFrom( curr_cam->getPosition() );
-
-        scene::IBillboardSceneNode* node = (scene::IBillboardSceneNode*)m_node;
-
-        if (dist < m_fade_out_start)
-        {
-            node->setColor(video::SColor(0, 255, 255, 255));
-        }
-        else if (dist > m_fade_out_end)
-        {
-            node->setColor(video::SColor(255, 255, 255, 255));
-        }
-        else
-        {
-            int a = (int)(255*(dist - m_fade_out_start)
-                          / (m_fade_out_end - m_fade_out_start));
-            node->setColor(video::SColor(a, 255, 255, 255));
-        }
-    }   // m_fade_out_when_close
-#endif
 }   // update
 
 // ----------------------------------------------------------------------------
@@ -875,9 +822,6 @@ TrackObjectPresentationParticles::TrackObjectPresentationParticles(
         m_init_hpr.Z = 0;
     }
 
-#ifndef SERVER_ONLY
-    m_emitter = NULL;
-#endif
     m_lod_emitter_node = NULL;
     std::string path;
     xml_node.get("kind", &path);
@@ -892,71 +836,16 @@ TrackObjectPresentationParticles::TrackObjectPresentationParticles(
     m_delayed_stop = false;
     m_delayed_stop_time = 0.0;
 
-#ifndef SERVER_ONLY
-    try
-    {
-        ParticleKind* kind = ParticleKindManager::get()->getParticles(path);
-        if (kind == NULL)
-        {
-            throw std::runtime_error(path + " could not be loaded");
-        }
-        ParticleEmitter* emitter = new ParticleEmitter(kind, m_init_xyz, parent);
-
-
-        if (clip_distance > 0)
-        {
-            scene::ISceneManager* sm = irr_driver->getSceneManager();
-            scene::ISceneNode* sroot = sm->getRootSceneNode();
-            LODNode* lod = new LODNode("particles", !parent ? sroot : parent, sm);
-            lod->add(clip_distance, (scene::ISceneNode*)emitter->getNode(), true);
-            m_node = lod;
-            m_lod_emitter_node = lod;
-            m_emitter = emitter;
-        }
-        else
-        {
-            m_node = emitter->getNode();
-            m_emitter = emitter;
-        }
-
-        if (m_trigger_condition.size() > 0 || !auto_emit)
-        {
-            m_emitter->setCreationRateAbsolute(0.0f);
-        }
-    }
-    catch (std::runtime_error& e)
-    {
-        Log::warn ("Track", "Could not load particles '%s'; cause :\n    %s",
-                   path.c_str(), e.what());
-    }
-#endif
 }   // TrackObjectPresentationParticles
 
 // ----------------------------------------------------------------------------
 TrackObjectPresentationParticles::~TrackObjectPresentationParticles()
 {
-#ifndef SERVER_ONLY
-    if (m_emitter)
-    {
-        if (m_lod_emitter_node != NULL)
-        {
-            irr_driver->removeNode(m_lod_emitter_node);
-            m_emitter->unsetNode();
-        }
-        delete m_emitter; // this will also delete m_node
-    }
-#endif
 }   // ~TrackObjectPresentationParticles
 
 // ----------------------------------------------------------------------------
 void TrackObjectPresentationParticles::updateGraphics(float dt)
 {
-#ifndef SERVER_ONLY
-    if (m_emitter != NULL)
-    {
-        m_emitter->update(dt);
-    }
-#endif
 
     if (m_delayed_stop)
     {
@@ -972,23 +861,10 @@ void TrackObjectPresentationParticles::updateGraphics(float dt)
 // ----------------------------------------------------------------------------
 void TrackObjectPresentationParticles::triggerParticles()
 {
-#ifndef SERVER_ONLY
-    if (m_emitter != NULL)
-    {
-        m_emitter->setCreationRateAbsolute(1.0f);
-        m_emitter->setParticleType(m_emitter->getParticlesInfo());
-    }
-#endif
 }   // triggerParticles
 // ----------------------------------------------------------------------------
 void TrackObjectPresentationParticles::stop()
 {
-#ifndef SERVER_ONLY
-    if (m_emitter != NULL)
-    {
-        m_emitter->setCreationRateAbsolute(0.0f);
-    }
-#endif
 }
 // ----------------------------------------------------------------------------
 void TrackObjectPresentationParticles::stopIn(double delay)
@@ -999,13 +875,6 @@ void TrackObjectPresentationParticles::stopIn(double delay)
 // ----------------------------------------------------------------------------
 void TrackObjectPresentationParticles::setRate(float rate)
 {
-#ifndef SERVER_ONLY
-    if (m_emitter != NULL)
-    {
-        m_emitter->setCreationRateAbsolute(rate);
-        m_emitter->setParticleType(m_emitter->getParticlesInfo());
-    }
-#endif
 }   // setRate
 
 // ----------------------------------------------------------------------------
@@ -1023,16 +892,6 @@ TrackObjectPresentationLight::TrackObjectPresentationLight(
 
     m_distance = 20.f * m_energy;
     xml_node.get("distance", &m_distance);
-#ifndef SERVER_ONLY
-    if (CVS->isGLSL() ||
-        irr_driver->getVideoDriver()->getDriverType() == video::EDT_VULKAN)
-    {
-        m_node = irr_driver->addLight(m_init_xyz, m_energy, m_distance,
-                                      colorf.r, colorf.g, colorf.b, false,
-                                      parent);
-    }
-    else
-#endif
     {
         m_node = NULL; // lights require shaders to work
     }

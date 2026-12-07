@@ -29,11 +29,8 @@
 #include "audio/sfx_base.hpp"
 #include "achievements/achievements_status.hpp"
 #include "config/player_manager.hpp"
-#include "graphics/explosion.hpp"
-#include "graphics/irr_driver.hpp"
 #include "graphics/material.hpp"
 #include "graphics/mesh_tools.hpp"
-#include "guiengine/engine.hpp"
 #include "io/xml_node.hpp"
 #include "items/projectile_manager.hpp"
 #include "karts/abstract_kart.hpp"
@@ -91,18 +88,6 @@ Flyable::Flyable(AbstractKart *kart, PowerupManager::PowerupType type,
     m_last_deleted_ticks = -1;
 
     // Add the graphical model
-#ifndef SERVER_ONLY
-    if (!GUIEngine::isNoGraphics())
-    {
-        setNode(irr_driver->addMesh(m_st_model[type],
-            StringUtils::insertValues("flyable_%i", (int)type)));
-#ifdef DEBUG
-        std::string debug_name("flyable: ");
-        debug_name += type;
-        getNode()->setName(debug_name.c_str());
-#endif
-    }
-#endif
     // Smooth network body for flyable doesn't seem to be needed, most of the
     // time it rewinds almost the same
     SmoothNetworkBody::setEnable(false);
@@ -630,10 +615,7 @@ void Flyable::explode(AbstractKart *kart_hit, PhysicalObject *object,
  */
 HitEffect* Flyable::getHitEffect() const
 {
-    if (GUIEngine::isNoGraphics())
-        return NULL;
-    return m_deleted_once ? NULL :
-        new Explosion(getXYZ(), "explosion", "explosion_cake.xml");
+    return NULL;
 }   // getHitEffect
 
 // ----------------------------------------------------------------------------

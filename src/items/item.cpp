@@ -22,9 +22,6 @@
 #include "SColor.h"
 #include "graphics/irr_driver.hpp"
 #include "graphics/lod_node.hpp"
-#include "graphics/sp/sp_mesh.hpp"
-#include "graphics/sp/sp_mesh_node.hpp"
-#include "guiengine/engine.hpp"
 #include "items/item_manager.hpp"
 #include "karts/abstract_kart.hpp"
 #include "modes/world.hpp"
@@ -230,30 +227,6 @@ Item::Item(ItemType type, const Vec3& xyz, const Vec3& normal,
     m_graphical_type    = getGrahpicalType();
 
     m_node = NULL;
-    if (mesh && !GUIEngine::isNoGraphics())
-    {
-        LODNode* lodnode =
-            new LODNode("item", irr_driver->getSceneManager()->getRootSceneNode(),
-            irr_driver->getSceneManager());
-        scene::ISceneNode* meshnode =
-            irr_driver->addMesh(mesh, StringUtils::insertValues("item_%i", (int)type));
-
-        lodnode->add(1, meshnode, true);
-        if (lowres_mesh != NULL)
-        {
-            scene::ISceneNode* meshnode =
-                irr_driver->addMesh(lowres_mesh,
-                StringUtils::insertValues("item_lo_%i", (int)type));
-            lodnode->add(2, meshnode, true);
-        }
-
-        // Auto-compute the rendering distance, but use a high scaling factor
-        // to ensure that even at low settings, on-track items only become invisible
-        // when already quite far.
-        lodnode->autoComputeLevel(24); // The distance grows with the square root of the scaling factor
-        m_node = lodnode;
-        m_appear_anime_node = irr_driver->getSceneManager()->addEmptySceneNode(m_node);
-    }
     setType(type);
     handleNewMesh(getGrahpicalType());
 
@@ -329,30 +302,6 @@ void Item::initItem(ItemType type, const Vec3 &xyz, const Vec3&normal)
 //-----------------------------------------------------------------------------
 void Item::setMesh(scene::IMesh* mesh, scene::IMesh* lowres_mesh)
 {
-#ifndef SERVER_ONLY
-    if (m_node == NULL)
-        return;
-
-    unsigned i = 0;
-    for (auto* node : m_node->getAllNodes())
-    {
-        scene::IMesh* m = i == 0 ? mesh : lowres_mesh;
-        if (m == NULL)
-        {
-            continue;
-        }
-        SP::SPMeshNode* spmn = dynamic_cast<SP::SPMeshNode*>(node);
-        if (spmn)
-        {
-            spmn->setMesh(static_cast<SP::SPMesh*>(m));
-        }
-        else
-        {
-            ((scene::IMeshSceneNode*)node)->setMesh(m);
-        }
-        i++;
-    }
-#endif
 }   // setMesh
 
 //-----------------------------------------------------------------------------
@@ -398,37 +347,6 @@ void Item::reset()
 // ----------------------------------------------------------------------------
 void Item::handleNewMesh(ItemType type)
 {
-#ifndef SERVER_ONLY
-    if (m_node == NULL)
-        return;
-    setMesh(ItemManager::getItemModel(type),
-        ItemManager::getItemLowResolutionModel(type));
-    for (auto* node : m_node->getAllNodes())
-    {
-        SP::SPMeshNode* spmn = dynamic_cast<SP::SPMeshNode*>(node);
-        if (spmn)
-            spmn->setGlowColor(ItemManager::getGlowColor(type));
-    }
-    Vec3 hpr;
-    hpr.setHPR(getOriginalRotation());
-    m_node->setRotation(hpr.toIrrHPR());
-
-    if (m_icon_node)
-        m_appear_anime_node->removeChild(m_icon_node);
-    m_icon_node = NULL;
-    auto icon = ItemManager::getIcon(type);
-
-    if (!icon.empty())
-    {
-        m_icon_node = irr_driver->addBillboard(core::dimension2df(1.0f, 1.0f),
-                                        icon, m_appear_anime_node);
-
-        m_icon_node->setPosition(core::vector3df(0.0f, 0.5f, 0.0f));
-        m_icon_node->setVisible(false);
-        ((scene::IBillboardSceneNode*)m_icon_node)
-            ->setColor(ItemManager::getGlowColor(type).toSColor());
-    }
-#endif
 }   // handleNewMesh
 
 // ----------------------------------------------------------------------------

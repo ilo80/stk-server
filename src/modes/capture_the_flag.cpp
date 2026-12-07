@@ -19,8 +19,6 @@
 #include "audio/sfx_base.hpp"
 #include "io/file_manager.hpp"
 #include "items/powerup.hpp"
-#include "graphics/irr_driver.hpp"
-#include "guiengine/engine.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/controller/controller.hpp"
 #include "karts/kart_model.hpp"
@@ -31,7 +29,6 @@
 #include "network/server_config.hpp"
 #include "network/stk_host.hpp"
 #include "physics/triangle_mesh.hpp"
-#include "states_screens/race_gui.hpp"
 #include "tracks/track.hpp"
 #include "tracks/track_object_manager.hpp"
 #include "utils/string_utils.hpp"
@@ -53,40 +50,11 @@ CaptureTheFlag::CaptureTheFlag() : FreeForAll()
     m_red_flag_indicator = m_blue_flag_indicator = NULL;
     m_red_flag_mesh = m_blue_flag_mesh = NULL;
     m_scored_sound = NULL;
-#ifndef SERVER_ONLY
-    if (GUIEngine::isNoGraphics())
-        return;
-
-    file_manager->pushTextureSearchPath(
-        file_manager->getAsset(FileManager::MODEL,""), "models");
-    m_red_flag_mesh = irr_driver->getAnimatedMesh
-        (file_manager->getAsset(FileManager::MODEL, "red_flag.spm"));
-    m_blue_flag_mesh = irr_driver->getAnimatedMesh
-        (file_manager->getAsset(FileManager::MODEL, "blue_flag.spm"));
-    assert(m_red_flag_mesh);
-    assert(m_blue_flag_mesh);
-    irr_driver->grabAllTextures(m_red_flag_mesh);
-    irr_driver->grabAllTextures(m_blue_flag_mesh);
-    file_manager->popTextureSearchPath();
-    m_scored_sound = SFXManager::get()->createSoundSource("goal_scored");
-#endif
 }   // CaptureTheFlag
 
 // ----------------------------------------------------------------------------
 CaptureTheFlag::~CaptureTheFlag()
 {
-#ifndef SERVER_ONLY
-    if (GUIEngine::isNoGraphics())
-        return;
-
-    m_red_flag_node->drop();
-    m_blue_flag_node->drop();
-    irr_driver->dropAllTextures(m_red_flag_mesh);
-    irr_driver->dropAllTextures(m_blue_flag_mesh);
-    irr_driver->removeMeshFromCache(m_red_flag_mesh);
-    irr_driver->removeMeshFromCache(m_blue_flag_mesh);
-    m_scored_sound->deleteSFX();
-#endif
 }   // ~CaptureTheFlag
 
 // ----------------------------------------------------------------------------
@@ -104,34 +72,6 @@ void CaptureTheFlag::init()
         m_blue_flag->rewinderAdd();
     }
 
-#ifndef SERVER_ONLY
-    if (GUIEngine::isNoGraphics())
-        return;
-
-    m_red_flag_node = irr_driver->addAnimatedMesh(m_red_flag_mesh, "red_flag");
-    m_blue_flag_node = irr_driver->addAnimatedMesh(m_blue_flag_mesh, "blue_flag");
-    assert(m_red_flag_node);
-    assert(m_blue_flag_node);
-    m_red_flag_node->grab();
-    m_blue_flag_node->grab();
-
-    std::string red_path =
-        file_manager->getAsset(FileManager::GUI_ICON, "red_arrow.png");
-    std::string blue_path =
-        file_manager->getAsset(FileManager::GUI_ICON, "blue_arrow.png");
-
-    m_red_flag_indicator = irr_driver->addBillboard(
-        core::dimension2df(1.5f, 1.5f), red_path, NULL);
-    m_red_flag_indicator->setPosition(Vec3(
-        orig_red(Vec3(0.0f, 2.5f, 0.0f))).toIrrVector());
-    m_blue_flag_indicator = irr_driver->addBillboard(
-        core::dimension2df(1.5f, 1.5f), blue_path, NULL);
-    m_blue_flag_indicator->setPosition(Vec3(
-        orig_blue(Vec3(0.0f, 2.5f, 0.0f))).toIrrVector());
-
-    m_red_flag->initFlagRenderInfo(m_red_flag_node);
-    m_blue_flag->initFlagRenderInfo(m_blue_flag_node);
-#endif
 }   // init
 
 // ----------------------------------------------------------------------------
@@ -148,15 +88,6 @@ void CaptureTheFlag::reset(bool restart)
     m_red_flag_status = m_blue_flag_status = CTFFlag::IN_BASE;
     m_red_flag->resetToBase();
     m_blue_flag->resetToBase();
-#ifndef SERVER_ONLY
-    if (GUIEngine::isNoGraphics())
-        return;
-
-    if (m_red_flag_node)
-        m_red_flag->updateFlagGraphics(m_red_flag_node);
-    if (m_blue_flag_node)
-        m_blue_flag->updateFlagGraphics(m_blue_flag_node);
-#endif
 }   // reset
 
 // ----------------------------------------------------------------------------
@@ -164,61 +95,6 @@ void CaptureTheFlag::updateGraphics(float dt)
 {
     FreeForAll::updateGraphics(dt);
 
-#ifndef SERVER_ONLY
-    if (m_red_flag_node)
-        m_red_flag->updateFlagGraphics(m_red_flag_node);
-    if (m_blue_flag_node)
-        m_blue_flag->updateFlagGraphics(m_blue_flag_node);
-    if (m_red_flag_indicator)
-        m_red_flag_indicator->setVisible(!m_red_flag->isInBase());
-    if (m_blue_flag_indicator)
-        m_blue_flag_indicator->setVisible(!m_blue_flag->isInBase());
-
-    core::stringw msg;
-    // Don't show flag has been returned message if
-    // a point has been scored recently
-    const bool scored_recently =
-        getTicksSinceStart() > m_last_captured_flag_ticks &&
-        getTicksSinceStart() - m_last_captured_flag_ticks < stk_config->time2Ticks(2.0f);
-    if (m_red_flag_status != m_red_flag->getStatus())
-    {
-        if (m_red_flag->getHolder() != -1)
-        {
-            AbstractKart* kart = getKart(m_red_flag->getHolder());
-            const core::stringw& name = kart->getController()->getName();
-            // I18N: Show when a player gets the red flag in CTF
-            msg = _("%s has the red flag!", name);
-            if (kart->getController()->isLocalPlayerController())
-                SFXManager::get()->quickSound("wee");
-        }
-        else if (m_red_flag->isInBase() && !scored_recently)
-        {
-            // I18N: Show when the red flag is returned to its base in CTF
-            msg = _("The red flag has returned!");
-        }
-        m_red_flag_status = m_red_flag->getStatus();
-    }
-    else if (m_blue_flag_status != m_blue_flag->getStatus())
-    {
-        if (m_blue_flag->getHolder() != -1)
-        {
-            AbstractKart* kart = getKart(m_blue_flag->getHolder());
-            const core::stringw& name = kart->getController()->getName();
-            // I18N: Show when a player gets the blue flag in CTF
-            msg = _("%s has the blue flag!", name);
-            if (kart->getController()->isLocalPlayerController())
-                SFXManager::get()->quickSound("wee");
-        }
-        else if (m_blue_flag->isInBase() && !scored_recently)
-        {
-            // I18N: Show when the blue flag is returned to its base in CTF
-            msg = _("The blue flag has returned!");
-        }
-        m_blue_flag_status = m_blue_flag->getStatus();
-    }
-    if (m_race_gui && !msg.empty())
-        m_race_gui->addMessage(msg, NULL, 1.5f);
-#endif
 }   // updateGraphics
 
 // ----------------------------------------------------------------------------
@@ -411,16 +287,6 @@ void CaptureTheFlag::ctfScored(int kart_id, bool red_team_scored,
     {
         scored_msg = _("%s captured the red flag!", name);
     }
-#ifndef SERVER_ONLY
-    // Don't set animation and show message if receiving in live join
-    if (isStartPhase() || GUIEngine::isNoGraphics())
-        return;
-    if (m_race_gui)
-        m_race_gui->addMessage(scored_msg, NULL, 3.0f);
-    kart->getKartModel()
-        ->setAnimation(KartModel::AF_WIN_START, true/*play_non_loop*/);
-    m_scored_sound->play();
-#endif
 }   // ctfScored
 
 // ----------------------------------------------------------------------------

@@ -16,25 +16,12 @@
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 
-#include "states_screens/state_manager.hpp"
 
 #include "audio/sfx_manager.hpp"
 #include "audio/music_manager.hpp"
 #include "config/stk_config.hpp"
-#include "graphics/irr_driver.hpp"
-#include "guiengine/engine.hpp"
-#include "guiengine/modaldialog.hpp"
-#include "guiengine/screen.hpp"
-#include "guiengine/screen_keyboard.hpp"
-#ifndef SERVER_ONLY
-#include "input/input_device.hpp"
-#include "input/input_manager.hpp"
-#endif
 #include "main_loop.hpp"
 #include "modes/world.hpp"
-#ifndef SERVER_ONLY
-#include "modes/profile_world.hpp"
-#endif
 #include "utils/log.hpp"
 #include "utils/stk_process.hpp"
 
@@ -159,86 +146,21 @@ void StateManager::resetActivePlayers()
 
 void StateManager::escapePressed()
 {
-#ifdef SERVER_ONLY
     return;
-#else
-    // in input sensing mode
-    if(input_manager->isInMode(InputManager::INPUT_SENSE_KEYBOARD) ||
-       input_manager->isInMode(InputManager::INPUT_SENSE_GAMEPAD) )
-    {
-        ScreenKeyboard::dismiss();
-        ModalDialog::dismiss();
-        input_manager->setMode(InputManager::MENU);
-    }
-    // when another modal dialog is visible
-    else if(ScreenKeyboard::isActive())
-    {
-        if(ScreenKeyboard::getCurrent()->onEscapePressed())
-            ScreenKeyboard::getCurrent()->dismiss();
-    }
-    // when another modal dialog is visible
-    else if(ModalDialog::isADialogActive())
-    {
-        if(ModalDialog::getCurrent()->onEscapePressed())
-            ModalDialog::getCurrent()->dismiss();
-    }
-    // In-game
-    else if(m_game_mode == GAME)
-    {
-        if(World::getWorld()->getPhase()!=WorldStatus::RESULT_DISPLAY_PHASE
-            && !ProfileWorld::isProfileMode())
-            World::getWorld()->escapePressed();
-    }
-    // In menus
-    else
-    {
-        if (getCurrentScreen() != NULL &&
-            getCurrentScreen()->onEscapePressed()) popMenu();
-    }
-#endif
 }   // escapePressed
 
 // ----------------------------------------------------------------------------
 
 void StateManager::onGameStateChange(GameState new_state)
 {
-#ifdef SERVER_ONLY
     return;
-#else
-    if (GUIEngine::isNoGraphics())
-        return;
-
-    if (new_state == GAME)
-    {
-        if (RaceManager::get()->getMinorMode() != RaceManager::MINOR_MODE_OVERWORLD)
-            irr_driver->hidePointer();
-        input_manager->setMode(InputManager::INGAME);
-    }
-    else  // menu (including in-game menu)
-    {
-        irr_driver->showPointer();
-        input_manager->setMode(InputManager::MENU);
-        SFXManager::get()->positionListener( Vec3(0,0,0), Vec3(0,1,0), Vec3(0, 1, 0) );
-
-        if (new_state == MENU)
-        {
-            GUIEngine::Screen* screen = GUIEngine::getCurrentScreen();
-            if (screen != NULL && music_manager)
-            {
-                music_manager->startMusic(
-                    GUIEngine::getCurrentScreen()->getMusic());
-            }
-        }
-    }
-#endif
 }   // onGameStateChange
 
 // ----------------------------------------------------------------------------
 
 void StateManager::onTopMostScreenChanged()
 {
-    if (GUIEngine::isNoGraphics())
-        return;
+    return;
 
     if (m_game_mode == MENU && GUIEngine::getCurrentScreen() != NULL)
     {
@@ -261,10 +183,6 @@ void StateManager::onTopMostScreenChanged()
 
 void StateManager::onStackEmptied()
 {
-#ifndef SERVER_ONLY
-    GUIEngine::cleanUp();
-    GUIEngine::deallocate();
-#endif
     main_loop->abort();
 }   // onStackEmptied
 
@@ -317,14 +235,8 @@ void StateManager::ActivePlayer::setDevice(InputDevice* device)
 #endif
 
     // unset player from previous device he was assigned to, if any
-#ifndef SERVER_ONLY
-    if (m_device != NULL) m_device->setPlayer(NULL);
-#endif
 
     m_device = device;
 
     // inform the devce of its new owner
-#ifndef SERVER_ONLY
-    if (device != NULL) device->setPlayer(this);
-#endif
 }   // setDevice

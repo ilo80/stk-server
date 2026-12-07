@@ -80,60 +80,10 @@ private:
     // ------------------------------------------------------------------------
     void createTransparent()
     {
-#ifndef SERVER_ONLY
-        glBindTexture(GL_TEXTURE_2D, m_texture_name);
-        static uint32_t data[4] = { 0, 0, 0, 0 };
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 2, 2, 0,
-#ifdef USE_GLES2
-            GL_RGBA,
-#else
-            GL_BGRA,
-#endif
-            GL_UNSIGNED_BYTE, data);
-        glTexImage2D(GL_TEXTURE_2D, 1, GL_RGBA, 1, 1, 0,
-#ifdef USE_GLES2
-            GL_RGBA,
-#else
-            GL_BGRA,
-#endif
-            GL_UNSIGNED_BYTE, data);
-        glBindTexture(GL_TEXTURE_2D, 0);
-        m_width.store(2);
-        m_height.store(2);
-#endif
     }
     // ------------------------------------------------------------------------
     void createWhite(bool private_init = true)
     {
-#ifndef SERVER_ONLY
-        glBindTexture(GL_TEXTURE_2D, m_texture_name);
-        static int32_t data[4] = { -1, -1, -1, -1 };
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 2, 2, 0,
-#ifdef USE_GLES2
-            GL_RGBA,
-#else
-            GL_BGRA,
-#endif
-            GL_UNSIGNED_BYTE, data);
-        glTexImage2D(GL_TEXTURE_2D, 1, GL_RGBA, 1, 1, 0,
-#ifdef USE_GLES2
-            GL_RGBA,
-#else
-            GL_BGRA,
-#endif
-            GL_UNSIGNED_BYTE, data);
-        glBindTexture(GL_TEXTURE_2D, 0);
-        if (private_init)
-        {
-            m_width.store(2);
-            m_height.store(2);
-        }
-        else
-        {
-            m_width.store(0);
-            m_height.store(0);
-        }
-#endif
     }
     // ------------------------------------------------------------------------
     SPTexture(bool white);
@@ -194,8 +144,6 @@ public:
     unsigned getHeight() const                      { return m_height.load(); }
     // ------------------------------------------------------------------------
     bool threadedLoad(const std::string& cache_directory);
-    // ------------------------------------------------------------------------
-    std::string getCacheDirectory();
 
 };
 

@@ -21,8 +21,6 @@
 #include "animations/ipo.hpp"
 #include "animations/three_d_animation.hpp"
 #include "config/stk_config.hpp"
-#include "graphics/lod_node.hpp"
-#include "graphics/material_manager.hpp"
 #include "io/xml_node.hpp"
 #include "network/network_config.hpp"
 #include "physics/physical_object.hpp"

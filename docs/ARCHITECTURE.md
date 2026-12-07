@@ -21,13 +21,26 @@ The runtime package contains:
 
 It excludes:
 
-- textures and screenshots;
-- encoded music and sound effects;
+- texture and encoded audio content, which is replaced by empty marker files
+  so that surface materials resolve exactly as on upstream servers;
+- screenshots;
 - skins, fonts, translations, GUI layouts, and shaders;
 - replays, tutorial definitions, and desktop/mobile packaging resources;
 - work-in-progress assets.
 
-The profile is named `headless-compatible-v3`. It is intentionally conservative because server physics still uses parts of Irrlicht's scene and mesh APIs.
+The profile is named `headless-compatible-v5`. It is intentionally conservative because server physics still uses parts of Irrlicht's scene and mesh APIs.
+Unlike `headless-compatible-v4`, it contains an empty marker for every image
+and encoded audio file, listed under `media_markers` in the manifest. Material
+lookup is path based, so without them no track surface material resolved on
+the server. Unlike `headless-compatible-v3`, it does not contain empty `challenges`,
+`gui`, `po`, `replay`, `shaders`, `skins`, or `ttf` directories: the file
+manager no longer resolves GUI, skin, font, translation, or replay asset
+types, and treats challenge and shader directories as optional.
+
+At runtime the server writes its configuration, logs, and player data below
+`SUPERTUXKART_SAVEDIR`, plus add-on and user grand prix directories. It does
+not create screenshot, replay, or texture-cache directories, and it does not
+copy kart icons into player profiles.
 
 The repository no longer ships translation units whose implementations are
 wholly disabled by `SERVER_ONLY`, including renderer backends, image codecs,
@@ -49,6 +62,15 @@ packaging tools. Irrlicht's built-in GUI environment and widget implementations
 are disabled in the headless library. Mesh, material, and scene implementations
 remain where the simulation still depends on them.
 
+Because only server builds are supported, retained sources no longer carry
+preprocessor branches for client, mobile, console, sound, recorder, or GLES
+builds. `SERVER_ONLY` is still defined so that shared upstream headers keep
+their server configuration, but `src/` does not test it.
+Likewise, the former runtime `--no-graphics` switch is gone: the server has no
+graphical mode, so code paths that only ran with graphics enabled, such as
+menu screen stacks, video mode enumeration, and visual hit effects, have been
+removed.
+
 ## Dependency direction
 
 ```text
@@ -68,6 +90,9 @@ asset assembler
 ## Migration milestones
 
 1. Prove the generated package against LAN and WAN servers for every supported game mode.
+   `tools/network_compat_test.py` covers LAN normal races, time trials, grand
+   prix, and free-for-all battles with upstream network AI clients. Capture
+   the flag, soccer, and WAN servers still need a client that can play them.
 2. Record runtime file access and tighten the profile from extension-based filtering to an explicit dependency closure.
 3. Replace the remaining globbed source list with explicit server targets.
 4. Continue isolating simulation from rendering interfaces, beginning with scene nodes and kart models.

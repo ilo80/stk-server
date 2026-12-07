@@ -20,7 +20,6 @@
 
 #include "audio/sfx_base.hpp"
 #include "audio/sfx_manager.hpp"
-#include "graphics/hit_sfx.hpp"
 #include "graphics/material.hpp"
 #include "io/xml_node.hpp"
 #include "karts/abstract_kart.hpp"
@@ -187,14 +186,7 @@ void Bowling::removeRollSfx()
  */
 HitEffect* Bowling::getHitEffect() const
 {
-    if (GUIEngine::isNoGraphics())
-        return NULL;
-    if (m_deleted_once)
-        return NULL;
-    if(m_has_hit_kart)
-        return new HitSFX(getXYZ(), "strike");
-    else
-        return new HitSFX(getXYZ(), "crash");
+    return NULL;
 }   // getHitEffect
 
 // ----------------------------------------------------------------------------

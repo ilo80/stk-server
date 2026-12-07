@@ -21,9 +21,6 @@
 #include "animations/three_d_animation.hpp"
 #include "challenges/unlock_manager.hpp"
 #include "config/user_config.hpp"
-#include "graphics/central_settings.hpp"
-#include "graphics/irr_driver.hpp"
-#include "guiengine/engine.hpp"
 #include "modes/world.hpp"
 #include "config/player_manager.hpp"
 #include "tracks/track.hpp"
@@ -100,12 +97,8 @@ namespace Scripting
 
             const unsigned int val = challenge->getNumTrophies();
 // Android may have less challenges available than the main version
-#ifdef MOBILE_STK
-                bool enough_challenges = true;
-#else
                 const unsigned int val2 = challenge->getNumChallenges();
                 bool enough_challenges = (PlayerManager::getCurrentPlayer()->getNumCompletedChallenges() >= val2);
-#endif
             bool unlocked = enough_challenges && (PlayerManager::getCurrentPlayer()->getPoints() >= val);
             return unlocked;
         }   // isChallengeUnlocked

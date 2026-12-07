@@ -19,14 +19,6 @@
 
 #include "network/protocols/lobby_protocol.hpp"
 
-#ifndef SERVER_ONLY
-#include "input/input_manager.hpp"
-#include "input/device_manager.hpp"
-#endif
-#include "guiengine/engine.hpp"
-#include "guiengine/message_queue.hpp"
-#include "guiengine/modaldialog.hpp"
-#include "guiengine/screen_keyboard.hpp"
 #include <ge_render_info.hpp>
 #include "karts/abstract_kart.hpp"
 #include "karts/controller/controller.hpp"
@@ -39,9 +31,6 @@
 #include "network/protocols/game_events_protocol.hpp"
 #include "network/race_event_manager.hpp"
 #include "race/race_manager.hpp"
-#include "states_screens/online/networking_lobby.hpp"
-#include "states_screens/race_result_gui.hpp"
-#include "states_screens/state_manager.hpp"
 #include "tracks/track_manager.hpp"
 #include "utils/string_utils.hpp"
 #include "utils/time.hpp"
@@ -87,14 +76,6 @@ void LobbyProtocol::loadWorld()
 
     // Make sure that if there is only a single local player this player can
     // use all input devices.
-#ifndef SERVER_ONLY
-    StateManager::ActivePlayer *ap = RaceManager::get()->getNumLocalPlayers()>1
-                                   ? NULL
-                                   : StateManager::get()->getActivePlayer(0);
-    // We only need to use input manager in main process
-    if (m_process_type == PT_MAIN)
-        input_manager->getDeviceManager()->setSinglePlayer(ap);
-#endif
 
     // Load the actual world.
     m_game_setup->loadWorld();
@@ -273,38 +254,10 @@ Track* LobbyProtocol::getPlayingTrack() const
 //-----------------------------------------------------------------------------
 void LobbyProtocol::exitGameState()
 {
-    bool create_gp_msg = false;
-    if (RaceManager::get()->getMajorMode() == RaceManager::MAJOR_MODE_GRAND_PRIX &&
-        RaceManager::get()->getTrackNumber() == RaceManager::get()->getNumOfTracks() - 1)
-    {
-        create_gp_msg = true;
-    }
-
     RaceManager::get()->clearNetworkGrandPrixResult();
     RaceManager::get()->exitRace();
     RaceManager::get()->setAIKartOverride("");
 
-    if (GUIEngine::isNoGraphics())
-    {
-        // No screen is ever created when no graphics is on
-        StateManager::get()->enterMenuState();
-        return;
-    }
-
-    GUIEngine::ModalDialog::dismiss();
-    GUIEngine::ScreenKeyboard::dismiss();
-#ifndef SERVER_ONLY
-    RaceResultGUI::getInstance()->cleanupGPProgress();
-#endif
-    if (create_gp_msg)
-    {
-        core::stringw msg = _("Network grand prix has been finished.");
-        MessageQueue::add(MessageQueue::MT_ACHIEVEMENT, msg);
-    }
-
-    if (GUIEngine::getCurrentScreen() != NetworkingLobby::getInstance())
-    {
-        StateManager::get()->resetAndSetStack(
-            NetworkConfig::get()->getResetScreens(true/*lobby*/).data());
-    }
+    // No screen is ever created by the dedicated server
+    StateManager::get()->enterMenuState();
 }   // exitGameState

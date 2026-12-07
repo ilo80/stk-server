@@ -72,7 +72,17 @@ The output layout is `<package>/data`. Point `SUPERTUXKART_DATADIR` at `<package
 
 The package contains `.music` and `sfx.xml` descriptors used to initialise
 headless dummy audio objects. It does not contain encoded audio, images, or
-font, skin, translation, shader, replay, or GUI files.
+font, skin, translation, shader, replay, or GUI files, and the server does not
+require their directories.
+
+Every image and encoded audio file of the selected assets is replaced by an
+empty file with the same path. The server never reads these markers, but
+track surfaces depend on them: a mesh finds its surface material (water and
+lava resets, zippers, slowdowns, see-through surfaces) through the path of its
+texture file, and a material whose sound file is missing is discarded. Without
+the markers, karts can drive off the track without being rescued and clients
+see their position corrected. The server logs an error at startup when a
+package has none of them.
 
 Validate a full package without writing it:
 
@@ -106,6 +116,39 @@ The assembler has no third-party Python dependencies:
 ```sh
 python -m unittest discover -s tests -v
 ```
+
+## Network compatibility test
+
+`tools/network_compat_test.py` connects unmodified upstream network AI
+clients to the server under test and requires full lobby, loading, game, and
+result cycles in each supported mode. The reference client is an upstream
+`stk-code` checkout built with `SERVER_ONLY=ON`, which still contains the
+client lobby and network AI controllers, for example the fork point of this
+repository:
+
+```sh
+git worktree add ../stk-upstream d27b64e
+cmake -S ../stk-upstream -B ../stk-upstream/build -G Ninja \
+  -DCMAKE_BUILD_TYPE=STKRelease -DSERVER_ONLY=ON -DCHECK_ASSETS=OFF
+cmake --build ../stk-upstream/build
+```
+
+Then run every scenario against a runtime package:
+
+```sh
+python tools/network_compat_test.py \
+  --server build/server-release/bin/supertuxkart \
+  --server-datadir build/runtime \
+  --client ../stk-upstream/build/bin/supertuxkart \
+  --client-datadir ../stk-upstream \
+  --client-assets ../stk-assets
+```
+
+The default scenarios cover normal races, time trials, grand prix, and
+free-for-all battles. Upstream network AI clients crash while loading capture
+the flag and soccer games, against upstream servers too, so those modes are
+only run when requested with `--scenario` and still need a graphical client
+check.
 
 ## License
 

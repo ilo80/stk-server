@@ -24,7 +24,6 @@
 #ifdef AI_DEBUG
 #  include "graphics/irr_driver.hpp"
 #endif
-#include "graphics/show_curve.hpp"
 #include "graphics/slip_stream.hpp"
 #include "items/attachment.hpp"
 #include "items/item_manager.hpp"
@@ -38,9 +37,6 @@
 #include "karts/rescue_animation.hpp"
 #include "karts/skidding.hpp"
 #include "modes/linear_world.hpp"
-#ifndef SERVER_ONLY
-#include "modes/profile_world.hpp"
-#endif
 #include "physics/triangle_mesh.hpp"
 #include "race/race_manager.hpp"
 #include "tracks/drive_graph.hpp"
@@ -1917,10 +1913,6 @@ void SkiddingAI::computeNearestKarts()
         return;
     }
     unsigned int n = RaceManager::get()->getNumPlayers();
-#ifndef SERVER_ONLY
-    if (ProfileWorld::isProfileMode())
-        n = 0;
-#endif
 
     std::vector<float> overall_distance;
     // Get the players distances
@@ -1950,9 +1942,6 @@ void SkiddingAI::computeNearestKarts()
 
     // Force best driving when profiling and for FTL leaders
     if(
-#ifndef SERVER_ONLY
-          ProfileWorld::isProfileMode() ||
-#endif
           (RaceManager::get()->isFollowMode() && m_kart->getWorldKartId() == 0))
         target_overall_distance = 999999.9f;
 

@@ -25,7 +25,6 @@
 #include "io/xml_node.hpp"
 #include "items/rubber_band.hpp"
 #include "items/projectile_manager.hpp"
-#include "graphics/central_settings.hpp"
 #include "karts/abstract_kart.hpp"
 #include "karts/controller/controller.hpp"
 #include "karts/kart_properties.hpp"
@@ -142,13 +141,6 @@ void Plunger::init(const XMLNode &node, scene::IMesh *plunger_model)
 void Plunger::updateGraphics(float dt)
 {
     Flyable::updateGraphics(dt);
-#ifndef SERVER_ONLY
-    scene::ISceneNode *node = getNode();
-    if (node && m_moved_to_infinity)
-        node->setVisible(false);
-    else if (node && !m_moved_to_infinity)
-        node->setVisible(true);
-#endif
     if (m_rubber_band)
         m_rubber_band->updateGraphics(dt);
 }   // updateGraphics

@@ -1214,11 +1214,7 @@ namespace StringUtils
     std::string getUserAgentString()
     {
         std::string uagent(std::string("SuperTuxKart/") + STK_VERSION);
-#if defined(__SWITCH__)
-        uagent += (std::string)" (Switch)";
-#elif defined(IOS_STK)
-        uagent += (std::string)" (iOS)";
-#elif defined(WIN32)
+#if defined(WIN32)
         uagent += (std::string)" (Windows)";
 #elif defined(__APPLE__)
         uagent += (std::string)" (Macintosh)";
@@ -1228,8 +1224,6 @@ namespace StringUtils
         uagent += (std::string)" (DragonFlyBSD)";
 #elif defined(__HAIKU__)
         uagent += (std::string)" (Haiku)";
-#elif defined(ANDROID)
-        uagent += g_android_main_user_agent;
 #elif defined(linux)
         uagent += (std::string)" (Linux)";
 #else

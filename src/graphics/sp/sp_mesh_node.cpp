@@ -16,12 +16,8 @@
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "graphics/sp/sp_mesh_node.hpp"
-#include "graphics/sp/sp_base.hpp"
 #include "graphics/sp/sp_mesh.hpp"
 #include "graphics/sp/sp_mesh_buffer.hpp"
-#include "graphics/sp/sp_shader.hpp"
-#include "graphics/sp/sp_shader_manager.hpp"
-#include "graphics/graphics_restrictions.hpp"
 #include "graphics/irr_driver.hpp"
 #include "graphics/material.hpp"
 #include <ge_render_info.hpp>
@@ -72,11 +68,6 @@ void SPMeshNode::setAnimationState(bool val)
     {
         return;
     }
-#ifndef SERVER_ONLY
-    m_animated = !m_mesh->isStatic() && val &&
-        !GraphicsRestrictions::isDisabled
-        (GraphicsRestrictions::GR_HARDWARE_SKINNING);
-#endif
 }   // setAnimationState
 
 // ----------------------------------------------------------------------------
@@ -96,11 +87,6 @@ void SPMeshNode::setMesh(irr::scene::IAnimatedMesh* mesh)
             {{ 0.0f, 0.0f }});
         if (!m_mesh->isStatic())
         {
-#ifndef SERVER_ONLY
-            m_animated = !m_mesh->isStatic() &&
-                !GraphicsRestrictions::isDisabled
-                (GraphicsRestrictions::GR_HARDWARE_SKINNING);
-#endif
             unsigned bone_idx = 0;
             m_skinning_matrices.resize(m_mesh->getJointCount());
             for (GE::Armature& arm : m_mesh->getArmatures())
@@ -193,24 +179,6 @@ int SPMeshNode::getTotalJoints() const
 // ----------------------------------------------------------------------------
 SPShader* SPMeshNode::getShader(unsigned mesh_buffer_id) const
 {
-#ifndef SERVER_ONLY
-    if (!m_mesh || mesh_buffer_id < m_mesh->getMeshBufferCount())
-    {
-        SPShader* shader =
-            m_mesh->getSPMeshBuffer(mesh_buffer_id)->getShader(m_animated);
-        if (shader && shader->isTransparent())
-        {
-            // Use real transparent shader first
-            return shader;
-        }
-        if (m_first_render_info && m_first_render_info->isTransparent())
-        {
-            return SPShaderManager::get()->getSPShader
-                (std::string("ghost") + (m_animated ? "_skinned" : "")).get();
-        }
-        return shader;
-    }
-#endif
     return NULL;
 }   // getShader
 

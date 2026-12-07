@@ -18,7 +18,6 @@
 
 #include "audio/sfx_base.hpp"
 #include "audio/sfx_manager.hpp"
-#include "graphics/weather.hpp"
 #include "modes/world.hpp"
 #include "tracks/track.hpp"
 #include "utils/random_generator.hpp"

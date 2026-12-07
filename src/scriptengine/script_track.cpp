@@ -20,14 +20,11 @@
 
 #include "animations/three_d_animation.hpp"
 #include "config/user_config.hpp"
-#include "graphics/central_settings.hpp"
-#include "graphics/irr_driver.hpp"
 #include "items/item_manager.hpp"
 #include "modes/world.hpp"
 #include "scriptengine/property_animator.hpp"
 #include "scriptengine/aswrappedcall.hpp"
 #include "scriptengine/scriptarray.hpp"
-#include "states_screens/dialogs/race_paused_dialog.hpp"
 #include "tracks/track.hpp"
 #include "tracks/track_object.hpp"
 #include "tracks/track_object_manager.hpp"
@@ -132,9 +129,6 @@ namespace Scripting
 
         void pauseRace()
         {
-#ifndef SERVER_ONLY
-            new RacePausedDialog(0.8f, 0.6f);
-#endif
         }
 
         int getNumberOfKarts()

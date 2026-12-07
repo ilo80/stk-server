@@ -22,7 +22,6 @@
 #include "karts/kart_gfx.hpp"
 #include "karts/max_speed.hpp"
 #include "modes/three_strikes_battle.hpp"
-#include "states_screens/race_gui.hpp"
 #include "tracks/arena_graph.hpp"
 #include "tracks/arena_node.hpp"
 #include "physics/physics.hpp"

@@ -19,10 +19,7 @@
 #include "tracks/check_line.hpp"
 
 #include "config/user_config.hpp"
-#include "graphics/irr_driver.hpp"
-#include "graphics/material_manager.hpp"
 #include "graphics/sp/sp_dynamic_draw_call.hpp"
-#include "graphics/sp/sp_shader_manager.hpp"
 #include "io/xml_node.hpp"
 #include "karts/abstract_kart.hpp"
 #include "modes/linear_world.hpp"
@@ -119,29 +116,6 @@ CheckLine::CheckLine(const XMLNode &node,  unsigned int index)
     m_check_plane[3].pointC = Vec3(m_right_point + (normal *
         over_min_height)).toIrrVector();
 
-    if(UserConfigParams::m_check_debug && !GUIEngine::isNoGraphics())
-    {
-#ifndef SERVER_ONLY
-        m_debug_dy_dc = std::make_shared<SP::SPDynamicDrawCall>
-            (scene::EPT_TRIANGLE_STRIP,
-            SP::SPShaderManager::get()->getSPShader("additive"),
-            material_manager->getDefaultSPMaterial("additive"));
-        SP::addDynamicDrawCall(m_debug_dy_dc);
-        m_debug_dy_dc->getVerticesVector().resize(4);
-        auto& vertices = m_debug_dy_dc->getVerticesVector();
-        vertices[0].m_position = m_check_plane[0].pointA;
-        vertices[1].m_position = m_check_plane[0].pointB;
-        vertices[2].m_position = m_check_plane[0].pointC;
-        vertices[3].m_position = m_check_plane[1].pointC;
-        for(unsigned int i = 0; i < 4; i++)
-        {
-            vertices[i].m_color = m_active_at_reset
-                               ? video::SColor(128, 255, 0, 0)
-                               : video::SColor(128, 128, 128, 128);
-        }
-        m_debug_dy_dc->recalculateBoundingBox();
-#endif
-    }
 }   // CheckLine
 
 // ----------------------------------------------------------------------------

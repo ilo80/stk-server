@@ -27,14 +27,6 @@
 #include <ctime>
 #include <stdio.h>
 
-#ifdef ANDROID
-#  include <android/log.h>
-#endif
-
-#ifdef IOS_STK
-#include "../../../lib/irrlicht/source/Irrlicht/CIrrDeviceiOS.h"
-#endif
-
 #ifdef WIN32
 #  define WIN32_LEAN_AND_MEAN
 #  include <windows.h>
@@ -173,12 +165,7 @@ void Log::printMessage(int level, const char *component, const char *format,
         remaining = MAX_LENGTH - index > 0 ? MAX_LENGTH - index : 0;
     }
 
-#ifdef MOBILE_STK
-    // Mobile STK already has timestamp logging in console
-    std::string server_prefix = "Server";
-#else
     std::string server_prefix = StkTime::getLogTime();
-#endif
     if (NetworkConfig::get()->isNetworking() &&
         NetworkConfig::get()->isServer())
     {
@@ -245,30 +232,8 @@ void Log::writeLine(const char *line, int level)
         setTerminalColor((LogLevel)level);
         if (m_console_log)
         {
-#ifdef ANDROID
-            android_LogPriority alp;
-            switch (level)
-            {
-                // STK is using the levels slightly different from android
-                // (debug lowest, verbose above it; while android reverses
-                // this order. So to get the same behaviour (e.g. filter
-                // out debug message, but still get verbose, we swap
-                // the order here.
-            case LL_VERBOSE: alp = ANDROID_LOG_DEBUG;   break;
-            case LL_DEBUG:   alp = ANDROID_LOG_VERBOSE; break;
-            case LL_INFO:    alp = ANDROID_LOG_INFO;    break;
-            case LL_WARN:    alp = ANDROID_LOG_WARN;    break;
-            case LL_ERROR:   alp = ANDROID_LOG_ERROR;   break;
-            case LL_FATAL:   alp = ANDROID_LOG_FATAL;   break;
-            default:         alp = ANDROID_LOG_FATAL;
-            }
-            __android_log_print(alp, "SuperTuxKart", "%s", line);
-#elif defined(IOS_STK)
-            CIrrDeviceiOS::debugPrint(line);
-#else
             printf("%s", line);
             fflush(stdout);
-#endif
         }
         resetTerminalColor();  // this prints a \n
     }

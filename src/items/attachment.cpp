@@ -24,10 +24,8 @@
 #include "config/player_manager.hpp"
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
-#include "graphics/explosion.hpp"
 #include "graphics/irr_driver.hpp"
 #include <ge_render_info.hpp>
-#include "guiengine/engine.hpp"
 #include "items/attachment_manager.hpp"
 #include "items/item_manager.hpp"
 #include "items/projectile_manager.hpp"
@@ -61,23 +59,6 @@ Attachment::Attachment(AbstractKart* kart)
     m_graphical_type       = ATTACH_NOTHING;
     m_scaling_end_ticks    = -1;
     m_node = NULL;
-    if (GUIEngine::isNoGraphics())
-        return;
-    // If we attach a NULL mesh, we get a NULL scene node back. So we
-    // have to attach some kind of mesh, but make it invisible.
-    if (kart->isGhostKart())
-        m_node = irr_driver->addAnimatedMesh(
-            attachment_manager->getMesh(Attachment::ATTACH_BOMB), "bomb",
-            NULL, std::make_shared<GE::GERenderInfo>(0.0f, true));
-    else
-        m_node = irr_driver->addAnimatedMesh(
-            attachment_manager->getMesh(Attachment::ATTACH_BOMB), "bomb");
-#ifdef DEBUG
-    std::string debug_name = kart->getIdent()+" (attachment)";
-    m_node->setName(debug_name.c_str());
-#endif
-    m_node->setParent(m_kart->getNode());
-    m_node->setVisible(false);
 }   // Attachment
 
 //-----------------------------------------------------------------------------
@@ -306,20 +287,6 @@ void Attachment::hitBanana(ItemState *item_state)
     case ATTACH_BOMB:
         {
         add_a_new_item = false;
-        if (!GUIEngine::isNoGraphics() && !RewindManager::get()->isRewinding())
-        {
-            HitEffect* he = new Explosion(m_kart->getXYZ(), "explosion",
-                "explosion_bomb.xml");
-            // Rumble!
-            Controller* controller = m_kart->getController();
-            if (controller && controller->isLocalPlayerController())
-            {
-                controller->rumble(0, 0.8f, 500);
-            }
-            if (m_kart->getController()->isLocalPlayerController())
-                he->setLocalPlayerKartHit();
-            ProjectileManager::get()->addHitEffect(he);
-        }
         if (m_kart->getKartAnimation() == NULL)
             ExplosionAnimation::create(m_kart);
         clear();
@@ -523,20 +490,6 @@ void Attachment::update(int ticks)
         m_initial_speed = 0;
         if (m_ticks_left <= 0)
         {
-            if (!GUIEngine::isNoGraphics() && !RewindManager::get()->isRewinding())
-            {
-                HitEffect* he = new Explosion(m_kart->getXYZ(), "explosion",
-                    "explosion_bomb.xml");
-                // Rumble!
-                Controller* controller = m_kart->getController();
-                if (controller && controller->isLocalPlayerController())
-                {
-                    controller->rumble(0, 0.8f, 500);
-                }
-                if (m_kart->getController()->isLocalPlayerController())
-                    he->setLocalPlayerKartHit();
-                ProjectileManager::get()->addHitEffect(he);
-            }
             if (m_kart->getKartAnimation() == NULL)
                 ExplosionAnimation::create(m_kart);
         }

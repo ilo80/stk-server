@@ -23,12 +23,8 @@
 #include "audio/sfx_manager.hpp"
 #include "config/stk_config.hpp"
 #include "config/player_manager.hpp"
-#include "graphics/central_settings.hpp"
 #include "graphics/material_manager.hpp"
-#include "graphics/shader_files_manager.hpp"
 #include "graphics/stk_tex_manager.hpp"
-#include "graphics/sp/sp_shader_manager.hpp"
-#include "graphics/sp/sp_texture_manager.hpp"
 #include "io/file_manager.hpp"
 #include "karts/cached_characteristic.hpp"
 #include "karts/combined_characteristic.hpp"
@@ -48,9 +44,6 @@
 #include <string>
 
 #include <IFileSystem.h>
-#ifndef SERVER_ONLY
-#include <ge_main.hpp>
-#endif
 
 float KartProperties::UNDEFINED = -99.9f;
 
@@ -119,18 +112,6 @@ KartProperties::KartProperties(const std::string &filename)
 /** Destructor, dereferences the kart model. */
 KartProperties::~KartProperties()
 {
-#ifndef SERVER_ONLY
-    if (m_kart_model.use_count() == 1)
-    {
-        if (CVS->isGLSL())
-        {
-            m_kart_model = nullptr;
-            SP::SPShaderManager::get()->removeUnusedShaders();
-            ShaderFilesManager::getInstance()->removeUnusedShaderFiles();
-            SP::SPTextureManager::get()->removeUnusedTextures();
-        }
-    }
-#endif
 }   // ~KartProperties
 
 //-----------------------------------------------------------------------------
@@ -192,32 +173,6 @@ void KartProperties::copyFrom(const KartProperties *source)
 std::vector<std::string> KartProperties::handleOnDemandLoadTexture()
 {
     std::vector<std::string> odt;
-#ifndef SERVER_ONLY
-    if (GE::getDriver()->getDriverType() != video::EDT_VULKAN)
-        return odt;
-
-    std::set<std::string> files;
-    // Remove the last /
-    m_root_absolute_path = StringUtils::getPath(m_root);
-    m_root_absolute_path = file_manager->getFileSystem()
-        ->getAbsolutePath(m_root_absolute_path.c_str()).c_str();
-
-    file_manager->listFiles(files, m_root_absolute_path,
-        true/*make_full_path*/);
-    std::set<std::string> image_extensions =
-    {
-        "png", "jpg", "jpeg", "jpe", "svg"
-    };
-    for (const std::string& f : files)
-    {
-        if (image_extensions.find(StringUtils::getExtension(f)) !=
-            image_extensions.end())
-        {
-            GE::getGEConfig()->m_ondemand_load_texture_paths.insert(f);
-            odt.push_back(f);
-        }
-    }
-#endif
     return odt;
 }   // handleOnDemandLoadTexture
 
@@ -305,12 +260,6 @@ void KartProperties::load(const std::string &filename, const std::string &node)
     std::string unique_id = StringUtils::insertValues("karts/%s", m_ident.c_str());
     file_manager->pushModelSearchPath(m_root);
     file_manager->pushTextureSearchPath(m_root, unique_id);
-#ifndef SERVER_ONLY
-    if (CVS->isGLSL())
-    {
-        SP::SPShaderManager::get()->loadSPShaders(m_root);
-    }
-#endif
 
     STKTexManager::getInstance()
         ->setTextureErrorMessage("Error while loading kart '%s':", m_name);
@@ -319,45 +268,8 @@ void KartProperties::load(const std::string &filename, const std::string &node)
     material_manager->addSharedMaterial(materials_file);
 
     // load the kart icon file
-#ifndef SERVER_ONLY
-    if(Addon::isAddon(filename))
-    {   // load the icon directly if addon karts
-        m_icon_file = m_root+m_icon_file;
-    }
-    else
-    {   // check the skin folder for icons first if official karts
-        m_icon_file = GUIEngine::getSkin()->getThemedIcon(std::string("karts/")
-                                                          +m_ident+"/"+m_icon_file);
-    }
-
-    // Make permanent is important, since otherwise icons can get deleted
-    // (e.g. when freeing temp. materials from a track, the last icon
-    //  would get deleted, too.
-    m_icon_material = material_manager->getMaterial(m_icon_file,
-                                                    /*is_full_path*/true,
-                                                    /*make_permanent*/true,
-                                                    /*complain_if_not_found*/true,
-                                                    /*strip_path*/false);
-    if (m_minimap_icon_file!="")
-    {
-        // check if there is an icon in the skin folder first
-        if(Addon::isAddon(filename))
-        {
-            m_minimap_icon_file = m_root+m_minimap_icon_file;
-        }
-        else
-        {
-            m_minimap_icon_file = GUIEngine::getSkin()->getThemedIcon(std::string("karts/")
-                                                                      +m_ident+"/"+m_minimap_icon_file);
-        }
-        m_minimap_icon = STKTexManager::getInstance()->getTexture(m_minimap_icon_file);
-    }
-    else
-        m_minimap_icon = NULL;
-#else
     m_icon_material = NULL;
     m_minimap_icon = NULL;
-#endif
 
     const bool success = m_kart_model->loadModels(*this);
     if (!success)
@@ -382,24 +294,12 @@ void KartProperties::load(const std::string &filename, const std::string &node)
     }
 
     setWheelBase(m_kart_model->getLength());
-#ifndef SERVER_ONLY
-    m_shadow_material = material_manager->getMaterialSPM(m_shadow_file, "",
-        "alphablend");
-#else
     m_shadow_material = NULL;
-#endif
 
     STKTexManager::getInstance()->unsetTextureErrorMessage();
     file_manager->popTextureSearchPath();
     file_manager->popModelSearchPath();
 
-#ifndef SERVER_ONLY
-    if (GE::getDriver()->getDriverType() == video::EDT_VULKAN)
-    {
-        for (auto& t : odt)
-            GE::getGEConfig()->m_ondemand_load_texture_paths.erase(t);
-    }
-#endif
 }   // load
 
 // ----------------------------------------------------------------------------

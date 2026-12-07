@@ -27,10 +27,6 @@
 #include <utility>
 #include <vector>
 
-#ifndef SERVER_ONLY
-#include "tinygettext/tinygettext.hpp"
-#endif
-
 #ifdef STK_UTF8_GETTEXT
 #define STK_GETTEXT gettext
 #define STK_NGETTEXT ngettext
@@ -58,16 +54,6 @@
 class Translations
 {
 private:
-#ifndef SERVER_ONLY
-    tinygettext::DictionaryManager m_dictionary_manager;
-    tinygettext::Dictionary*       m_dictionary;
-
-    static std::map<std::string, std::string> m_localized_name;
-    static std::map<std::string, std::map<std::string, irr::core::stringw> > m_localized_country_codes;
-    std::string m_current_language_name;
-    std::string m_current_language_name_code;
-    std::string m_current_language_tag;
-#endif
 
 public:
                        Translations();
@@ -81,21 +67,6 @@ public:
     irr::core::stringw w_ngettext(const char* singular, const char* plural, int num, const char* context=NULL);
     std::string ngettext(const char* singular, const char* plural, int num, const char* context=NULL);
 
-#ifndef SERVER_ONLY
-    const std::vector<std::string>* getLanguageList() const;
-
-    std::set<unsigned int>   getCurrentAllChar();
-
-    std::string              getCurrentLanguageName();
-
-    std::string              getCurrentLanguageNameCode();
-
-    const std::string        getLocalizedName(const std::string& str) const;
-
-    irr::core::stringw       getLocalizedCountryName(const std::string& country_code) const;
-
-    void                     insertThaiBreakMark(const std::u32string& thai, std::vector<bool>& breakable);
-#endif
 };   // Translations
 
 

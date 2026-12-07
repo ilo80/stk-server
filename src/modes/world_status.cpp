@@ -24,8 +24,6 @@
 #include "config/stk_config.hpp"
 #include "config/user_config.hpp"
 #include "graphics/irr_driver.hpp"
-#include "guiengine/engine.hpp"
-#include "guiengine/modaldialog.hpp"
 #include "karts/abstract_kart.hpp"
 #include "modes/world.hpp"
 #include "network/network_config.hpp"
@@ -376,14 +374,9 @@ void WorldStatus::updateTime(int ticks)
                 {
                     music_manager->startMusic();
                 }
-                // no graphics mode goes race phase now
-                if (GUIEngine::isNoGraphics())
-                {
-                    m_race_ticks = -1;
-                    m_phase = RACE_PHASE;
-                }
-                else
-                    m_phase = MUSIC_PHASE;
+                // The headless server goes to the race phase now
+                m_race_ticks = -1;
+                m_phase = RACE_PHASE;
             }
             break;   // Now the world time starts
         }

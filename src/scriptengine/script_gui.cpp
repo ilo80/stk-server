@@ -19,15 +19,9 @@
 #include "script_track.hpp"
 
 #include "config/user_config.hpp"
-#ifndef SERVER_ONLY
-#include "input/device_manager.hpp"
-#include "input/input_device.hpp"
-#include "input/input_manager.hpp"
-#endif
 #include "modes/world.hpp"
 #include "scriptengine/aswrappedcall.hpp"
 #include "scriptengine/script_track.hpp"
-#include "states_screens/dialogs/debug_message_dialog.hpp"
 #include "tracks/track.hpp"
 #include "tracks/track_object.hpp"
 #include "tracks/track_object_manager.hpp"
@@ -76,27 +70,13 @@ namespace Scripting
         /** Get the key bound to a player action (enum GUI::PlayerAction)*/
         std::string getKeyBinding(int Enum_value)
         {
-#ifdef SERVER_ONLY
             return std::string();
-#else
-            InputDevice* device = input_manager->getDeviceManager()->getLatestUsedDevice();
-            DeviceConfig* config = device->getConfiguration();
-            PlayerAction ScriptAction = (PlayerAction)Enum_value;
-            irr::core::stringw control = config->getBindingAsString(ScriptAction);
-            std::string key = StringUtils::wideToUtf8(control);
-            return key;
-#endif
         }
 
         /** Show the specified message in a popup */
         void displayModalMessage(std::string* input)
         {
-#ifdef SERVER_ONLY
             Log::info("Script", "%s", input->c_str());
-#else
-            irr::core::stringw out = StringUtils::utf8ToWide(*input);
-            new DebugMessageDialog((out), true);
-#endif
         }
 
         /** Display a Message using MessageQueue (enum GUI::MsgType)*/

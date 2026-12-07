@@ -28,7 +28,6 @@
 #include "karts/controller/controller.hpp"
 #include "karts/kart_properties.hpp"
 #include "graphics/material.hpp"
-#include "guiengine/modaldialog.hpp"
 #include "physics/physics.hpp"
 #include "network/network_config.hpp"
 #include "network/network_player_profile.hpp"
@@ -39,7 +38,6 @@
 #include "network/stk_host.hpp"
 #include "network/stk_peer.hpp"
 #include "race/history.hpp"
-#include "states_screens/race_gui_base.hpp"
 #include "tracks/check_manager.hpp"
 #include "tracks/check_structure.hpp"
 #include "tracks/drive_graph.hpp"
@@ -308,9 +306,6 @@ void LinearWorld::updateGraphics(float dt)
     const GUIEngine::GameState gamestate = StateManager::get()->getGameState();
     
     if (gamestate == GUIEngine::GAME
-#ifndef SERVER_ONLY
-        && !GUIEngine::ModalDialog::isADialogActive()
-#endif
        )
     {
         const unsigned int kart_amount = getNumKarts();
@@ -373,11 +368,6 @@ void LinearWorld::newLap(unsigned int kart_index)
     {
         if (lap_count > 1 && !isLiveJoinWorld() && m_race_gui)
         {
-#ifndef SERVER_ONLY
-            m_race_gui->addMessage(_("Final lap!"), kart,
-                               3.0f, GUIEngine::getSkin()->getColor("font::normal"), true,
-                               true /* big font */, true /* outline */);
-#endif
         }
         if(!m_last_lap_sfx_played && lap_count > 1)
         {
@@ -415,11 +405,6 @@ void LinearWorld::newLap(unsigned int kart_index)
     else if (raceHasLaps() && kart_info.m_finished_laps > 0 &&
              kart_info.m_finished_laps+1 < lap_count && !isLiveJoinWorld() && m_race_gui)
     {
-#ifndef SERVER_ONLY
-        m_race_gui->addMessage(_("Lap %i", kart_info.m_finished_laps+1), kart,
-                               2.0f, GUIEngine::getSkin()->getColor("font::normal"), true,
-                               true /* big font */, true /* outline */);
-#endif
     }
 
     // The race positions must be updated here: consider the situation where

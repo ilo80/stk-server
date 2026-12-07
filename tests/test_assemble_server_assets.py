@@ -89,6 +89,25 @@ class AssembleServerAssetsTest(unittest.TestCase):
         self.assertNotIn("data/sfx/horn.ogg", destinations)
         self.assertNotIn("data/client.png", destinations)
 
+    def test_media_markers_replace_selected_images_and_audio(self) -> None:
+        markers = {
+            path.as_posix()
+            for path in assets_tool.collect_media_markers(
+                self.assets, tracks=["lighthouse"], karts=["tux"]
+            )
+        }
+
+        self.assertEqual(
+            {
+                "data/karts/tux/tux.png",
+                "data/models/tire.png",
+                "data/music/main_theme.ogg",
+                "data/sfx/horn.ogg",
+                "data/tracks/lighthouse/lighthouse.png",
+            },
+            markers,
+        )
+
     def test_selection_limits_tracks_and_karts(self) -> None:
         files = assets_tool.collect_files(
             self.code_data,
@@ -122,9 +141,16 @@ class AssembleServerAssetsTest(unittest.TestCase):
         self.assertEqual(assets_tool.PROFILE_NAME, manifest["profile"])
         self.assertTrue((output / assets_tool.MANIFEST_NAME).is_file())
         self.assertTrue((output / "data" / "tracks" / "lighthouse" / "lighthouse.spm").is_file())
-        self.assertFalse((output / "data" / "tracks" / "lighthouse" / "lighthouse.png").exists())
+        marker = output / "data" / "tracks" / "lighthouse" / "lighthouse.png"
+        self.assertTrue(marker.is_file())
+        self.assertEqual(0, marker.stat().st_size)
+        self.assertIn("data/tracks/lighthouse/lighthouse.png", manifest["media_markers"])
+        self.assertEqual(0, (output / "data" / "music" / "main_theme.ogg").stat().st_size)
+        self.assertFalse((output / "data" / "tracks" / "snowtuxpeak").exists())
         for directory in assets_tool.REQUIRED_DATA_DIRECTORIES:
             self.assertTrue((output / "data" / directory).is_dir())
+        for directory in assets_tool.CLIENT_DATA_DIRECTORIES:
+            self.assertFalse((output / "data" / directory).exists())
 
 
 if __name__ == "__main__":
