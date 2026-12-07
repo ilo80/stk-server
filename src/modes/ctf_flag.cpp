@@ -131,16 +131,6 @@ void CTFFlag::updateFlagGraphics(irr::scene::IAnimatedMeshSceneNode* flag_node)
         flag_node->setAnimationSpeed(25.0f);
     }
 
-#ifndef SERVER_ONLY
-    if (m_flag_render_info)
-    {
-        if (m_deactivated_ticks > 0)
-            m_flag_render_info->setTransparent(true);
-        else
-            m_flag_render_info->setTransparent(false);
-    }
-#endif
-
 }   // updateFlagPosition
 
 // ----------------------------------------------------------------------------

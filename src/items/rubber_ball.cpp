@@ -481,11 +481,6 @@ bool RubberBall::updateAndDelete(int ticks)
     if (height < 1.0f * m_extend.getY())
         scale = height / m_extend.getY();
 
-#ifndef SERVER_ONLY
-    if (m_node && !RewindManager::get()->isRewinding())
-        m_node->setScale(core::vector3df(1.0f, scale, 1.0f));
-#endif
-
     next_xyz = getHitPoint() + getNormal() * (height * scale);
     m_previous_xyz = getXYZ();
     m_previous_height = (getXYZ() - getHitPoint()).length();

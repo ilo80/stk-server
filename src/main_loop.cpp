@@ -19,9 +19,6 @@
 
 #include "main_loop.hpp"
 
-#ifdef MOBILE_STK
-#include "addons/addons_manager.hpp"
-#endif
 #include "audio/music_manager.hpp"
 #include "audio/sfx_manager.hpp"
 #include "config/player_manager.hpp"
@@ -34,14 +31,8 @@
 #include "guiengine/message_queue.hpp"
 #include "guiengine/modaldialog.hpp"
 #include "guiengine/screen_keyboard.hpp"
-#ifndef SERVER_ONLY
-#include "input/input_manager.hpp"
-#endif
 #include "modes/linear_world.hpp"
 #include "modes/world.hpp"
-#ifndef SERVER_ONLY
-#include "modes/profile_world.hpp"
-#endif
 #include "network/network_config.hpp"
 #include "network/network_timer_synchronizer.hpp"
 #include "network/protocols/game_protocol.hpp"
@@ -68,22 +59,6 @@
 
 #ifndef WIN32
 #include <unistd.h>
-#endif
-
-#ifdef __SWITCH__
-extern "C" {
-#define Event libnx_Event
-#define u64 uint64_t
-#define u32 uint32_t
-#define s64 int64_t
-#define s32 int32_t
-#include <switch/services/applet.h>
-#undef Event
-#undef u64
-#undef u32
-#undef s64
-#undef s32
-}
 #endif
 
 MainLoop* main_loop = 0;
@@ -136,52 +111,6 @@ MainLoop::~MainLoop()
 {
 }   // ~MainLoop
 
-#ifdef MOBILE_STK
-extern "C" void update_swap_interval(int swap_interval);
-//-----------------------------------------------------------------------------
-extern "C" void pause_mainloop()
-{
-    if (!main_loop)
-        return;
-    if (music_manager)
-        music_manager->pauseMusic();
-    if (SFXManager::get())
-        SFXManager::get()->pauseAll();
-    PlayerManager::get()->save();
-    if (addons_manager->hasDownloadedIcons())
-        addons_manager->saveInstalled();
-    // Make sure the new addon arrow is gone when stk is killed in background
-    // user_config saves the latest addon time
-    if (addons_manager->hasNewAddons())
-        user_config->saveConfig();
-    Online::RequestManager::get()->setPaused(true);
-    IrrlichtDevice* dev = irr_driver->getDevice();
-    if (dev)
-        dev->resetPaused();
-}  // pause_mainloop
-
-//-----------------------------------------------------------------------------
-extern "C" void resume_mainloop()
-{
-    if (!main_loop)
-        return;
-    IrrlichtDevice* dev = irr_driver->getDevice();
-    if (dev)
-        dev->resetUnpaused();
-    if (music_manager)
-        music_manager->resumeMusic();
-    if (SFXManager::get())
-        SFXManager::get()->resumeAll();
-    // Improve rubber banding effects of rewinders when going
-    // back to phone, because the smooth timer is paused
-    if (World::getWorld() && RewindManager::isEnabled())
-        RewindManager::get()->resetSmoothNetworkBody();
-    Online::RequestManager::get()->setPaused(false);
-    // Android atm needs this to reset the swap interval when changing activity
-    update_swap_interval(UserConfigParams::m_swap_interval);
-}  // resume_mainloop
-#endif
-
 //-----------------------------------------------------------------------------
 extern "C" void reset_network_body()
 {
@@ -200,35 +129,8 @@ double MainLoop::getLimitedDt()
 {
     m_prev_time = m_curr_time;
 
-#ifdef IOS_STK
-    if (m_paused.load())
-    {
-        // When iOS apps entering background it should not run any
-        // opengl command from apple document, so we stop here
-        pause_mainloop();
-        while (true)
-        {
-            // iOS will pause this thread completely when fully in background
-            IrrlichtDevice* dev = irr_driver->getDevice();
-            bool quit = false;
-            if (dev)
-                quit = !dev->run();
-            if (quit || !m_paused.load())
-            {
-                if (quit)
-                    return 1.0f/60.0f;
-                break;
-            }
-        }
-        resume_mainloop();
-    }
-#endif
-
     // In profile mode without graphics, run with a fixed dt of 1/60
     if (UserConfigParams::m_arena_ai_stats
-#ifndef SERVER_ONLY
-        || (ProfileWorld::isProfileMode() && GUIEngine::isNoGraphics())
-#endif
        )
     {
         return 1.0f/60.0f;
@@ -242,15 +144,6 @@ double MainLoop::getLimitedDt()
         // resynchronize network timer if exists in client
         if (STKHost::existHost())
         {
-#ifndef SERVER_ONLY
-            if (UserConfigParams::m_artist_debug_mode &&
-                !GUIEngine::isNoGraphics())
-            {
-                core::stringw err = L"System clock running backwards in"
-                    " networking game.";
-                MessageQueue::add(MessageQueue::MT_ERROR, err);
-            }
-#endif
             Log::error("MainLoop", "System clock running backwards in"
                 " networking game.");
             if (STKHost::get()->getNetworkTimerSynchronizer())
@@ -422,14 +315,6 @@ void MainLoop::run()
 
     while (!m_abort)
     {
-#ifdef __SWITCH__
-      // This feeds us messages (like when the Switch sleeps or requests an exit)
-      m_abort = !appletMainLoop();
-      if (m_abort)
-      {
-          Log::info("MainLoop", "Aborting main loop because Switch told us to!");
-      }
-#endif
 #ifdef WIN32
         if (parent != 0 && parent != INVALID_HANDLE_VALUE)
         {
@@ -449,7 +334,7 @@ void MainLoop::run()
                 m_request_abort = true;
             }
         }
-#elif !defined( __SWITCH__ )
+#else
         // POSIX equivalent
         if (m_parent_pid != 0 && getppid() != (int)m_parent_pid)
         {
@@ -492,23 +377,7 @@ void MainLoop::run()
                 STKHost::get()->shutdown();
             }
 
-#ifndef SERVER_ONLY
-            if (CVS->isGLSL() && !m_download_assets)
-            {
-                // Flush all command before delete world, avoid later access
-                SP::SPTextureManager::get()
-                    ->checkForGLCommand(true/*before_scene*/);
-                // Reset screen in case the minimap was drawn
-                glViewport(0, 0, irr_driver->getActualScreenSize().Width,
-                    irr_driver->getActualScreenSize().Height);
-            }
-#endif
-
             // In case the user opened a race pause dialog
-#ifndef SERVER_ONLY
-            GUIEngine::ModalDialog::dismiss();
-            GUIEngine::ScreenKeyboard::dismiss();
-#endif
 
             if (World::getWorld())
             {
@@ -561,9 +430,6 @@ void MainLoop::run()
                 PROFILER_POP_CPU_MARKER();
 
                 PROFILER_PUSH_CPU_MARKER("Input/GUI", 0x7F, 0x00, 0x00);
-#ifndef SERVER_ONLY
-                input_manager->update(frame_duration);
-#endif
                 GUIEngine::update(frame_duration);
                 PROFILER_POP_CPU_MARKER();
                 if (!m_download_assets)
@@ -710,9 +576,6 @@ void MainLoop::run()
             if ((UserConfigParams::m_swap_interval == 0 ||
                 GUIEngine::isNoGraphics()) &&
                 m_throttle_fps &&
-#ifndef SERVER_ONLY
-                !ProfileWorld::isProfileMode() &&
-#endif
                 current_fps > max_fps)
             {
                 double wait_time = 1.0 / max_fps - 1.0 / current_fps;
@@ -747,47 +610,7 @@ void MainLoop::run()
  */
 void MainLoop::renderGUI(int phase, int loop_index, int loop_size)
 {
-#ifdef SERVER_ONLY
     return;
-#else
-    if ((NetworkConfig::get()->isNetworking() &&
-        NetworkConfig::get()->isServer()) ||
-        GUIEngine::isNoGraphics())
-    {
-        return;
-    }
-    // Atm ignore all input when loading only
-    irr_driver->getDevice()->setEventReceiver(NULL);
-    irr_driver->getDevice()->run();
-    irr_driver->getDevice()->setEventReceiver(GUIEngine::EventHandler::get());
-#endif
 }   // renderGUI
 /* EOF */
 
-#ifdef IOS_STK
-// For iOS STK we need to make sure no rendering command is executed after pause
-// so we need a handle_app_event callback
-#include "SDL_events.h"
-extern "C" int handle_app_event(void* userdata, SDL_Event* event)
-{
-    if (!main_loop)
-        return 1;
-    IrrlichtDevice* dev = irr_driver->getDevice();
-    switch (event->type)
-    {
-    case SDL_APP_WILLENTERBACKGROUND:
-        if (dev && dev->getVideoDriver())
-            dev->getVideoDriver()->pauseRendering();
-        main_loop->setPaused(true);
-        break;
-    case SDL_APP_DIDENTERFOREGROUND:
-        if (dev && dev->getVideoDriver())
-            dev->getVideoDriver()->unpauseRendering();
-        main_loop->setPaused(false);
-        break;
-    default:
-        break;
-    }
-    return 1;
-}
-#endif

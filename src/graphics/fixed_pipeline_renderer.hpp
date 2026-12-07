@@ -18,27 +18,4 @@
 #ifndef HEADER_FIXED_PIPELINE_RENDERER_HPP
 #define HEADER_FIXED_PIPELINE_RENDERER_HPP
 
-#ifndef SERVER_ONLY
-#include "graphics/abstract_renderer.hpp"
-#include "utils/cpp2011.hpp"
-
-#include <map>
-
-class RenderTarget;
-class GL1RenderTarget;
-
-class FixedPipelineRenderer: public AbstractRenderer
-{
-public:
-    
-    void onLoadWorld() OVERRIDE;
-    void onUnloadWorld() OVERRIDE;
-
-    void render(float dt, bool is_loading) OVERRIDE;
-
-    std::unique_ptr<RenderTarget> createRenderTarget(const irr::core::dimension2du &dimension,
-                                                     const std::string &name) OVERRIDE;
-};
-
-#endif // !SERVER_ONLY
 #endif //HEADER_FIXED_PIPELINE_RENDERER_HPP

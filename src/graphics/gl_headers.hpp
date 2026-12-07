@@ -18,14 +18,10 @@
 #ifndef GL_HEADER_HPP
 #define GL_HEADER_HPP
 
-#ifndef SERVER_ONLY
-#include "glad/gl.h"
-#else
 typedef unsigned int GLuint;
 typedef int GLint;
 typedef unsigned int GLsync;
 typedef unsigned int GLenum;
-#endif   // server only
 
 #ifndef GL_GPU_MEM_INFO_TOTAL_AVAILABLE_MEM_NVX
 #define GL_GPU_MEM_INFO_TOTAL_AVAILABLE_MEM_NVX 0x9048

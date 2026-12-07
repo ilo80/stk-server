@@ -28,9 +28,6 @@
 #include "karts/abstract_kart.hpp"
 #include "karts/controller/spare_tire_ai.hpp"
 #include "modes/easter_egg_hunt.hpp"
-#ifndef SERVER_ONLY
-#include "modes/profile_world.hpp"
-#endif
 #include "network/network_config.hpp"
 #include "network/race_event_manager.hpp"
 #include "physics/triangle_mesh.hpp"
@@ -100,9 +97,6 @@ void ItemManager::loadDefaultItemMeshes()
                         "- aborting", name.c_str());
             exit(-1);
         }
-#ifndef SERVER_ONLY
-        SP::uploadSPM(mesh);
-#endif
         mesh->grab();
         m_item_mesh[i]            = mesh;
         node->get("glow", &(m_glow_color[i]));
@@ -115,9 +109,6 @@ void ItemManager::loadDefaultItemMeshes()
 
         if (m_item_lowres_mesh[i])
         {
-#ifndef SERVER_ONLY
-            SP::uploadSPM(m_item_lowres_mesh[i]);
-#endif
             m_item_lowres_mesh[i]->grab();
         }
         std::string icon = "icon-" + item_names[(ItemState::ItemType)i] + ".png";
@@ -351,9 +342,6 @@ Item* ItemManager::placeItem(ItemState::ItemType type, const Vec3& xyz,
     // needs to be aware of items added to the track, so this would need
     // to be added).
     assert(World::getWorld()->getPhase() == WorldStatus::SETUP_PHASE
-#ifndef SERVER_ONLY
-           || ProfileWorld::isProfileMode()
-#endif
           );
     ItemState::ItemType mesh_type = type;
 

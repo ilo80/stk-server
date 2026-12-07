@@ -34,9 +34,7 @@
 
 #include <netinet/in.h>
 #include <arpa/inet.h>
-#ifndef __SWITCH__
 #include <err.h>
-#endif
 #include <netdb.h>
 #include <sys/socket.h>
 #include <sys/types.h>
@@ -373,52 +371,7 @@ extern "C" int getaddrinfo_compat(const char* hostname,
                                   const struct addrinfo* hints,
                                   struct addrinfo** res)
 {
-#ifdef IOS_STK
-    int err;
-    int numericPort;
-
-    // If we're given a service name and it's a numeric string,
-    // set `numericPort` to that, otherwise it ends up as 0.
-    numericPort = servname != NULL ? atoi(servname) : 0;
-
-    // Call `getaddrinfo` with our input parameters.
-    err = getaddrinfo(hostname, servname, hints, res);
-
-    // Post-process the results of `getaddrinfo` to work around
-    if ((err == 0) && (numericPort != 0))
-    {
-        for (const struct addrinfo* addr = *res; addr != NULL;
-             addr = addr->ai_next)
-        {
-            in_port_t* portPtr;
-            switch (addr->ai_family)
-            {
-                case AF_INET:
-                {
-                    portPtr = &((struct sockaddr_in*)addr->ai_addr)->sin_port;
-                }
-                break;
-                case AF_INET6:
-                {
-                    portPtr = &((struct sockaddr_in6*)addr->ai_addr)->sin6_port;
-                }
-                break;
-                default:
-                {
-                    portPtr = NULL;
-                }
-                break;
-            }
-            if ((portPtr != NULL) && (*portPtr == 0))
-            {
-                *portPtr = htons(numericPort);
-            }
-        }
-    }
-    return err;
-#else
     return getaddrinfo(hostname, servname, hints, res);
-#endif
 }   // getaddrinfo_compat
 
 // ----------------------------------------------------------------------------

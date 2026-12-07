@@ -55,10 +55,6 @@ class SlipStream;
 class Stars;
 class TerrainInfo;
 
-#ifndef SERVER_ONLY
-class ParticleEmitter;
-#endif
-
 /** The main kart class. All type of karts are of this object, but with
  *  different controllers. The controllers are what turn a kart into a
  *  player kart (i.e. the controller handle input), or an AI kart (the
@@ -131,14 +127,6 @@ protected:
     // Graphical effects
     // -----------------
 
-#ifndef SERVER_ONLY
-    /** The shadow of a kart. */
-    std::unique_ptr<Shadow> m_shadow;
-
-    /** The skidmarks object for this kart. */
-    std::unique_ptr<SkidMarks> m_skidmarks;
-#endif
-
     /** All particle effects. */
     std::unique_ptr<KartGFX> m_kart_gfx;
 
@@ -157,11 +145,6 @@ protected:
         }
     };
     std::unique_ptr<btCompoundShape, btCompoundShapeDeleter> m_kart_chassis;
-
-#ifndef SERVER_ONLY
-    /** For collisions */
-    ParticleEmitter *m_collision_particles;
-#endif
 
     /** The main controller of this object, used for driving. This
      *  controller is used to run the kart. It will be replaced

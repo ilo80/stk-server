@@ -70,9 +70,6 @@ public:
     {
         if (runtimeChecking(typeid(mat)))
         {
-#ifndef SERVER_ONLY
-            glGetUniformfv(p, m_location, mat.pointer());
-#endif
         }
     }
     // ------------------------------------------------------------------------
@@ -80,9 +77,6 @@ public:
     {
         if (runtimeChecking(typeid(v)))
         {
-#ifndef SERVER_ONLY
-            glGetUniformfv(p, m_location, v.data());
-#endif
         }
     }
     // ------------------------------------------------------------------------
@@ -90,9 +84,6 @@ public:
     {
         if (runtimeChecking(typeid(v)))
         {
-#ifndef SERVER_ONLY
-            glGetUniformfv(p, m_location, &v.X);
-#endif
         }
     }
     // ------------------------------------------------------------------------
@@ -100,9 +91,6 @@ public:
     {
         if (runtimeChecking(typeid(v)))
         {
-#ifndef SERVER_ONLY
-            glGetUniformfv(p, m_location, &v.X);
-#endif
         }
     }
     // ------------------------------------------------------------------------
@@ -110,9 +98,6 @@ public:
     {
         if (runtimeChecking(typeid(v)))
         {
-#ifndef SERVER_ONLY
-            glGetUniformfv(p, m_location, &v);
-#endif
         }
     }
     // ------------------------------------------------------------------------
@@ -120,9 +105,6 @@ public:
     {
         if (runtimeChecking(typeid(v)))
         {
-#ifndef SERVER_ONLY
-            glGetUniformiv(p, m_location, &v);
-#endif
         }
     }
     // ------------------------------------------------------------------------
@@ -130,10 +112,6 @@ public:
     {
         if (runtimeChecking(typeid(mat)))
         {
-#ifndef SERVER_ONLY
-            glUniformMatrix4fv(m_location, 1, GL_FALSE, mat.pointer());
-            m_assigned = true;
-#endif
         }
     }
     // ------------------------------------------------------------------------
@@ -141,10 +119,6 @@ public:
     {
         if (runtimeChecking(typeid(v)))
         {
-#ifndef SERVER_ONLY
-            glUniform4f(m_location, v[0], v[1], v[2], v[3]);
-            m_assigned = true;
-#endif
         }
     }
     // ------------------------------------------------------------------------
@@ -152,10 +126,6 @@ public:
     {
         if (runtimeChecking(typeid(v)))
         {
-#ifndef SERVER_ONLY
-            glUniform3f(m_location, v.X, v.Y, v.Z);
-            m_assigned = true;
-#endif
         }
     }
     // ------------------------------------------------------------------------
@@ -163,10 +133,6 @@ public:
     {
         if (runtimeChecking(typeid(v)))
         {
-#ifndef SERVER_ONLY
-            glUniform2f(m_location, v.X, v.Y);
-            m_assigned = true;
-#endif
         }
     }
     // ------------------------------------------------------------------------
@@ -174,10 +140,6 @@ public:
     {
         if (runtimeChecking(typeid(v)))
         {
-#ifndef SERVER_ONLY
-            glUniform1f(m_location, v);
-            m_assigned = true;
-#endif
         }
     }
     // ------------------------------------------------------------------------
@@ -185,10 +147,6 @@ public:
     {
         if (runtimeChecking(typeid(v)))
         {
-#ifndef SERVER_ONLY
-            glUniform1i(m_location, v);
-            m_assigned = true;
-#endif
         }
     }
     // ------------------------------------------------------------------------
@@ -197,33 +155,6 @@ public:
         if (m_assigned)
         {
             m_assigned = false;
-#ifndef SERVER_ONLY
-            if (m_type == typeid(int))
-            {
-                glUniform1i(m_location, 0);
-            }
-            else if (m_type == typeid(float))
-            {
-                glUniform1f(m_location, 0.0f);
-            }
-            else if (m_type == typeid(irr::core::matrix4))
-            {
-                static const char zeroes[64] = {};
-                glUniformMatrix4fv(m_location, 1, GL_FALSE, (float*)zeroes);
-            }
-            else if (m_type == typeid(std::array<float, 4>))
-            {
-                glUniform4f(m_location, 0.0f, 0.0f, 0.0f,0.0f);
-            }
-            else if (m_type == typeid(irr::core::vector3df))
-            {
-                glUniform3f(m_location, 0.0f, 0.0f, 0.0f);
-            }
-            else if (m_type == typeid(irr::core::vector2df))
-            {
-                glUniform2f(m_location, 0.0f, 0.0f);
-            }
-#endif
         }
     }
 };

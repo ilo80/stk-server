@@ -329,30 +329,6 @@ void Item::initItem(ItemType type, const Vec3 &xyz, const Vec3&normal)
 //-----------------------------------------------------------------------------
 void Item::setMesh(scene::IMesh* mesh, scene::IMesh* lowres_mesh)
 {
-#ifndef SERVER_ONLY
-    if (m_node == NULL)
-        return;
-
-    unsigned i = 0;
-    for (auto* node : m_node->getAllNodes())
-    {
-        scene::IMesh* m = i == 0 ? mesh : lowres_mesh;
-        if (m == NULL)
-        {
-            continue;
-        }
-        SP::SPMeshNode* spmn = dynamic_cast<SP::SPMeshNode*>(node);
-        if (spmn)
-        {
-            spmn->setMesh(static_cast<SP::SPMesh*>(m));
-        }
-        else
-        {
-            ((scene::IMeshSceneNode*)node)->setMesh(m);
-        }
-        i++;
-    }
-#endif
 }   // setMesh
 
 //-----------------------------------------------------------------------------
@@ -398,37 +374,6 @@ void Item::reset()
 // ----------------------------------------------------------------------------
 void Item::handleNewMesh(ItemType type)
 {
-#ifndef SERVER_ONLY
-    if (m_node == NULL)
-        return;
-    setMesh(ItemManager::getItemModel(type),
-        ItemManager::getItemLowResolutionModel(type));
-    for (auto* node : m_node->getAllNodes())
-    {
-        SP::SPMeshNode* spmn = dynamic_cast<SP::SPMeshNode*>(node);
-        if (spmn)
-            spmn->setGlowColor(ItemManager::getGlowColor(type));
-    }
-    Vec3 hpr;
-    hpr.setHPR(getOriginalRotation());
-    m_node->setRotation(hpr.toIrrHPR());
-
-    if (m_icon_node)
-        m_appear_anime_node->removeChild(m_icon_node);
-    m_icon_node = NULL;
-    auto icon = ItemManager::getIcon(type);
-
-    if (!icon.empty())
-    {
-        m_icon_node = irr_driver->addBillboard(core::dimension2df(1.0f, 1.0f),
-                                        icon, m_appear_anime_node);
-
-        m_icon_node->setPosition(core::vector3df(0.0f, 0.5f, 0.0f));
-        m_icon_node->setVisible(false);
-        ((scene::IBillboardSceneNode*)m_icon_node)
-            ->setColor(ItemManager::getGlowColor(type).toSColor());
-    }
-#endif
 }   // handleNewMesh
 
 // ----------------------------------------------------------------------------

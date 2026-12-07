@@ -203,13 +203,6 @@ void MusicInformation::startMusic()
         return;
     }
 
-#ifdef ENABLE_SOUND
-    if (UserConfigParams::m_enable_sound)
-    {
-        m_normal_music = new MusicOggStream(m_normal_loop_start, m_normal_loop_end);
-    }
-    else
-#endif
     {
         m_normal_music = new MusicDummy();
     }
@@ -247,13 +240,6 @@ void MusicInformation::startMusic()
     }
 
     lock.lock();
-#ifdef ENABLE_SOUND
-    if (UserConfigParams::m_enable_sound)
-    {
-        m_fast_music = new MusicOggStream(m_fast_loop_start, m_fast_loop_end);
-    }
-    else
-#endif
     {
         m_fast_music = new MusicDummy();
     }

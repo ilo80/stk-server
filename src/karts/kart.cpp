@@ -120,9 +120,6 @@ Kart::Kart (const std::string& ident, unsigned int world_kart_id,
     m_initial_position     = position;
     m_race_result          = false;
     m_wheel_box            = NULL;
-#ifndef SERVER_ONLY
-    m_collision_particles  = NULL;
-#endif
     m_controller           = NULL;
     m_saved_controller     = NULL;
     m_consumption_per_tick = stk_config->ticks2Time(1) *
@@ -274,9 +271,6 @@ Kart::~Kart()
     m_nitro_sound ->deleteSFX();
     if(m_terrain_sound)          m_terrain_sound->deleteSFX();
     if(m_previous_terrain_sound) m_previous_terrain_sound->deleteSFX();
-#ifndef SERVER_ONLY
-    if(m_collision_particles)    delete m_collision_particles;
-#endif
 
     if (m_wheel_box) m_wheel_box->remove();
 
@@ -348,11 +342,6 @@ void Kart::reset()
 
     m_weight = 0.0f;
     updateWeight();
-
-#ifndef SERVER_ONLY
-    if (m_collision_particles)
-        m_collision_particles->setCreationRateAbsolute(0.0f);
-#endif
 
     unsetSquash();
 
@@ -428,12 +417,6 @@ void Kart::reset()
     applyEngineForce (0.0f);
 
     AbstractKart::reset();
-#ifndef SERVER_ONLY
-    if (m_skidmarks)
-    {
-        m_skidmarks->reset();
-    }
-#endif
 
     Vec3 front(0, 0, getKartLength()*0.5f);
     m_xyz_front = getTrans()(front);
@@ -1341,10 +1324,6 @@ void Kart::eliminate()
 
     m_eliminated = true;
 
-#ifndef SERVER_ONLY
-    if (m_shadow)
-        m_shadow->update(false);
-#endif
     if (m_node)
         m_node->setVisible(false);
 }   // eliminate
@@ -1446,20 +1425,6 @@ void Kart::update(int ticks)
     m_body->setRestitution(m_kart_properties->getRestitution(fabsf(m_speed)));
 
     m_controller->update(ticks);
-
-#ifndef SERVER_ONLY
-#undef DEBUG_CAMERA_SHAKE
-#ifdef DEBUG_CAMERA_SHAKE
-    Log::verbose("camera", "%s t %f %d xyz %f %f %f v %f %f %f d3 %f d2 %f",
-        getIdent().c_str(),
-        World::getWorld()->getTime(), ticks,
-        getXYZ().getX(), getXYZ().getY(), getXYZ().getZ(),
-        getVelocity().getX(), getVelocity().getY(), getVelocity().getZ(),
-        (Camera::getCamera(0)->getXYZ()-getXYZ()).length(),
-        (Camera::getCamera(0)->getXYZ()-getXYZ()).length_2d()
-        );
-#endif
-#endif
 
 #undef DEBUG_TO_COMPARE_KART_PHYSICS
 #ifdef DEBUG_TO_COMPARE_KART_PHYSICS
@@ -1876,51 +1841,11 @@ bool Kart::setSquash(float time, float slowdown)
 //-----------------------------------------------------------------------------
 void Kart::setSquashGraphics()
 {
-#ifndef SERVER_ONLY
-    if (isGhostKart() || GUIEngine::isNoGraphics()) return;
-
-    m_node->setScale(core::vector3df(1.0f, 0.5f, 1.0f));
-    if (m_vehicle->getNumWheels() > 0)
-    {
-        if (!m_wheel_box)
-        {
-            m_wheel_box = irr_driver->getSceneManager()
-                ->addDummyTransformationSceneNode(m_node);
-        }
-        scene::ISceneNode **wheels = m_kart_model->getWheelNodes();
-        for (int i = 0; i < 4 && i < m_vehicle->getNumWheels(); i++)
-        {
-            if (wheels[i])
-                wheels[i]->setParent(m_wheel_box);
-        }
-        m_wheel_box->getRelativeTransformationMatrix()
-            .setScale(core::vector3df(1.0f, 2.0f, 1.0f));
-    }
-#endif
 }   // setSquashGraphics
 
 //-----------------------------------------------------------------------------
 void Kart::unsetSquash()
 {
-#ifndef SERVER_ONLY
-    if (isGhostKart() || GUIEngine::isNoGraphics()) return;
-
-    m_node->setScale(core::vector3df(1.0f, 1.0f, 1.0f));
-    if (m_vehicle && m_vehicle->getNumWheels() > 0)
-    {
-        scene::ISceneNode** wheels = m_kart_model->getWheelNodes();
-        scene::ISceneNode* node = m_kart_model->getAnimatedNode() ?
-                                  m_kart_model->getAnimatedNode() : m_node;
-
-        for (int i = 0; i < 4 && i < m_vehicle->getNumWheels(); i++)
-        {
-            if (wheels[i])
-            {
-                wheels[i]->setParent(node);
-            }
-        }
-    }
-#endif
 }   // unsetSquash
 
 //-----------------------------------------------------------------------------
@@ -2365,34 +2290,6 @@ void Kart::crashed(const Material *m, const Vec3 &normal)
     if(m && m->getCollisionReaction() != Material::NORMAL &&
         !getKartAnimation())
     {
-#ifndef SERVER_ONLY
-        std::string particles = m->getCrashResetParticles();
-        if (!GUIEngine::isNoGraphics() &&
-            particles.size() > 0 && UserConfigParams::m_particles_effects > 0)
-        {
-            ParticleKind* kind =
-                ParticleKindManager::get()->getParticles(particles);
-            if (kind != NULL)
-            {
-                if (m_collision_particles == NULL)
-                {
-                    Vec3 position(-getKartWidth()*0.35f, 0.06f,
-                                  getKartLength()*0.5f);
-                    m_collision_particles  =
-                        new ParticleEmitter(kind, position, getNode());
-                }
-                else
-                {
-                    m_collision_particles->setParticleType(kind);
-                }
-            }
-            else
-            {
-                Log::error("Kart","Unknown particles kind <%s> in material "
-                                "crash-reset properties\n", particles.c_str());
-            }
-        }
-#endif
         if (m->getCollisionReaction() == Material::RESCUE)
         {
             RescueAnimation::create(this);
@@ -2976,23 +2873,6 @@ void Kart::loadData(RaceManager::KartType type, bool is_animated_model)
 
     m_slipstream.reset(new SlipStream(this));
 
-#ifndef SERVER_ONLY
-    m_skidmarks = nullptr;
-    m_shadow = nullptr;
-    if (!GUIEngine::isNoGraphics() &&
-        m_kart_properties->getSkidEnabled())
-    {
-        m_skidmarks.reset(new SkidMarks(*this));
-    }
-
-    if (!GUIEngine::isNoGraphics() &&
-        (!CVS->isGLSL() || !CVS->isShadowEnabled()) && m_kart_properties
-        ->getShadowMaterial()->getSamplerPath(0) != "unicolor_white")
-    {
-        m_shadow.reset(new Shadow(m_kart_properties->getShadowMaterial(),
-            *this));
-    }
-#endif
     World::getWorld()->kartAdded(this, m_node);
     m_kart_gfx.reset(
         new KartGFX(this, Track::getCurrentTrack()->getIsDuringDay()));
@@ -3196,14 +3076,6 @@ void Kart::updateGraphics(float dt)
         if (m_custom_sounds[n] != NULL) m_custom_sounds[n]->position(getXYZ());
     }
      */
-#ifndef SERVER_ONLY
-    if (m_node && isSquashed() &&
-        m_node->getScale() != core::vector3df(1.0f, 0.5f, 1.0f))
-        setSquashGraphics();
-    else if (m_node && !isSquashed() &&
-        m_node->getScale() != core::vector3df(1.0f, 1.0f, 1.0f))
-        unsetSquash();
-#endif
 
     // Disable smoothing network body so it doesn't smooth the animation
     // for karts in client
@@ -3247,10 +3119,6 @@ void Kart::updateGraphics(float dt)
     // Update particle effects (creation rate, and emitter size
     // depending on speed)
     m_kart_gfx->update(dt);
-
-#ifndef SERVER_ONLY
-    if (m_collision_particles) m_collision_particles->update(dt);
-#endif
 
     // --------------------------------------------------------
     float nitro_frac = 0;
@@ -3322,37 +3190,10 @@ void Kart::updateGraphics(float dt)
     static video::SColor pink(255, 255, 133, 253);
     static video::SColor green(255, 61, 87, 23);
 
-#ifndef SERVER_ONLY
-    // draw skidmarks if relevant (we force pink skidmarks on when hitting
-    // a bubblegum)
-    if (World::getWorld()->getPhase() !=
-        WorldStatus::IN_GAME_MENU_PHASE &&
-        m_kart_properties->getSkidEnabled() && m_skidmarks)
-    {
-        m_skidmarks->update(dt,
-            m_bubblegum_ticks > 0,
-            (m_bubblegum_ticks > 0
-                ? (m_has_caught_nolok_bubblegum ? &green
-                    : &pink)
-                : NULL));
-    }
-#endif
-
     // m_speed * dt is the distance the kart has moved, which determines
     // how much the wheels need to rotate.
     m_kart_model->update(dt, m_speed * dt, getSteerPercent(), m_speed,
         m_current_lean);
-
-#ifndef SERVER_ONLY
-    // Determine the shadow position from the terrain Y position. This
-    // leaves the shadow on the ground even if the kart is jumping because
-    // of skidding (shadows are disabled when wheel are not on the track).
-    if (m_shadow)
-    {
-        const bool emergency = getKartAnimation() != NULL;
-        m_shadow->update(isOnGround() && !emergency);
-    }
-#endif
 
     handleMaterialGFX(dt);
     updateEngineSFX(dt);

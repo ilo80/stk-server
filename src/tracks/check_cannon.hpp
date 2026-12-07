@@ -52,15 +52,6 @@ private:
     /** Stores the cannon curve data. */
     Ipo *m_curve;
 
-#if defined(DEBUG) && !defined(SERVER_ONLY)
-    /** If track debugging is enabled, this will show the the curve of
-     *  the cannon in the race. */
-    ShowCurve* m_show_curve;
-
-    /** Used to display debug information about checklines. */
-    std::shared_ptr<SP::SPDynamicDrawCall> m_debug_target_dy_dc;
-#endif
-
     std::set<Flyable*> m_all_flyables;
 public:
              CheckCannon(const XMLNode &node, unsigned int index);

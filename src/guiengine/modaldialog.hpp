@@ -25,9 +25,6 @@
 //#include "guiengine/event_handler.hpp"
 //#include "guiengine/layout_manager.hpp"
 #include "guiengine/skin.hpp"
-#ifndef SERVER_ONLY
-#include "input/input_manager.hpp"
-#endif
 #include "utils/leak_check.hpp"
 
 //class PlayerProfile;
@@ -66,10 +63,6 @@ namespace GUIEngine
         irr::gui::IGUIWindow* m_irrlicht_window;
         irr::core::rect< irr::s32 > m_area;
         bool m_fade_background;
-
-#ifndef SERVER_ONLY
-        InputManager::InputDriverMode m_previous_mode;
-#endif
 
         /**
          * \brief Creates a modal dialog with given percentage of screen width and height

@@ -96,133 +96,11 @@ Swatter::~Swatter()
         irr_driver->removeNode(m_bomb_scene_node);
         m_bomb_scene_node = NULL;
     }
-#ifndef SERVER_ONLY
-    if (m_swat_sound)
-    {
-        m_swat_sound->deleteSFX();
-    }
-#endif
 }   // ~Swatter
 
 // ----------------------------------------------------------------------------
 void Swatter::updateGraphics(float dt)
 {
-#ifndef SERVER_ONLY
-    if (m_bomb_remaining != -1)
-    {
-        if (!m_scene_node)
-        {
-            m_scene_node = m_kart->getAttachment()->getNode();
-            m_scene_node->setPosition(SWAT_POS_OFFSET);
-            m_scene_node->setMesh(attachment_manager
-                ->getMesh(Attachment::ATTACH_SWATTER_ANIM));
-            m_scene_node->setRotation(core::vector3df(0.0, -180.0, 0.0));
-            m_scene_node->setAnimationSpeed(0.9f);
-            m_scene_node->setCurrentFrame(0.0f);
-            m_scene_node->setLoopMode(false);
-        }
-        if (!m_bomb_scene_node)
-        {
-            m_bomb_scene_node = irr_driver->addAnimatedMesh(
-                attachment_manager->getMesh(Attachment::ATTACH_BOMB), "bomb");
-#ifdef DEBUG
-            std::string debug_name = m_kart->getIdent() + " (attachment)";
-            m_bomb_scene_node->setName(debug_name.c_str());
-#endif
-            m_bomb_scene_node->setParent(m_kart->getNode());
-            float time_left = stk_config->ticks2Time(m_bomb_remaining);
-            if (time_left <= (m_bomb_scene_node->getEndFrame() -
-                m_bomb_scene_node->getStartFrame() - 1))
-            {
-                m_bomb_scene_node->setCurrentFrame(
-                    m_bomb_scene_node->getEndFrame()
-                    - m_bomb_scene_node->getStartFrame() - 1 - time_left);
-            }
-            m_bomb_scene_node->setAnimationSpeed(0.0f);
-        }
-
-        float swat_bomb_frame = stk_config->ticks2Time(
-            World::getWorld()->getTicksSinceStart() -
-            (m_discard_ticks - stk_config->time2Ticks(40.0f / 25.0f)))
-            * 25.0f;
-
-        if (swat_bomb_frame >= (float)m_scene_node->getEndFrame())
-            swat_bomb_frame = (float)m_scene_node->getEndFrame();
-
-        m_scene_node->setRotation(core::vector3df(0.0, -180.0, 0.0));
-        m_scene_node->setCurrentFrame(swat_bomb_frame);
-
-        if (swat_bomb_frame >= 32.5f && m_bomb_scene_node != NULL)
-        {
-            m_bomb_scene_node->setPosition(
-                core::vector3df(-(swat_bomb_frame - 32.5f), 0.0f, 0.0f));
-            m_bomb_scene_node->setRotation(
-                core::vector3df(-(swat_bomb_frame - 32.5f), 0.0f, 0.0f));
-        }
-
-        if (swat_bomb_frame >= 35)
-        {
-            m_bomb_scene_node->setVisible(false);
-        }   // bom_frame > 35
-    }   // if removing bomb
-    else
-    {
-        if (!m_scene_node)
-        {
-            m_scene_node = m_kart->getAttachment()->getNode();
-            if (m_kart->getIdent() == "nolok")
-            {
-                m_scene_node->setMesh(attachment_manager
-                    ->getMesh(Attachment::ATTACH_NOLOKS_SWATTER));
-            }
-            else
-            {
-                m_scene_node->setMesh(attachment_manager
-                    ->getMesh(Attachment::ATTACH_SWATTER));
-            }
-            m_scene_node->setPosition(SWAT_POS_OFFSET);
-            m_scene_node->setLoopMode(false);
-            m_scene_node->setAnimationSpeed(0.0f);
-        }
-        if (!m_swat_sound)
-        {
-            if (m_kart->getIdent() == "nolok")
-                m_swat_sound = SFXManager::get()->createSoundSource("hammer");
-            else
-                m_swat_sound = SFXManager::get()->createSoundSource("swatter");
-        }
-        if (!m_discard_now)
-        {
-            switch (m_animation_phase)
-            {
-            case SWATTER_AIMING:
-                {
-                    pointToTarget();
-                    m_played_swatter_animation = false;
-                }
-                break;
-            case SWATTER_TO_TARGET:
-                {
-                    if (!m_played_swatter_animation)
-                    {
-                        m_played_swatter_animation = true;
-                        // Setup the animation
-                        m_scene_node->setCurrentFrame(0.0f);
-                        m_scene_node->setAnimationSpeed(SWATTER_ANIMATION_SPEED);
-                        Vec3 swatter_pos =
-                            m_kart->getTrans()(Vec3(SWAT_POS_OFFSET));
-                        m_swat_sound->setPosition(swatter_pos);
-                        m_swat_sound->play();
-                    }
-                    pointToTarget();
-                }
-                break;
-            case SWATTER_FROM_TARGET:
-                break;
-            }
-        }
-    }
-#endif
 }   // updateGraphics
 
 // ----------------------------------------------------------------------------
@@ -364,24 +242,6 @@ void Swatter::chooseTarget()
  *  default position. */
 void Swatter::pointToTarget()
 {
-#ifndef SERVER_ONLY
-    if (m_kart->isGhostKart() || !m_scene_node)
-        return;
-
-    if (!m_closest_kart)
-    {
-        m_scene_node->setRotation(core::vector3df());
-    }
-    else
-    {
-        Vec3 swatter_to_target =
-            m_kart->getTrans().inverse()(m_closest_kart->getXYZ());
-        float dy = -swatter_to_target.getZ();
-        float dx = swatter_to_target.getX();
-        float angle = SWAT_ANGLE_OFFSET + atan2f(dy, dx) * 180 / M_PI;
-        m_scene_node->setRotation(core::vector3df(0.0, angle, 0.0));
-    }
-#endif
 }   // pointToTarget
 
 // ----------------------------------------------------------------------------

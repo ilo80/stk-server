@@ -36,11 +36,6 @@ const uint8_t VERSION_NOW = 1;
 #include <cmath>
 #include <IVideoDriver.h>
 #include <IFileSystem.h>
-#ifndef SERVER_ONLY
-#include <ge_main.hpp>
-#include <ge_spm_buffer.hpp>
-#include <ge_spm.hpp>
-#endif
 
 // ----------------------------------------------------------------------------
 bool SPMeshLoader::isALoadableFileExtension(const io::path& filename) const
@@ -51,11 +46,7 @@ bool SPMeshLoader::isALoadableFileExtension(const io::path& filename) const
 // ----------------------------------------------------------------------------
 scene::IAnimatedMesh* SPMeshLoader::createMesh(io::IReadFile* f)
 {
-#ifndef SERVER_ONLY
-    const bool real_spm = CVS->isGLSL();
-#else
     const bool real_spm = false;
-#endif
     if (!IS_LITTLE_ENDIAN)
     {
         Log::error("SPMeshLoader", "Not little endian machine.");
@@ -70,13 +61,6 @@ scene::IAnimatedMesh* SPMeshLoader::createMesh(io::IReadFile* f)
     m_frame_count = 0;
     m_mesh = NULL;
     bool ge_spm = false;
-#ifndef SERVER_ONLY
-    if (GE::getVKDriver())
-    {
-        ge_spm = true;
-        m_mesh = new GE::GESPM();
-    }
-#endif
     if (!m_mesh)
     {
         m_mesh = real_spm ?
@@ -168,16 +152,6 @@ scene::IAnimatedMesh* SPMeshLoader::createMesh(io::IReadFile* f)
                     tex_name_1 = full_path;
                 }
                 std::function<void(irr::video::IImage*)> image_mani;
-#ifndef SERVER_ONLY
-                Material* m = material_manager->getMaterial(tex_name_1,
-                    /*is_full_path*/false,
-                    /*make_permanent*/false,
-                    /*complain_if_not_found*/true,
-                    /*strip_path*/true, /*install*/true,
-                    /*create_if_not_found*/false);
-                if (m)
-                    image_mani = m->getMaskImageMani();
-#endif
                 video::ITexture* tex = STKTexManager::getInstance()
                     ->getTexture(tex_name_1, image_mani);
                 if (tex != NULL)
@@ -301,26 +275,6 @@ scene::IAnimatedMesh* SPMeshLoader::createMesh(io::IReadFile* f)
         }
         spm->m_all_armatures = std::move(m_all_armatures);
     }
-#ifndef SERVER_ONLY
-    else if (ge_spm)
-    {
-        GE::GESPM* spm = static_cast<GE::GESPM*>(m_mesh);
-        spm->m_bind_frame = m_bind_frame;
-        spm->m_joint_using = m_joint_count;
-        // Because the last frame in spm is usable
-        if (has_armature)
-        {
-            spm->m_frame_count = m_frame_count + 1;
-        }
-        for (unsigned i = 0; i < m_all_armatures.size(); i++)
-        {
-            // This is diffferent from m_joint_using
-            spm->m_total_joints +=
-                (unsigned)m_all_armatures[i].m_joint_names.size();
-        }
-        spm->m_all_armatures = std::move(m_all_armatures);
-    }
-#endif
     m_mesh->finalize();
     scene::CSkinnedMesh* cmesh = dynamic_cast<scene::CSkinnedMesh*>(m_mesh);
     if (cmesh && !real_spm && has_armature)
@@ -448,106 +402,6 @@ void SPMeshLoader::decompressGESPM(irr::io::IReadFile* spm,
                                    bool uv_one, bool uv_two, SPVertexType vt,
                                    const video::SMaterial& m)
 {
-#ifndef SERVER_ONLY
-    assert(vertices_count != 0);
-    assert(indices_count != 0);
-
-    GE::GESPMBuffer* mb = new GE::GESPMBuffer();
-    static_cast<GE::GESPM*>(m_mesh)->addMeshBuffer(mb);
-    const unsigned idx_size = vertices_count > 255 ? 2 : 1;
-    for (unsigned i = 0; i < vertices_count; i++)
-    {
-        video::S3DVertexSkinnedMesh vertex = {};
-        // 3 * float position
-        spm->read(&vertex.m_position, 12);
-        if (read_normal)
-        {
-            spm->read(&vertex.m_normal, 4);
-        }
-        else
-        {
-            // 0, 1, 0
-            vertex.m_normal = 0x1FF << 10;
-        }
-        if (read_vcolor)
-        {
-            // Color identifier
-            uint8_t ci;
-            spm->read(&ci, 1);
-            if (ci == 128)
-            {
-                // All white
-                vertex.m_color = video::SColor(255, 255, 255, 255);
-            }
-            else
-            {
-                uint8_t r, g, b;
-                spm->read(&r, 1);
-                spm->read(&g, 1);
-                spm->read(&b, 1);
-                vertex.m_color = video::SColor(255, r, g, b);
-            }
-        }
-        else
-        {
-            vertex.m_color = video::SColor(255, 255, 255, 255);
-        }
-        if (uv_one)
-        {
-            spm->read(&vertex.m_all_uvs[0], 4);
-            if (uv_two)
-            {
-                spm->read(&vertex.m_all_uvs[2], 4);
-            }
-            if (read_tangent)
-            {
-                spm->read(&vertex.m_tangent, 4);
-            }
-            else
-            {
-                vertex.m_tangent = MiniGLM::quickTangent(vertex.m_normal);
-            }
-        }
-        if (vt == SPVT_SKINNED)
-        {
-            spm->read(&vertex.m_joint_idx[0], 16);
-            if (vertex.m_joint_idx[0] == -1 ||
-                vertex.m_weight[0] == 0 ||
-                // -0.0 in half float (16bit)
-                vertex.m_weight[0] == -32768)
-            {
-                // For the skinned mesh shader (reserve 1000 bones for offsets)
-                vertex.m_joint_idx[0] = -31768;
-                // 1.0 in half float (16bit)
-                vertex.m_weight[0] = 15360;
-            }
-            mb->setHasSkinning(true);
-        }
-        mb->getVerticesVector().push_back(vertex);
-    }
-
-    std::vector<uint16_t>& indices = mb->getIndicesVector();
-    indices.resize(indices_count);
-    if (idx_size == 2)
-    {
-        spm->read(indices.data(), indices_count * 2);
-    }
-    else
-    {
-        std::vector<uint8_t> tmp_idx;
-        tmp_idx.resize(indices_count);
-        spm->read(tmp_idx.data(), indices_count);
-        for (unsigned i = 0; i < indices_count; i++)
-        {
-            indices[i] = tmp_idx[i];
-        }
-    }
-    if (m.TextureLayer[0].Texture != NULL)
-    {
-        mb->getMaterial() = m;
-    }
-    mb->recalculateBoundingBox();
-#endif
 }   // decompressGESPM
 
 // ----------------------------------------------------------------------------

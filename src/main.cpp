@@ -161,32 +161,6 @@
 #  include <unistd.h>
 #endif
 
-#ifdef ANDROID
-#include <SDL_system.h>
-#include <jni.h>
-#endif
-
-#ifdef __SWITCH__
-extern "C" {
-  #include <sys/iosupport.h>
-  #include <switch/kernel/svc.h>
-  #include <switch/runtime/nxlink.h>
-  #include <switch/runtime/diag.h>
-  #include <switch/services/ssl.h>
-#define Event libnx_Event
-  #include <switch/services/set.h>
-  #include <switch/services/applet.h>
-  #include <switch/services/nifm.h>
-  #include <switch/runtime/pad.h>
-#undef Event
-  #include <switch/runtime/devices/socket.h>
-}
-
-#include <dirent.h>
-#include <errno.h>
-#include <sys/types.h>
-#endif
-
 #include <stdexcept>
 #include <cstdio>
 #include <string>
@@ -223,12 +197,6 @@ extern "C" {
 #include "guiengine/event_handler.hpp"
 #include "guiengine/dialog_queue.hpp"
 #include "guiengine/message_queue.hpp"
-#ifndef SERVER_ONLY
-#include "input/device_manager.hpp"
-#include "input/input_manager.hpp"
-#include "input/keyboard_device.hpp"
-#include "input/wiimote_manager.hpp"
-#endif
 #include "io/file_manager.hpp"
 #include "items/attachment_manager.hpp"
 #include "items/item_manager.hpp"
@@ -242,10 +210,6 @@ extern "C" {
 #include "karts/kart_properties_manager.hpp"
 #include "karts/official_karts.hpp"
 #include "modes/cutscene_world.hpp"
-#ifndef SERVER_ONLY
-#include "modes/demo_world.hpp"
-#include "modes/profile_world.hpp"
-#endif
 #include "network/protocols/server_lobby.hpp"
 #include "network/network.hpp"
 #include "network/network_config.hpp"
@@ -270,9 +234,6 @@ extern "C" {
 #include "states_screens/online/register_screen.hpp"
 #include "states_screens/state_manager.hpp"
 #include "states_screens/options/user_screen.hpp"
-#ifdef MOBILE_STK
-#include "states_screens/dialogs/init_android_dialog.hpp"
-#endif
 #include "states_screens/dialogs/message_dialog.hpp"
 #include "tips/tips_manager.hpp"
 #include "tracks/arena_graph.hpp"
@@ -301,119 +262,6 @@ void runUnitTests();
 
 void gamepadVisualisation()
 {
-#ifndef SERVER_ONLY
-
-    input_manager = new InputManager();
-    #define GAMEPAD_COUNT 8 // const won't work
-
-    class EventReceiver : public IEventReceiver
-    {
-    public:
-        virtual bool OnEvent (const irr::SEvent &event)
-        {
-            switch (event.EventType)
-            {
-                case EET_KEY_INPUT_EVENT:
-                {
-                    const SEvent::SKeyInput& evt = event.KeyInput;
-
-                    if (evt.PressedDown)
-                    {
-                        if (evt.Key == IRR_KEY_RETURN ||
-                            evt.Key == IRR_KEY_ESCAPE ||
-                            evt.Key == IRR_KEY_SPACE)
-                        {
-                            exit(0);
-                        }
-                    }
-
-                }
-
-                default:
-                    // don't care about others
-                    break;
-            }
-            return true;
-        }
-    };
-
-    EventReceiver* events = new EventReceiver();
-    irr_driver->getDevice()->setEventReceiver(events);
-
-    while (true)
-    {
-        if (!irr_driver->getDevice()->run()) break;
-
-        input_manager->update(0);
-        video::IVideoDriver* driver = irr_driver->getVideoDriver();
-        const core::dimension2du size = driver ->getCurrentRenderTargetSize();
-
-        driver->beginScene(true, true, video::SColor(255,0,0,0));
-
-        for (unsigned n = 0; n < input_manager->getGamepadCount(); n++)
-        {
-            if (n >= GAMEPAD_COUNT)
-                break;
-            const irr::SEvent& g = input_manager->getEventForGamePad(n);
-
-            const int MARGIN = 10;
-            const int x = (n & 1 ? size.Width/2 + MARGIN : MARGIN );
-            const int w = size.Width/2 - MARGIN*2;
-            const int h = size.Height/(GAMEPAD_COUNT/2) - MARGIN*2;
-            const int y = size.Height/(GAMEPAD_COUNT/2)*(n/2) + MARGIN;
-
-            driver->draw2DRectangleOutline( core::recti(x, y, x+w, y+h) );
-
-            const int btn_y = y + 5;
-            const int btn_x = x + 5;
-            const int BTN_SIZE =
-                (w - 10)/SEvent::SJoystickEvent::NUMBER_OF_BUTTONS;
-
-            for (int b=0; b<SEvent::SJoystickEvent::NUMBER_OF_BUTTONS; b++)
-            {
-                core::position2di pos(btn_x + b*BTN_SIZE, btn_y);
-                core::dimension2di size(BTN_SIZE, BTN_SIZE);
-
-                if (g.JoystickEvent.IsButtonPressed(b))
-                {
-                    driver->draw2DRectangle (video::SColor(255,255,0,0),
-                                             core::recti(pos, size));
-                }
-
-                driver->draw2DRectangleOutline( core::recti(pos, size) );
-            }
-
-            const int axis_y = btn_y + BTN_SIZE + 5;
-            const int axis_x = btn_x;
-            const int axis_w = w - 10;
-            const int axis_h = (h - BTN_SIZE - 15)
-                            / SEvent::SJoystickEvent::NUMBER_OF_AXES;
-
-            for (int a=0; a<SEvent::SJoystickEvent::NUMBER_OF_AXES; a++)
-            {
-                const float rate = g.JoystickEvent.Axis[a] / 32767.0f;
-
-                core::position2di pos(axis_x, axis_y + a*axis_h);
-                core::dimension2di size(axis_w, axis_h);
-
-                // Assume a default deadzone value of 4096
-                const bool deadzone = (abs(g.JoystickEvent.Axis[a]) < 4096);
-
-                core::recti fillbar(core::position2di(axis_x + axis_w/2,
-                                                      axis_y + a*axis_h),
-                                    core::dimension2di( (int)(axis_w/2*rate),
-                                                        axis_h)               );
-                fillbar.repair(); // dimension may be negative
-                driver->draw2DRectangle (deadzone ? video::SColor(255,255,0,0)
-                                                  : video::SColor(255,0,255,0),
-                                         fillbar);
-                driver->draw2DRectangleOutline( core::recti(pos, size) );
-            }
-        }
-
-        driver->endScene();
-    }
-#endif
 }   // gamepadVisualisation
 
 // ============================================================================
@@ -503,67 +351,6 @@ void handleEasterEarMode()
 /** This function sets up all data structure for an immediate race start.
  *  It is used when the -N or -R command line options are used.
  */
-#ifndef SERVER_ONLY
-void setupRaceStart()
-{
-    // Skip the start screen. This esp. means that no login screen is
-    // displayed (if necessary), so we have to make sure there is
-    // a current player
-    PlayerManager::get()->enforceCurrentPlayer();
-
-    InputDevice *device = NULL;
-
-    // Assign the player a device; check the command line params for preferences; by default use keyboard 0
-
-    if(UserConfigParams::m_default_keyboard > -1)
-    {
-        device = input_manager->getDeviceManager()->getKeyboard(UserConfigParams::m_default_keyboard);
-    }
-    else if(UserConfigParams::m_default_gamepad > -1)
-    {
-        // getGamePad(int) returns a GamePadDevice which is a subclass of InputDevice
-        // However, the compiler doesn't like it so it has to be manually casted in
-        device = (InputDevice *) input_manager->getDeviceManager()->getGamePad(UserConfigParams::m_default_gamepad);
-    }
-    // If no config requested or if the requested config doesn't exist
-    if (device == NULL)
-    {
-        if (UserConfigParams::m_default_keyboard > -1 ||
-            UserConfigParams::m_default_gamepad > -1)
-        {
-            Log::error("main", "Requested input device unavailable, fallback to the default keyboard");
-        }
-        device = input_manager->getDeviceManager()->getKeyboard(0);
-    }
-
-    // In case the requested config was disabled, enable it.
-    if (!device->getConfiguration()->isEnabled())
-        device->getConfiguration()->setEnabled(true);
-
-    // Create player and associate player with device
-    StateManager::get()->createActivePlayer(
-        PlayerManager::get()->getPlayer(0), device);
-
-    if (!kart_properties_manager->getKart(UserConfigParams::m_default_kart))
-    {
-        Log::warn("main", "Kart '%s' is unknown so will use the "
-            "default kart.",
-            UserConfigParams::m_default_kart.c_str());
-        RaceManager::get()->setPlayerKart(0,
-                           UserConfigParams::m_default_kart.getDefaultValue());
-    }
-    else
-    {
-        // Set up race manager appropriately
-        if (RaceManager::get()->getNumPlayers() > 0)
-            RaceManager::get()->setPlayerKart(0, UserConfigParams::m_default_kart);
-    }
-
-    // ASSIGN should make sure that only input from assigned devices
-    // is read.
-    input_manager->getDeviceManager()->setAssignMode(ASSIGN);
-}   // setupRaceStart
-#endif
 
 // ----------------------------------------------------------------------------
 /** Prints help for command line options to stdout.
@@ -731,9 +518,6 @@ void cmdLineHelp()
     "       --apitrace          This will disable buffer storage and\n"
     "                           writing gpu query strings to opengl, which\n"
     "                           can be seen later in apitrace.\n"
-#ifdef ENABLE_WIIUSE
-    "       --wii               Enable usage of Wii Remotes.\n"
-#endif
 #if defined(__linux__) || defined(__FreeBSD__)
     "\n"
     "Environment variables:\n"
@@ -867,12 +651,6 @@ int handleCmdLinePreliminary()
         UserConfigParams::m_verbosity |= UserConfigParams::LOG_ALL;
     if(CommandLine::has("--online"))
         History::m_online_history_replay = true;
-#if !(defined(SERVER_ONLY) || defined(ANDROID))
-    if(CommandLine::has("--apitrace"))
-    {
-        SP::sp_apitrace = true;
-    }
-#endif
 
     std::string s;
     if(CommandLine::has("--stk-config", &s))
@@ -1698,118 +1476,6 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
             RaceManager::get()->setNumLaps(n);
     }   // --laps
 
-#ifndef SERVER_ONLY
-    if(CommandLine::has("--profile-laps",  &n))
-    {
-        if (n <= 0)
-        {
-            Log::error("main", "Invalid number of profile-laps: %i.", n );
-            return 0;
-        }
-
-        Log::verbose("main", "Profiling %d laps.",n);
-        UserConfigParams::m_no_start_screen = true;
-        ProfileWorld::setProfileModeLaps(n);
-        RaceManager::get()->setNumLaps(n);
-    }   // --profile-laps
-
-    if(CommandLine::has("--benchmark"))
-    {
-        Log::verbose("main", "Benchmark mode requested from command-line");
-        UserConfigParams::m_no_start_screen = true;
-        UserConfigParams::m_benchmark = true;
-    }   // --benchmark
-
-    if(CommandLine::has("--benchmark-file", &s))
-    {
-        Log::verbose("main", "File '%s' requested as benchmark file", s.c_str());
-
-        if (s.find(".replay") != std::string::npos)
-        {
-            bool found_replay = false;
-            for (unsigned int i=0; i < stk_config->m_benchmark_files.size(); i++)
-            {
-                if (stk_config->m_benchmark_files[i] == s)
-                {
-                    found_replay = true;
-                    stk_config->m_active_benchmark_file = s;
-                    break;
-                }
-            }
-            if (!found_replay)
-                Log::error("main","The requested benchmark file '%s' "
-                    "isn't registered as a benchmark file in stk_config.xml.", s.c_str());
-        }
-        else
-        {
-            Log::error("main","The requested benchmark file '%s' "
-                "is not a .replay file.", s.c_str());
-        }
-    }   // --benchmark-file
-    
-    if(CommandLine::has("--unlock-all"))
-    {
-        UserConfigParams::m_unlock_everything = 2;
-    } // --unlock-all
-    
-    if(CommandLine::has("--no-unlock-all"))
-    {
-        UserConfigParams::m_unlock_everything = 0;
-    } // --no-unlock-all
-    
-    if(CommandLine::has("--profile-time",  &n))
-    {
-        Log::verbose("main", "Profiling: %d seconds.", n);
-        UserConfigParams::m_no_start_screen = true;
-        ProfileWorld::setProfileModeTime((float)n);
-        RaceManager::get()->setNumLaps(999999); // profile end depends on time
-    }   // --profile-time
-
-    if(CommandLine::has("--history"))
-    {
-        history->setReplayHistory(true);
-        // Force the no-start screen flag, since this initialises
-        // the player structures correctly.
-        if (!History::m_online_history_replay)
-            UserConfigParams::m_no_start_screen = true;
-    }   // --history
-
-    // Demo mode
-    if(CommandLine::has("--demo-mode", &s))
-    {
-        float t = 0;
-        StringUtils::fromString(s, t);
-        DemoWorld::enableDemoMode(t);
-        // The default number of laps is taken from ProfileWorld and
-        // is 0. So set a more useful default for demo mode.
-        DemoWorld::setNumLaps(2);
-    }   // --demo-mode
-
-    if(CommandLine::has("--demo-laps", &n))
-    {
-        // Note that we use a separate setting for demo mode to avoid the
-        // problem that someone plays a game, and in further demos then
-        // the wrong (i.e. last selected) number of laps would be used
-        DemoWorld::setNumLaps(n);
-    }   // --demo-laps
-
-    if(CommandLine::has("--demo-karts", &n))
-    {
-        // Note that we use a separate setting for demo mode to avoid the
-        // problem that someone plays a game, and in further demos then
-        // the wrong (i.e. last selected) number of karts would be used
-        DemoWorld::setNumKarts(n);
-    }   // --demo-karts
-
-    if(CommandLine::has("--demo-tracks", &s))
-        DemoWorld::setTracks(StringUtils::split(s,','));
-#endif
-
-#ifdef ENABLE_WIIUSE
-    if(CommandLine::has("--wii"))
-        WiimoteManager::enable();
-#endif
-
 #ifdef __APPLE__
     // on OS X, sometimes the Finder will pass a -psn* something parameter
     // to the application --> ignore it
@@ -1825,9 +1491,6 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
     CommandLine::reportInvalidParameters();
 
     if (GUIEngine::isNoGraphics()
-#ifndef SERVER_ONLY
-        || ProfileWorld::isProfileMode()
-#endif
        )
     {
         UserConfigParams::m_sfx = false;  // Disable sound effects
@@ -1879,21 +1542,12 @@ void clearGlobalVariables()
     RaceEventManager::clear();
     music_manager = NULL;
     irr_driver = NULL;
-#ifdef ENABLE_WIIUSE
-    wiimote_manager = NULL;
-#endif
     World::clear();
-#ifndef SERVER_ONLY
-    GUIEngine::resetGlobalVariables();
-#endif
 }   // clearGlobalVariables
 
 //=============================================================================
 void initRest()
 {
-#ifndef SERVER_ONLY
-    GUIEngine::reserveLoadingIcons(2);
-#endif
     SP::setMaxTextureSize();
     irr_driver = new IrrDriver();
 
@@ -1907,66 +1561,10 @@ void initRest()
     // Now create the actual non-null device in the irrlicht driver
     irr_driver->initDevice();
 
-#ifndef SERVER_ONLY
-    if (UserConfigParams::m_gamepad_visualisation)
-    {
-        gamepadVisualisation();
-        exit(0);
-    }
-
-    font_manager = new FontManager(); // Fonts are loaded in GUIEngine::init
-#endif
-
-#ifndef SERVER_ONLY
-    input_manager = new InputManager();
-#ifdef __SWITCH__
-    input_manager->addJoystick();
-#endif
-    // Get into menu mode initially.
-    input_manager->setMode(InputManager::MENU);
-    // Init GUI
-    IrrlichtDevice* device = irr_driver->getDevice();
-    video::IVideoDriver* driver = device->getVideoDriver();
-    // Input manager set first so it recieves SDL joystick event
-    GUIEngine::init(device, driver, StateManager::get());
-    GUIEngine::renderLoading(true, true, false);
-    GUIEngine::flushRenderLoading(true/*launching*/);
-#endif
-
-#ifdef ANDROID
-    JNIEnv* env = (JNIEnv*)SDL_AndroidGetJNIEnv();
-    assert(env);
-    jobject activity = (jobject)SDL_AndroidGetActivity();
-    if (activity != NULL)
-    {
-        jclass clazz = env->GetObjectClass(activity);
-        if (clazz != NULL)
-        {
-            jmethodID method_id = env->GetMethodID(clazz, "hideSplashScreen",
-                "()V");
-            if (method_id != NULL)
-                env->CallVoidMethod(activity, method_id);
-            env->DeleteLocalRef(clazz);
-        }
-        env->DeleteLocalRef(activity);
-    }
-#endif
-
     stk_config->initMusicFiles();
     // This only initialises the non-network part of the add-ons manager. The
     // online section of the add-ons manager will be initialised from a
     // separate thread running in network HTTP.
-#ifndef SERVER_ONLY
-    addons_manager = NULL;
-    if (!GUIEngine::isNoGraphics())
-    {
-        // Need to load shader after downloading assets as it reads prefilled
-        // textures
-        if (CVS->isGLSL())
-            SP::loadShaders();
-        addons_manager = new AddonsManager();
-    }
-#endif
     Online::ProfileManager::create();
 
     // The request manager will start the login process in case of a saved
@@ -1975,10 +1573,6 @@ void initRest()
     // achievement managers to be created, which can only be created later).
     PlayerManager::create();
     Online::RequestManager::get()->startNetworkThread();
-#ifndef SERVER_ONLY
-    if (!GUIEngine::isNoGraphics())
-        NewsManager::get();   // this will create the news manager
-#endif
 
     music_manager = new MusicManager();
     SFXManager::create();
@@ -2044,61 +1638,7 @@ void initRest()
 //=============================================================================
 void askForInternetPermission()
 {
-#ifdef SERVER_ONLY
     return;
-#else
-    if (UserConfigParams::m_internet_status !=
-        Online::RequestManager::IPERM_NOT_ASKED)
-        return;
-
-    class ConfirmServer :
-          public MessageDialog::IConfirmDialogListener
-    {
-    public:
-        virtual void onConfirm()
-        {
-            // Typically internet is disabled here (just better safe
-            // than sorry). If internet should be allowed, the news
-            // manager needs to be started (which in turn activates
-            // the add-ons manager).
-#ifndef SERVER_ONLY
-            bool need_to_start_news_manager =
-                UserConfigParams::m_internet_status !=
-                Online::RequestManager::IPERM_ALLOWED &&
-                !GUIEngine::isNoGraphics();
-            UserConfigParams::m_internet_status =
-                                  Online::RequestManager::IPERM_ALLOWED;
-            if (need_to_start_news_manager)
-                NewsManager::get()->init(false);
-#endif
-            user_config->saveConfig();
-            GUIEngine::ModalDialog::dismiss();
-        }   // onConfirm
-        // --------------------------------------------------------
-        virtual void onCancel()
-        {
-            UserConfigParams::m_internet_status =
-                Online::RequestManager::IPERM_NOT_ALLOWED;
-            GUIEngine::ModalDialog::dismiss();
-        }   // onCancel
-    };   // ConfirmServer
-
-    MessageDialog *dialog =
-    new MessageDialog(_("SuperTuxKart may connect to a server "
-        "to download add-ons and notify you of updates.") + L"\n\n"
-        + _("Please read our privacy policy at %s.",
-            StringUtils::utf8ToWide(stk_config->m_privacy_url))
-        + L"\n\n" + _("Would you like this feature to be enabled? (To change this setting "
-        "at a later time, go to options, select tab "
-        "'General', and edit \"Connect to the Internet\")."),
-        MessageDialog::MESSAGE_DIALOG_YESNO,
-        new ConfirmServer(), true, true, 0.85f, 0.85f);
-
-    // Changes the default focus to be 'cancel' ('ok' as default is not
-    // GDPR compliant, see #3378).
-    dialog->setFocusCancel();
-    GUIEngine::DialogQueue::get()->pushDialog(dialog, false);
-#endif
 }   // askForInternetPermission
 
 //=============================================================================
@@ -2112,10 +1652,6 @@ void askForInternetPermission()
 #endif
 
 // ----------------------------------------------------------------------------
-#ifdef ANDROID
-extern "C"
-{
-#endif
 void main_abort()
 {
     if (main_loop)
@@ -2123,86 +1659,10 @@ void main_abort()
         main_loop->requestAbort();
     }
 }
-#ifdef ANDROID
-}
-#endif
-
-#ifdef __SWITCH__
-ssize_t dotab_stdout_fn(struct _reent *r,void *fd,const char *ptr, size_t len)
-{
-    svcOutputDebugString(ptr, len);
-    return len;
-}
-
-void debugLoop()
-{
-    padConfigureInput(1, HidNpadStyleSet_NpadStandard);
-
-    PadState pad;
-    padInitializeDefault(&pad);
-
-    while(1)
-    {
-        padUpdate(&pad);
-        uint64_t down = padGetButtons(&pad);
-        if(down & HidNpadButton_Up)
-        {
-            diagAbortWithResult(0);
-        }
-        std::this_thread::sleep_for(std::chrono::milliseconds(50));
-    }
-}
-#endif
 
 // ----------------------------------------------------------------------------
-#if defined(ANDROID)
-int android_main(int argc, char *argv[])
-#elif defined(IOS_STK)
-int ios_main(int argc, char *argv[])
-#else
 int main(int argc, char *argv[])
-#endif
 {
-#ifdef __SWITCH__
-    constexpr devoptab_t dotab_stdout = {
-        .name    = "con",
-        .write_r = dotab_stdout_fn,
-    };
-
-    devoptab_list[STD_OUT] = &dotab_stdout;
-    devoptab_list[STD_ERR] = &dotab_stdout;
-
-    // Up number of maximum concurrent sockets, otherwise we can fail while loading with nxlink
-    const SocketInitConfig socketConfig = {
-        .tcp_tx_buf_size        = 0x8000,
-        .tcp_rx_buf_size        = 0x10000,
-        .tcp_tx_buf_max_size    = 0x40000,
-        .tcp_rx_buf_max_size    = 0x40000,
-
-        .udp_tx_buf_size = 0x2400,
-        .udp_rx_buf_size = 0xA500,
-
-        .sb_efficiency = 4,
-        .num_bsd_sessions = 16,
-        .bsd_service_type = BsdServiceType_User,
-    };
-
-    // Initialize socket, needed for networking and nxlink stdio
-    socketInitialize(&socketConfig);
-    // Initialize settings, needed to grab language
-    setInitialize();
-    // Needed to get ip address
-    nifmInitialize(NifmServiceType_User);
-
-    // Boost CPU while loading:
-    appletSetCpuBoostMode(ApmCpuBoostMode_FastLoad);
-
-    // Crashes on Reujinx
-#ifdef DEBUG_NXLINK
-    nxlinkStdio();
-    std::thread debugThread = std::thread(debugLoop);
-#endif
-#endif
   
     clearGlobalVariables();
     CommandLine::init(argc, argv);
@@ -2243,10 +1703,7 @@ int main(int argc, char *argv[])
         if (CommandLine::has("--stdout-dir", &s))
             FileManager::setStdoutDir(s);
 
-#ifndef SERVER_ONLY
-        if(CommandLine::has("--no-graphics") || CommandLine::has("-l"))
-#endif
-            GUIEngine::disableGraphics();
+        GUIEngine::disableGraphics();
 
         // Init the minimum managers so that user config exists, then
         // handle all command line options that do not need (or must
@@ -2263,10 +1720,6 @@ int main(int argc, char *argv[])
         // Client port depends on user config file and stk_config
         NetworkConfig::get()->initClientPort();
         bool no_graphics = !CommandLine::has("--graphical-server");
-
-#ifndef SERVER_ONLY
-        TipsManager::create();
-#endif
 
         // Load current server config first, if any option is specified than
         // override it later
@@ -2319,10 +1772,6 @@ int main(int argc, char *argv[])
         story_mode_timer = new StoryModeTimer();
         initRest();
 
-#ifdef ENABLE_WIIUSE
-        wiimote_manager = new WiimoteManager();
-#endif
-
         GUIEngine::reserveLoadingIcons(1);
         int parent_pid;
         bool has_parent_process = false;
@@ -2360,141 +1809,11 @@ int main(int argc, char *argv[])
         if (!handleCmdLine(!server_config.empty(), has_parent_process))
             exit(0);
 
-#ifndef SERVER_ONLY
-        if (!GUIEngine::isNoGraphics())
-        {
-            addons_manager->checkInstalledAddons();
-
-            // Load addons.xml to get info about add-ons even when not
-            // allowed to access the Internet
-            if (UserConfigParams::m_internet_status !=
-                Online::RequestManager::IPERM_ALLOWED)
-            {
-                std::string xml_file = file_manager->getAddonsFile("addonsX.xml");
-                if (file_manager->fileExists(xml_file))
-                {
-                    try
-                    {
-                        const XMLNode *xml = new XMLNode(xml_file);
-                        addons_manager->initAddons(xml);
-                    }
-                    catch (std::runtime_error& e)
-                    {
-                        Log::warn("Addons", "Exception thrown when initializing add-ons manager : %s", e.what());
-                    }
-                }
-            }
-        }
-#endif
-
         if(UserConfigParams::m_unit_testing)
         {
             runUnitTests();
             exit(0);
         }
-
-#ifndef SERVER_ONLY
-        if (!GUIEngine::isNoGraphics())
-        {
-            // Some Android devices have only 320x240 and height >= 480 is bare
-            // minimum to make the GUI working as expected.
-            if (irr_driver->getActualScreenSize().Height < 480)
-            {
-                if (UserConfigParams::m_old_driver_popup)
-                {
-                    MessageDialog *dialog =
-                        new MessageDialog(_("Your screen resolution is too "
-                                            "low to run STK."),
-                                            /*from queue*/ true);
-                    GUIEngine::DialogQueue::get()->pushDialog(dialog);
-                }
-                Log::warn("main", "Screen size is too small!");
-            }
-            else
-            {
-                irr_driver->getDevice()->setWindowMinimumSize(480, 480);
-            }
-            #ifdef MOBILE_STK
-            if (UserConfigParams::m_multitouch_controls == MULTITOUCH_CONTROLS_UNDEFINED)
-            {
-                bool android_tv = false;
-#ifdef ANDROID
-                // For some android tv sdl returns a touch screen device even it
-                // doesn't have
-                android_tv = SDL_IsAndroidTV();
-#endif
-                if (!android_tv && irr_driver->getDevice()->supportsTouchDevice())
-                {
-                    InitAndroidDialog* init_android = new InitAndroidDialog(
-                                                                    0.8f, 0.8f);
-                    GUIEngine::DialogQueue::get()->pushDialog(init_android);
-                }
-            }
-            #endif
-
-            class DriverDialog :
-                  public MessageDialog::IConfirmDialogListener
-            {
-            public:
-                virtual void onConfirm()
-                {
-                    GUIEngine::ModalDialog::dismiss();
-                }   // onConfirm
-                // --------------------------------------------------------
-                virtual void onCancel()
-                {
-                    UserConfigParams::m_old_driver_popup = false;
-                    GUIEngine::ModalDialog::dismiss();
-                }   // onCancel
-            };   // DriverDialog
-
-            if (GraphicsRestrictions::isDisabled(
-                GraphicsRestrictions::GR_DRIVER_RECENT_ENOUGH))
-            {
-                if (UserConfigParams::m_old_driver_popup)
-                {
-                    MessageDialog *dialog =
-                        new MessageDialog(_("Your driver version is too old. "
-                                            "Please install the latest video "
-                                            "drivers."),
-                        MessageDialog::MESSAGE_DIALOG_OK_DONTSHOWAGAIN,
-                        new DriverDialog(), /*delete_listener*/ true, /*from queue*/ true);
-                    GUIEngine::DialogQueue::get()->pushDialog(dialog);
-                }
-                Log::warn("OpenGL", "Driver is too old!");
-            }
-            else if (!CVS->isGLSL() && irr_driver->getVideoDriver()->getDriverType() != video::EDT_VULKAN)
-            {
-                #if !defined(MOBILE_STK)
-                if (UserConfigParams::m_old_driver_popup)
-                {
-                    #ifdef USE_GLES2
-                    irr::core::stringw version = "OpenGL ES 3.0";
-                    #else
-                    irr::core::stringw version = "OpenGL 3.3";
-                    #endif
-                    MessageDialog *dialog = new MessageDialog(_(
-                        "Your graphics driver appears to be very old. Please "
-                        "check if an update is available. SuperTuxKart "
-                        "recommends a driver supporting %s or better. The game "
-                        "will likely still run, but in a reduced-graphics mode.",
-                        version),
-                        MessageDialog::MESSAGE_DIALOG_OK_DONTSHOWAGAIN,
-                        new DriverDialog(), /*delete_listener*/ true, /*from queue*/ true);
-                    GUIEngine::DialogQueue::get()->pushDialog(dialog);
-                }
-                #endif
-                Log::warn("OpenGL", "OpenGL version is too old!");
-            }
-
-            // Note that on the very first run of STK internet status is set to
-            // "not asked", so the report will only be sent in the next run.
-            if(UserConfigParams::m_internet_status==Online::RequestManager::IPERM_ALLOWED)
-            {
-                HardwareStats::reportHardwareStats();
-            }
-        }
-#endif
 
         if (STKHost::existHost())
         {
@@ -2508,46 +1827,8 @@ int main(int argc, char *argv[])
                 PlayerManager::get()->enforceCurrentPlayer();
             }
 
-#ifndef SERVER_ONLY // No GUI files in server builds
-            // If there is a current player, it was saved in the config file,
-            // so we immediately start the main menu (unless it was requested
-            // to always show the login screen). Otherwise show the login
-            // screen first.
-            if(PlayerManager::getCurrentPlayer() && !
-                UserConfigParams::m_always_show_login_screen)
-            {
-                MainMenuScreen::getInstance()->push();
-            }
-            else
-            {
-                UserScreen::getInstance()->push();
-                // If there is no player, push the RegisterScreen on top of
-                // the login screen. This way on first start players are
-                // forced to create a player.
-                if (PlayerManager::get()->getNumPlayers() == 0)
-                {
-                    RegisterScreen::getInstance()->push();
-                    RegisterScreen::getInstance()->setParent(UserScreen::getInstance());
-                }
-            }
-#endif // ifndef SERVER_ONLY
-#ifdef ENABLE_WIIUSE
-            // Show a dialog to allow connection of wiimotes. */
-            if(WiimoteManager::isEnabled())
-            {
-                wiimote_manager->askUserToConnectWiimotes();
-            }
-#endif
             askForInternetPermission();
         }
-#ifndef SERVER_ONLY
-        else
-        {
-            setupRaceStart();
-            // Go straight to the race
-            StateManager::get()->enterGameState();
-        }
-#endif
 
         // Reset the story mode timer before going in the main loop
         // as it needs to be able to run continuously
@@ -2574,11 +1855,7 @@ int main(int argc, char *argv[])
         // Not replaying
         // =============
         if(
-#ifdef SERVER_ONLY
             true
-#else
-            !ProfileWorld::isProfileMode()
-#endif
           )
         {
             if(UserConfigParams::m_no_start_screen)
@@ -2606,11 +1883,6 @@ int main(int argc, char *argv[])
             RaceManager::get()->startNew(false);
         }
 
-#ifdef __SWITCH__
-        // Game loaded, bring CPU / GPU clock back to normal
-        appletSetCpuBoostMode(ApmCpuBoostMode_Normal);
-#endif
-
         main_loop->run();
 
     }  // try
@@ -2624,21 +1896,9 @@ int main(int argc, char *argv[])
 
     /* Program closing...*/
 
-#ifdef ENABLE_WIIUSE
-    if(wiimote_manager)
-        delete wiimote_manager;
-#endif
-
     // If the window was closed in the middle of a race, remove players,
     // so we don't crash later when StateManager tries to access input devices.
     StateManager::get()->resetActivePlayers();
-#ifndef SERVER_ONLY
-    if (input_manager)
-    {
-        delete input_manager;
-        input_manager = NULL;
-    }
-#endif
 
     if (STKHost::existHost())
         STKHost::get()->shutdown();
@@ -2656,7 +1916,7 @@ int main(int argc, char *argv[])
     {
         Log::closeOutputFiles();
 #endif
-#if !defined(ANDROID) && !defined(ASAN_STK)
+#ifndef ASAN_STK
         fclose(stderr);
         fclose(stdout);
 #endif
@@ -2666,20 +1926,7 @@ int main(int argc, char *argv[])
 
     delete file_manager;
 
-#ifdef __SWITCH__
-    // De-initialize stuff!
-    setExit();
-    socketExit();
-    nifmExit();
-#endif
-
-#ifdef IOS_STK
-    // App store may not like this, but this can happen if player uses keyboard to quit stk
-    exit(0);
-    return 0;
-#else
     return 0 ;
-#endif
 }   // main
 
 // ============================================================================
@@ -2702,10 +1949,6 @@ static void cleanSuperTuxKart()
 
     if(Online::RequestManager::isRunning())
         Online::RequestManager::get()->stopNetworkThread();
-
-#ifndef SERVER_ONLY
-    TipsManager::destroy();
-#endif
 
     // Stop music (this request will go into the sfx manager queue, so it needs
     // to be done before stopping the thread).
@@ -2744,13 +1987,6 @@ static void cleanSuperTuxKart()
     PlayerManager::destroy();
     if(unlock_manager)          delete unlock_manager;
     Online::ProfileManager::destroy();
-#ifndef SERVER_ONLY
-    GUIEngine::DialogQueue::deallocate();
-    GUIEngine::clear();
-    GUIEngine::cleanUp();
-    GUIEngine::clearScreenCache();
-    if(font_manager)            delete font_manager;
-#endif
     if(story_mode_timer)        delete story_mode_timer;
 
     // Now finish shutting down objects which a separate thread. The
@@ -2760,19 +1996,6 @@ static void cleanSuperTuxKart()
     // race condition where a thread might access the file manager after it
     // was deleted (in cleanUserConfig below), but before STK finishes and
     // the OS takes all threads down.
-
-#ifndef SERVER_ONLY
-    if (!GUIEngine::isNoGraphics())
-    {
-        if (UserConfigParams::m_internet_status == Online::RequestManager::
-            IPERM_ALLOWED && NewsManager::isRunning() &&
-            !NewsManager::get()->waitForReadyToDeleted(2.0f))
-        {
-            Log::info("Thread", "News manager not stopping, exiting anyway.");
-        }
-        NewsManager::deallocate();
-    }
-#endif
 
     if (Online::RequestManager::isRunning())
     {
@@ -2788,17 +2011,11 @@ static void cleanSuperTuxKart()
 
     // The add-ons manager might still be called from a currenty running request
     // in the request manager, so it can not be deleted earlier.
-#ifndef SERVER_ONLY
-    if(addons_manager)  delete addons_manager;
-#endif
 
     ServersManager::deallocate();
     cleanUserConfig();
 
     StateManager::deallocate();
-#ifndef SERVER_ONLY
-    GUIEngine::EventHandler::deallocate();
-#endif
 }   // cleanSuperTuxKart
 
 //=============================================================================

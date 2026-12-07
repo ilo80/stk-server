@@ -49,6 +49,11 @@ packaging tools. Irrlicht's built-in GUI environment and widget implementations
 are disabled in the headless library. Mesh, material, and scene implementations
 remain where the simulation still depends on them.
 
+Because only server builds are supported, retained sources no longer carry
+preprocessor branches for client, mobile, console, sound, recorder, or GLES
+builds. `SERVER_ONLY` is still defined so that shared upstream headers keep
+their server configuration, but `src/` does not test it.
+
 ## Dependency direction
 
 ```text

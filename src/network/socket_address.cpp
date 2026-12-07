@@ -26,21 +26,7 @@
 #  define _WIN32_WINNT 0x600
 #  include <iphlpapi.h>
 #else
-#ifndef __SWITCH__
 #  include <ifaddrs.h>
-#else
-extern "C" {
-  #define u64 uint64_t
-  #define u32 uint32_t
-  #define s64 int64_t
-  #define s32 int32_t
-  #include <switch/services/nifm.h>
-  #undef u64
-  #undef u32
-  #undef s32
-  #undef s64
-}
-#endif
 #  include <sys/ioctl.h>
 #  include <net/if.h>
 #  include <string.h>
@@ -101,11 +87,7 @@ SocketAddress::SocketAddress(const ENetAddress& ea)
     }
 #else
     m_family = AF_INET;
-#ifdef __SWITCH__
-    setIP(htonl(ea.host.p0));
-#else
     setIP(htonl(ea.host));
-#endif
     setPort(ea.port);
 #endif
 }   // SocketAddress(const ENetAddress&)
@@ -329,19 +311,7 @@ bool SocketAddress::isPublicAddressLocalhost() const
         return false;
     if (isLoopback())
         return true;
-#ifdef __SWITCH__
-    if (m_family == AF_INET)
-    {
-        uint32_t currentIp = 0;
-        if(R_FAILED(nifmGetCurrentIpAddress(&currentIp)))
-        {
-          Log::warn("SocketAddress", "Failed to get current address!");
-        }
-        else if(currentIp)
-            return htonl(currentIp) == getIP();
-    }
-    return false;
-#elif !defined(WIN32)
+#if !defined(WIN32)
     struct ifaddrs *addresses, *p;
 
     if (getifaddrs(&addresses) == -1)
@@ -744,7 +714,7 @@ ENetAddress SocketAddress::toENetAddress() const
 {
     ENetAddress ea = {};
     uint32_t ip = getIP();
-#if defined(ENABLE_IPV6) || defined(__SWITCH__)
+#ifdef ENABLE_IPV6
     if (isIPv6Socket())
     {
         struct sockaddr_in6* in6 = (struct sockaddr_in6*)m_sockaddr.data();

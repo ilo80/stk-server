@@ -33,10 +33,6 @@
 #include "utils/mem_utils.hpp"
 #include "utils/string_utils.hpp"
 
-#ifdef ANDROID
-#include "io/assets_android.hpp"
-#endif
-
 #ifdef __HAIKU__
 #include <Path.h>
 #include <FindDirectory.h>
@@ -104,20 +100,13 @@ bool macSetBundlePathIfRelevant(std::string& data_dir)
 
     // IOS version of stk store data folder directly inside supertuxkart.app
     std::string contents = std::string(path) + "/";
-#ifndef IOS_STK
     contents += std::string("Contents");
-#endif
     if(contents.find(".app") != std::string::npos)
     {
-#ifdef IOS_STK
-        data_dir = contents;
-        return true;
-#else
         Log::debug("[FileManager]", "yes");
         // executable is inside an app bundle, use app bundle-relative paths
         data_dir = contents + std::string("/Resources/");
         return true;
-#endif
     }
     else
     {
@@ -154,11 +143,6 @@ FileManager::FileManager()
 
     m_file_system = irr::io::createFileSystem();
 
-#ifdef ANDROID
-    AssetsAndroid android_assets(this);
-    android_assets.init();
-#endif
-
     std::string exe_path;
 
     // Search for the root directory
@@ -179,12 +163,6 @@ FileManager::FileManager()
         root_dir = std::string(getenv("SUPERTUXKART_DATADIR"))+"/data/" ;
 #ifdef __APPLE__
     else if( macSetBundlePathIfRelevant( root_dir ) ) { root_dir = root_dir + "data/"; }
-#endif
-#ifdef __SWITCH__
-    else if(fileExists("sdmc:/stk-data/", version))
-        root_dir = "sdmc:/stk-data/";
-    else if(fileExists("romfs:/data/", version))
-        root_dir = "romfs:/data/";
 #endif
     else if(fileExists("./data/", version))
         root_dir = "./data/" ;
@@ -226,17 +204,6 @@ FileManager::FileManager()
     addRootDirs(root_dir);
 
     std::string assets_dir;
-#ifdef MOBILE_STK
-    m_stk_assets_download_dir = getenv("HOME");
-#ifdef IOS_STK
-    m_stk_assets_download_dir += "/Library/Application Support/SuperTuxKart/stk-assets/";
-#elif defined (ANDROID)
-    m_stk_assets_download_dir += "/stk-assets/";
-#else
-#error You must set m_stk_assets_download_dir to appropriate place for your platform
-#endif
-
-#else
     if (getenv("SUPERTUXKART_ASSETS_DIR") != NULL)
     {
         assets_dir = std::string(getenv("SUPERTUXKART_ASSETS_DIR"));
@@ -254,7 +221,6 @@ FileManager::FileManager()
         //is this needed?
         assets_dir = std::string(getenv("SUPERTUXKART_ROOT_PATH"));
     }
-#endif
     if (!assets_dir.empty() && assets_dir != root_dir)
     {
         addRootDirs(assets_dir);
@@ -755,12 +721,6 @@ std::string FileManager::getAssetChecked(FileManager::AssetType type,
 std::string FileManager::getAsset(FileManager::AssetType type,
                                   const std::string &name) const
 {
-#ifndef SERVER_ONLY
-    if (type == GUI_ICON && GUIEngine::getSkin()->hasIconTheme())
-    {
-        return GUIEngine::getSkin()->getThemedIcon("gui/icons/" + name);
-    }
-#endif
     return m_subdir_name[type] + name;
 }   // getAsset
 
@@ -1545,12 +1505,8 @@ bool FileManager::removeDirectory(const std::string &name) const
             // We need to remove whole data directory on Android though, i.e.
             // when we install newer STK version and new assets are extracted.
             // So enable it only for Android for now.
-            #ifdef MOBILE_STK
-            removeDirectory(file);
-            #else
             if (file.find(m_addons_dir) != std::string::npos)
                 removeDirectory(file);
-            #endif
         }
         else
         {

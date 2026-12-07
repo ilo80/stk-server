@@ -396,32 +396,6 @@ void PhysicalObject::init(const PhysicalObject::Settings& settings)
             u16 *mbIndices = mb->getIndices();
             Vec3 vertices[3];
             Vec3 normals[3];
-#ifndef SERVER_ONLY
-            if (CVS->isGLSL())
-            {
-                SP::SPMeshBuffer* spmb = static_cast<SP::SPMeshBuffer*>(mb);
-                video::S3DVertexSkinnedMesh* mbVertices = (video::S3DVertexSkinnedMesh*)mb->getVertices();
-                for (unsigned int j = 0; j < mb->getIndexCount(); j += 3)
-                {
-                    Material* material = spmb->getSTKMaterial(j);
-                    if (material->isIgnore())
-                    {
-                        continue;
-                    }
-                    for (unsigned int k = 0; k < 3; k++)
-                    {
-                        int indx = mbIndices[j + k];
-                        core::vector3df v = mbVertices[indx].m_position;
-                        vertices[k] = v;
-                        normals[k] = MiniGLM::decompressVector3(mbVertices[indx].m_normal);
-                    }   // for k
-                    triangle_mesh->addTriangle(vertices[0], vertices[1],
-                        vertices[2], normals[0], normals[1], normals[2],
-                        material);
-                }   // for j
-            } // for matrix_index
-            else
-#endif
             {
                 // FIXME: take translation/rotation into account
                 if (mb->getVertexType() != video::EVT_STANDARD &&

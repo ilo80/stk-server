@@ -17,10 +17,6 @@
 #include <string>
 #include <vector>
 
-#if !defined(SERVER_ONLY) && defined(_IRR_COMPILE_WITH_SDL_DEVICE_)
-#include "SDL_events.h"
-#endif
-
 using namespace irr;
 using namespace gui;
 

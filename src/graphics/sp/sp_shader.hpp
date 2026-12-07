@@ -138,9 +138,6 @@ public:
         {
             m_use_function[rp]();
         }
-#ifndef SERVER_ONLY
-        glUseProgram(m_program[rp]);
-#endif
     }
     // ------------------------------------------------------------------------
     void unuse(RenderPass rp = RP_1ST)
@@ -172,16 +169,6 @@ public:
     // ------------------------------------------------------------------------
     void addBasicUniforms(RenderPass rp = RP_1ST)
     {
-#ifndef SERVER_ONLY
-        // Assign ubo indices
-        GLuint block_index = glGetUniformBlockIndex(m_program[rp],
-            "Matrices");
-        if (block_index != GL_INVALID_INDEX)
-            glUniformBlockBinding(m_program[rp], block_index, 0);
-        block_index = glGetUniformBlockIndex(m_program[rp], "SPFogData");
-        if (block_index != GL_INVALID_INDEX)
-            glUniformBlockBinding(m_program[rp], block_index, 2);
-#endif
     }
     // ------------------------------------------------------------------------
     const std::string& getName() const                       { return m_name; }

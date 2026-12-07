@@ -195,66 +195,6 @@ void TrackObject::init(const XMLNode &xml_node, scene::ISceneNode* parent,
         // Colorization settings
         std::string model_name;
         xml_node.get("model", &model_name);
-#ifndef SERVER_ONLY
-        scene::IMesh* mesh = NULL;
-        if (model_name.size() > 0)
-        {
-            mesh = irr_driver->getMesh(model_name);
-        }
-        else
-        {
-            std::string group_name = "";
-            xml_node.get("lod_group", &group_name);
-            // Try to get the first mesh from lod groups
-            mesh = model_def_loader.getFirstMeshFor(group_name);
-        }
-
-        // Use the first material in mesh to determine hue
-        Material* colorized = NULL;
-        if (mesh != NULL)
-        {
-            for (u32 j = 0; j < mesh->getMeshBufferCount(); j++)
-            {
-                scene::IMeshBuffer* buf = mesh->getMeshBuffer(j);
-                SP::SPMeshBuffer* mb = dynamic_cast<SP::SPMeshBuffer*>(buf);
-                if (!mb)
-                {
-                    Material* m = material_manager->getMaterialFor(buf
-                        ->getMaterial().getTexture(0), buf);
-                    if (m->isColorizable() && m->hasRandomHue())
-                    {
-                        colorized = m;
-                        break;
-                    }
-                    continue;
-                }
-                std::vector<Material*> mbs = mb->getAllSTKMaterials();
-                for (Material* m : mbs)
-                {
-                    if (m->isColorizable() && m->hasRandomHue())
-                    {
-                        colorized = m;
-                        break;
-                    }
-                }
-                if (colorized != NULL)
-                {
-                    break;
-                }
-            }
-        }
-
-        // If at least one material is colorizable, add RenderInfo for it
-        if (colorized != NULL)
-        {
-            const float hue = colorized->getRandomHue();
-            if (hue > 0.0f)
-            {
-                m_render_info = std::make_shared<GE::GERenderInfo>(hue);
-            }
-        }
-
-#endif
         scene::ISceneNode *glownode = NULL;
         bool is_movable = false;
         if (lod_instance)
@@ -368,9 +308,6 @@ void TrackObject::init(const XMLNode &xml_node, scene::ISceneNode* parent,
         }
         catch (std::runtime_error& e)
         {
-#ifndef SERVER_ONLY
-            Log::debug("TrackObject", e.what());
-#endif
         }
     }
 

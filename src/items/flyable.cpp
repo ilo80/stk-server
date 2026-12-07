@@ -91,18 +91,6 @@ Flyable::Flyable(AbstractKart *kart, PowerupManager::PowerupType type,
     m_last_deleted_ticks = -1;
 
     // Add the graphical model
-#ifndef SERVER_ONLY
-    if (!GUIEngine::isNoGraphics())
-    {
-        setNode(irr_driver->addMesh(m_st_model[type],
-            StringUtils::insertValues("flyable_%i", (int)type)));
-#ifdef DEBUG
-        std::string debug_name("flyable: ");
-        debug_name += type;
-        getNode()->setName(debug_name.c_str());
-#endif
-    }
-#endif
     // Smooth network body for flyable doesn't seem to be needed, most of the
     // time it rewinds almost the same
     SmoothNetworkBody::setEnable(false);

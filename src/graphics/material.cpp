@@ -46,13 +46,6 @@
 #include <IVideoDriver.h>
 #include <mini_glm.hpp>
 
-#ifndef SERVER_ONLY
-#include <ge_main.hpp>
-#include <ge_material_manager.hpp>
-#include <ge_spm_buffer.hpp>
-#include <ge_texture.hpp>
-#endif
-
 using namespace irr::video;
 
 const unsigned int UCLAMP = 1;
@@ -77,24 +70,9 @@ Material::Material(const XMLNode *node, bool deprecated)
                                  "in file\n");
     }
 
-#ifdef SERVER_ONLY
     // Keep the texture name as a material identity. Dedicated servers do not
     // ship or inspect the corresponding image.
     m_full_path = m_sampler_path[0] = m_texname;
-#else
-    const std::string& relative_path = file_manager->searchTexture(m_texname);
-    if (relative_path.empty())
-    {
-        Log::warn("Material", "Cannot determine texture full path: %s",
-            m_texname.c_str());
-    }
-    else
-    {
-        m_full_path = m_sampler_path[0] =
-            file_manager->getFileSystem()->getAbsolutePath
-            (relative_path.c_str()).c_str();
-    }
-#endif
 
     if (m_full_path.size() > 0)
     {
@@ -335,29 +313,6 @@ Material::Material(const XMLNode *node, bool deprecated)
     // Convert client samplers to full paths. Servers retain their logical
     // names so collision and surface metadata remain addressable without
     // requiring image files.
-#ifndef SERVER_ONLY
-    for (unsigned i = 1; i < m_sampler_path.size(); i++)
-    {
-        if (m_sampler_path[i].empty())
-        {
-            continue;
-        }
-        const std::string& relative_path =
-            file_manager->searchTexture(m_sampler_path[i]);
-        if (!relative_path.empty())
-        {
-            m_sampler_path[i] =
-                file_manager->getFileSystem()->getAbsolutePath(
-                relative_path.c_str()).c_str();
-        }
-        else
-        {
-            Log::warn("Material", "Cannot determine texture full path: %s",
-                m_sampler_path[i].c_str());
-            m_sampler_path[i] = "";
-        }
-    }
-#endif
     loadContainerId();
 
     core::stringc texfname(m_texname.c_str());
@@ -412,25 +367,6 @@ Material::Material(const XMLNode *node, bool deprecated)
 video::ITexture* Material::getTexture(bool srgb, bool premul_alpha)
 {
     std::function<void(video::IImage*)> image_mani;
-#ifndef SERVER_ONLY
-    if (srgb)
-    {
-        image_mani = [](video::IImage* img)->void
-        {
-            if (!CVS->isDeferredEnabled() || !CVS->isGLSL())
-                return;
-            uint8_t* data = (uint8_t*)img->lock();
-            for (unsigned int i = 0; i < img->getDimension().Width *
-                img->getDimension().Height; i++)
-            {
-                data[i * 4] = GE::srgb255ToLinear(data[i * 4]);
-                data[i * 4 + 1] = GE::srgb255ToLinear(data[i * 4 + 1]);
-                data[i * 4 + 2] = GE::srgb255ToLinear(data[i * 4 + 2]);
-            }
-            img->unlock();
-        };
-    }
-#endif
     if (!m_installed)
         install(image_mani);
     return m_texture;
@@ -439,18 +375,7 @@ video::ITexture* Material::getTexture(bool srgb, bool premul_alpha)
 //-----------------------------------------------------------------------------
 void Material::loadContainerId()
 {
-#ifdef SERVER_ONLY
     return;
-#else
-    if (m_sampler_path[0] != "unicolor_white")
-    {
-        if (!file_manager->searchTextureContainerId(m_container_id, m_texname))
-        {
-            Log::warn("Material", "Missing container id for %s, no texture"
-                " compression for it will be done.", m_texname.c_str());
-        }
-    }
-#endif
 }   // loadContainerId
 
 //-----------------------------------------------------------------------------
@@ -479,23 +404,7 @@ Material::Material(const std::string& fname, bool is_full_path,
         m_texname = fname;
         if (m_texname != "unicolor_white")
         {
-#ifdef SERVER_ONLY
             m_full_path = m_sampler_path[0] = m_texname;
-#else
-            const std::string& relative_path =
-                file_manager->searchTexture(m_texname);
-            if (!relative_path.empty())
-            {
-                m_full_path = m_sampler_path[0] =
-                    file_manager->getFileSystem()->getAbsolutePath(
-                    relative_path.c_str()).c_str();
-            }
-            else
-            {
-                Log::warn("Material", "Cannot determine texture full path: %s",
-                    fname.c_str());
-            }
-#endif
         }
     }
     loadContainerId();
@@ -593,34 +502,6 @@ void Material::install(std::function<void(video::IImage*)> image_mani,
 
     m_texture->grab();
 
-#ifndef SERVER_ONLY
-    if (irr_driver->getVideoDriver()->getDriverType() != EDT_VULKAN)
-        return;
-
-    for (unsigned i = 2; i < m_sampler_path.size(); i++)
-    {
-        if (m_shader_name == "displace" && i == 2 && m_sampler_path[i].empty())
-        {
-            const std::string& displace_mask_path =
-                file_manager->searchTexture("displace.png");
-            if (!displace_mask_path.empty())
-            {
-                m_sampler_path[2] =
-                    file_manager->getFileSystem()->getAbsolutePath(
-                    displace_mask_path.c_str()).c_str();
-            }
-        }
-        if (m_sampler_path[i].empty())
-            continue;
-        GE::getGEConfig()->m_ondemand_load_texture_paths.insert(
-            m_sampler_path[i]);
-        m_vk_textures[i - 2] = STKTexManager::getInstance()->getTexture(
-            m_sampler_path[i]);
-        GE::getGEConfig()->m_ondemand_load_texture_paths.erase(m_sampler_path[i]);
-        if (m_vk_textures[i - 2])
-            m_vk_textures[i - 2]->grab();
-    }
-#endif
 }   // install
 
 //-----------------------------------------------------------------------------
@@ -652,20 +533,6 @@ void Material::unloadTexture()
         m_installed = false;
     }
 
-#ifndef SERVER_ONLY
-    if (irr_driver->getVideoDriver()->getDriverType() == EDT_VULKAN)
-    {
-        for (unsigned i = 2; i < m_sampler_path.size(); i++)
-        {
-            if (!m_vk_textures[i - 2])
-                continue;
-            m_vk_textures[i - 2]->drop();
-            if (m_vk_textures[i - 2]->getReferenceCount() == 1)
-                irr_driver->removeTexture(m_vk_textures[i - 2]);
-            m_vk_textures[i - 2] = NULL;
-        }
-    }
-#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -890,14 +757,6 @@ void  Material::setMaterialProperties(video::SMaterial *m, scene::IMeshBuffer* m
                         tc.X = 1 - tc.X;
                 }
             }
-#ifndef SERVER_ONLY
-            if (is_vk)
-            {
-                GE::GESPMBuffer* spmb = static_cast<GE::GESPMBuffer*>(mb);
-                spmb->destroyVertexIndexBuffer();
-                spmb->createVertexIndexBuffer();
-            }
-#endif
         }
     }   // reverse track and texture needs mirroring
 
@@ -939,24 +798,8 @@ void  Material::setMaterialProperties(video::SMaterial *m, scene::IMeshBuffer* m
     }
     else if (m_shader_name == "grass")
     {
-#ifdef USE_GLES2
-        m->MaterialType = video::EMT_STK_GRASS;
-#else
         m->MaterialType = video::EMT_TRANSPARENT_ALPHA_CHANNEL_REF;
 
-#ifndef SERVER_ONLY
-        // A hack that makes the grass more bright in legacy pipeline, so that
-        // it looks more similar to our shader-based pipeline
-        if (!CVS->isGLSL())
-        {
-            m->AmbientColor  = video::SColor(255, 150, 150, 150);
-            m->DiffuseColor  = video::SColor(255, 150, 150, 150);
-            m->EmissiveColor = video::SColor(255, 150, 150, 150);
-            m->SpecularColor = video::SColor(255, 150, 150, 150);
-        }
-#endif
-
-#endif
     }
 
     if (isTransparent())
@@ -1018,117 +861,10 @@ void  Material::setMaterialProperties(video::SMaterial *m, scene::IMeshBuffer* m
         m->ColorMaterial = video::ECM_NONE; // Override one above
     }
 #endif
-#ifndef SERVER_ONLY
-    if (is_vk)
-    {
-        m->MaterialType =
-            GE::GEMaterialManager::getIrrMaterialType(m_shader_name);
-        for (unsigned i = 2; i < m_sampler_path.size(); i++)
-        {
-            if (m_vk_textures[i - 2])
-                m->setTexture(i, m_vk_textures[i - 2]);
-        }
-    }
-#endif
 } // setMaterialProperties
 
 //-----------------------------------------------------------------------------
 std::function<void(irr::video::IImage*)> Material::getMaskImageMani() const
 {
-#ifndef SERVER_ONLY
-    std::function<void(irr::video::IImage*)> image_mani;
-
-    // Material using alpha channel will be colorized as a whole
-    if (CVS->supportsColorization() &&
-        !useAlphaChannel() && (!m_colorization_mask.empty() ||
-        m_colorization_factor > 0.0f || m_colorizable))
-    {
-        io::path colorization_mask;
-        if (!m_colorization_mask.empty())
-        {
-            colorization_mask = (StringUtils::getPath(m_sampler_path[0]) + "/" +
-                m_colorization_mask).c_str();
-        }
-        float colorization_factor = m_colorization_factor;
-        image_mani = [colorization_mask, colorization_factor]
-            (video::IImage* img)->void
-        {
-            video::IImage* mask = NULL;
-            core::dimension2du img_size = img->getDimension();
-            const unsigned total_size = img_size.Width * img_size.Height;
-            std::vector<uint8_t> empty_mask;
-            uint8_t* mask_data = NULL;
-            if (!colorization_mask.empty())
-            {
-                core::dimension2du max_size;
-                mask = GE::getResizedImageFullPath(colorization_mask, max_size,
-                    NULL, &img_size);
-                if (!mask)
-                {
-                    Log::warn("Material",
-                        "Applying colorization mask failed for '%s'!",
-                        colorization_mask.c_str());
-                    return;
-                }
-                mask_data = (uint8_t*)mask->lock();
-            }
-            else
-            {
-                empty_mask.resize(total_size * 4, 0);
-                mask_data = empty_mask.data();
-            }
-            uint8_t colorization_factor_encoded = uint8_t
-                (irr::core::clamp(
-                int(colorization_factor * 0.4f * 255.0f), 0, 255));
-            for (unsigned int i = 0; i < total_size; i++)
-            {
-                if (!colorization_mask.empty() && mask_data[i * 4 + 3] > 127)
-                    continue;
-                mask_data[i * 4 + 3] = colorization_factor_encoded;
-            }
-            uint8_t* img_data = (uint8_t*)img->lock();
-            for (unsigned int i = 0; i < total_size; i++)
-                img_data[i * 4 + 3] = mask_data[i * 4 + 3];
-            if (mask)
-                mask->drop();
-        };
-        return image_mani;
-    }
-
-    io::path mask_full_path;
-    if (!m_mask.empty())
-    {
-        mask_full_path = (StringUtils::getPath(m_sampler_path[0]) + "/" +
-            m_mask).c_str();
-    }
-    if (!mask_full_path.empty())
-    {
-        image_mani = [mask_full_path](video::IImage* img)->void
-        {
-            core::dimension2du dim = img->getDimension();
-            core::dimension2du max_size;
-            video::IImage* converted_mask = GE::getResizedImageFullPath(
-                mask_full_path, max_size, NULL, &dim);
-            if (converted_mask == NULL)
-            {
-                Log::warn("Material", "Applying alpha mask failed for '%s'!",
-                    mask_full_path.c_str());
-                return;
-            }
-            for (unsigned int x = 0; x < dim.Width; x++)
-            {
-                for (unsigned int y = 0; y < dim.Height; y++)
-                {
-                    video::SColor col = img->getPixel(x, y);
-                    video::SColor alpha = converted_mask->getPixel(x, y);
-                    col.setAlpha(alpha.getRed());
-                    img->setPixel(x, y, col, false);
-                }   // for y
-            }   // for x
-            converted_mask->drop();
-        };
-        return image_mani;
-    }
-#endif
     return nullptr;
 } // getMaskImageMani

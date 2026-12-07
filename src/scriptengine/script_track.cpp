@@ -132,9 +132,6 @@ namespace Scripting
 
         void pauseRace()
         {
-#ifndef SERVER_ONLY
-            new RacePausedDialog(0.8f, 0.6f);
-#endif
         }
 
         int getNumberOfKarts()

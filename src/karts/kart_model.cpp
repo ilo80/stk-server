@@ -529,12 +529,7 @@ scene::ISceneNode* KartModel::attachModel(bool animated_models, bool human_playe
         }
     }
 
-#ifdef SERVER_ONLY
     bool supports_light = false;
-#else
-    bool supports_light = (CVS->isGLSL() && CVS->isDeferredEnabled()) ||
-        irr_driver->getVideoDriver()->getDriverType() == video::EDT_VULKAN;
-#endif
 
     // Attach the headlights
     for (unsigned int i = 0; i < m_headlight_objects.size(); i++)
@@ -653,35 +648,11 @@ bool KartModel::loadModels(const KartProperties &kart_properties)
         return false;
     }
 
-#ifndef SERVER_ONLY
-#endif
     m_mesh->grab();
     irr_driver->grabAllTextures(m_mesh);
 
     Vec3 kart_min = m_mesh->getMin();
     Vec3 kart_max = m_mesh->getMax();
-#ifndef SERVER_ONLY
-    // Test if kart model support colorization
-    for (u32 i = 0; i < m_mesh->getMeshBufferCount(); i++)
-    {
-        SP::SPMeshBuffer* spmb =
-            dynamic_cast<SP::SPMeshBuffer*>(m_mesh->getMeshBuffer(i));
-        if (!spmb)
-        {
-            m_support_colorization = m_support_colorization ||
-                m_mesh->getMeshBuffer(i)->getMaterial().isColorizable();
-            continue;
-        }
-        // Pre-upload gl meshes and textures for kart screen
-        spmb->uploadGLMesh();
-        std::vector<Material*> mbs = spmb->getAllSTKMaterials();
-        for (Material* m : mbs)
-        {
-            m_support_colorization =
-                m_support_colorization || m->isColorizable();
-        }
-    }
-#endif
 
 #undef MOVE_KART_MESHES
 #ifdef MOVE_KART_MESHES
@@ -718,26 +689,6 @@ bool KartModel::loadModels(const KartProperties &kart_properties)
         // Grab all textures. This is done for the master only, so
         // the destructor will only free the textures if a master
         // copy is freed.
-#ifndef SERVER_ONLY
-        if (CVS->isGLSL())
-        {
-            for (u32 j = 0; j < obj.m_model->getMeshBufferCount(); j++)
-            {
-                SP::SPMeshBuffer* mb = static_cast<SP::SPMeshBuffer*>
-                    (obj.m_model->getMeshBuffer(j));
-                // Pre-upload gl meshes and textures for kart screen
-                mb->uploadGLMesh();
-                if (obj.m_properties.m_moving_texture)
-                {
-                    for (unsigned k = 0; k < mb->getAllSTKMaterials().size();
-                        k++)
-                    {
-                        mb->enableTextureMatrix(k);
-                    }
-                }
-            }
-        }
-#endif
         obj.m_model->grab();
         irr_driver->grabAllTextures(obj.m_model);
 
@@ -766,9 +717,6 @@ bool KartModel::loadModels(const KartProperties &kart_properties)
         if (!mesh)
             continue;
         obj.setModel(mesh);
-#ifndef SERVER_ONLY
-        SP::uploadSPM(obj.getModel());
-#endif
         obj.getModel()->grab();
         irr_driver->grabAllTextures(obj.getModel());
         if (GUIEngine::isNoGraphics())
@@ -814,9 +762,6 @@ bool KartModel::loadModels(const KartProperties &kart_properties)
         std::string full_wheel =
             kart_properties.getKartDir()+m_wheel_filename[i];
         m_wheel_model[i] = irr_driver->getMesh(full_wheel);
-#ifndef SERVER_ONLY
-        SP::uploadSPM(m_wheel_model[i]);
-#endif
         // Grab all textures. This is done for the master only, so
         // the destructor will only free the textures if a master
         // copy is freed.
@@ -956,46 +901,6 @@ void KartModel::loadHeadlights(const XMLNode &node, const std::string& kart_dir)
             if (!child->get("type", &type))
             {
                 HeadlightType hlt = HLT_UNKNOWN;
-#ifndef SERVER_ONLY
-                // Auto detection code for old karts
-                std::string full_name = kart_dir + model;
-                scene::IMesh* mesh = irr_driver->getMesh(full_name);
-                if (!mesh)
-                    continue;
-                bool spotlight =
-                    spotlight_meshes.find(mesh) != spotlight_meshes.end();
-                GE::GESPM* spm = dynamic_cast<GE::GESPM*>(mesh);
-                SP::SPMesh* spspm = dynamic_cast<SP::SPMesh*>(mesh);
-                if (spm)
-                {
-                    if (!spotlight && handleSpotlight(spm))
-                    {
-                        spotlight_meshes.insert(spm);
-                        spotlight = true;
-                    }
-                }
-                else if (spspm)
-                {
-                    if (!spotlight && handleSPSpotlight(spspm))
-                    {
-                        spotlight_meshes.insert(spspm);
-                        spotlight = true;
-                    }
-                }
-                if (spotlight)
-                    hlt = HLT_SPOT;
-                else if (!(headlight_color.getRed() == 0 &&
-                    headlight_color.getGreen() == 0 &&
-                    headlight_color.getBlue() == 0))
-                    hlt = HLT_POINT;
-                if (hlt == HLT_SPOT || hlt == HLT_POINT)
-                {
-                    m_headlight_objects.push_back(HeadlightObject("", location,
-                        bone_name, headlight_color, hlt, radius, energy,
-                        inner_cone, outer_cone));
-                    light_count++;
-                }
-#endif
                 hlt = HLT_MESH;
                 m_headlight_objects.push_back(HeadlightObject(model, location,
                     bone_name, headlight_color, hlt, radius, energy,
@@ -1457,16 +1362,6 @@ void KartModel::initInverseBoneMatrices()
     }
     std::vector<GE::Armature> armatures;
 
-#ifndef SERVER_ONLY
-    using namespace SP;
-    SPMesh* spm = dynamic_cast<SPMesh*>(m_mesh);
-    GE::GESPM* ge_spm = dynamic_cast<GE::GESPM*>(m_mesh);
-    if (spm)
-        armatures = spm->getArmatures();
-    else if (ge_spm)
-        armatures = ge_spm->getArmatures();
-#endif
-
     if (!armatures.empty())
     {
         for (GE::Armature& arm : armatures)
@@ -1537,25 +1432,6 @@ const core::matrix4& KartModel::getInverseBoneMatrix
 bool KartModel::handleSpotlight(GE::GESPM* spm)
 {
     bool spotlight = false;
-#ifndef SERVER_ONLY
-    unsigned count = spm->getMeshBufferCount();
-    for (int i = count - 1; i >= 0; i--)
-    {
-        GE::GESPMBuffer* b = static_cast<GE::GESPMBuffer*>(spm->getMeshBuffer(i));
-        b->destroyVertexIndexBuffer();
-        video::SMaterial& m = b->getMaterial();
-        std::string t;
-        if (m.getTexture(0))
-            t = m.getTexture(0)->getFullPath().c_str();
-        if (t.find("stk_conelight_a.png") != std::string::npos)
-        {
-            spotlight = true;
-            spm->removeMeshBuffer(i);
-        }
-    }
-    spm->finalize();
-    irr_driver->getSceneManager()->getMeshCache()->meshCacheChanged();
-#endif
     return spotlight;
 }   // handleSpotlight
 

@@ -18,42 +18,4 @@
 #ifndef HEADER_DOWNLOAD_ASSETS_HPP
 #define HEADER_DOWNLOAD_ASSETS_HPP
 
-#ifdef MOBILE_STK
-
-#include "guiengine/modaldialog.hpp"
-#include "utils/cpp2011.hpp"
-
-class DownloadAssetsRequest;
-namespace GUIEngine { class IconButtonWidget; class ProgressBarWidget; }
-
-/**
-  * \ingroup states_screens
-  */
-class DownloadAssets : public GUIEngine::ModalDialog
-{
-private:
-    GUIEngine::ProgressBarWidget *m_progress;
-    GUIEngine::IconButtonWidget  *m_install_button;
-
-    void startDownload();
-    void stopDownload();
-    void doInstall();
-
-    /** A pointer to the download request, which gives access
-     *  to the progress of a download. */
-    std::shared_ptr<DownloadAssetsRequest> m_download_request;
-
-public:
-    DownloadAssets();
-    ~DownloadAssets();
-
-    virtual GUIEngine::EventPropagation processEvent(const std::string& event_source) OVERRIDE;
-    virtual void beforeAddingWidgets() OVERRIDE;
-    virtual void init() OVERRIDE;
-    void onUpdate(float delta) OVERRIDE;
-    virtual bool onEscapePressed() OVERRIDE;
-};   // DownloadAssets
-
-#endif
-
 #endif

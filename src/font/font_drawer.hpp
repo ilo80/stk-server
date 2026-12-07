@@ -19,44 +19,4 @@
 #ifndef HEADER_FONT_DRAWER_HPP
 #define HEADER_FONT_DRAWER_HPP
 
-#ifndef SERVER_ONLY
-
-#include <array>
-
-#include <ITexture.h>
-#include <rect.h>
-#include <SColor.h>
-
-using namespace irr;
-
-namespace FontDrawer
-{
-    // ------------------------------------------------------------------------
-    void startBatching();
-    // ------------------------------------------------------------------------
-    bool isBatching();
-    // ------------------------------------------------------------------------
-    void endBatching();
-    // ------------------------------------------------------------------------
-    void addGlyph(video::ITexture* texture,
-                  const core::rect<float>& dest_rect,
-                  const core::rect<s32>& source_rect,
-                  const core::rect<s32>* clip_rect,
-                  const video::SColor* color);
-    // ------------------------------------------------------------------------
-    inline void addGlyph(video::ITexture* texture,
-                         const core::rect<float>& dest_rect,
-                         const core::rect<s32>& source_rect,
-                         const core::rect<s32>* clip_rect,
-                         const video::SColor& color)
-    {
-        std::array<video::SColor, 4> colors = {{ color, color, color, color }};
-        addGlyph(texture, dest_rect, source_rect, clip_rect, colors.data());
-    }   // addGlyph
-    // ------------------------------------------------------------------------
-    void draw();
-};
-
-#endif
-
 #endif

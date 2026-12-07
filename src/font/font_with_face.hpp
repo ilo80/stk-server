@@ -29,12 +29,6 @@
 #include <set>
 #include <string>
 
-#ifndef SERVER_ONLY
-#include <ft2build.h>
-#include FT_FREETYPE_H
-#include FT_OUTLINE_H
-#endif
-
 #include <GlyphLayout.h>
 #include <dimension2d.h>
 #include <irrString.h>
@@ -253,12 +247,6 @@ private:
     std::vector<gui::GlyphLayout> text2GlyphsWithoutShaping(
                                                        const core::stringw& t);
     // ------------------------------------------------------------------------
-#ifndef SERVER_ONLY
-    /** Override it if any outline shaping is needed to be done before
-     *  rendering the glyph into bitmap.
-     *  \return A FT_Error value if needed. */
-    virtual int shapeOutline(FT_Outline* outline) const           { return 0; }
-#endif
 
 public:
     LEAK_CHECK()

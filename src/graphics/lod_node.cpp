@@ -144,13 +144,6 @@ void LODNode::OnRegisterSceneNode()
 {
     updateVisibility();
 
-#ifndef SERVER_ONLY
-    if (CVS->isGLSL())
-    {
-        return;
-    }
-#endif
-
     if (isVisible() && m_nodes.size() > 0)
     {
         int level = getLevel();

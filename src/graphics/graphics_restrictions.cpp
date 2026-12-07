@@ -25,10 +25,6 @@
 #include "utils/string_utils.hpp"
 #include "utils/types.hpp"
 
-#ifdef ANDROID
-#include "SDL_system.h"
-#endif
-
 #include <algorithm>
 #include <array>
 
@@ -142,18 +138,6 @@ public:
     {
         m_version.clear();
         
-#ifdef ANDROID
-        // Android version should be enough to disable certain features on this
-        // platform
-        int version = SDL_GetAndroidSDKVersion();
-        
-        if (version > 0)
-        {
-            m_version.push_back(version);
-            return;
-        }
-#endif
-
         // Mesa needs to be tested first, otherwise (if testing for card name
         // further down) it would be detected as a non-mesa driver.
         if (driver_version.find("Mesa") != std::string::npos)
@@ -416,18 +400,14 @@ public:
         // -----------
         if(m_os.size()>0)
         {
-#if defined(__linux__) && !defined(ANDROID)
+#ifdef __linux__
             if(m_os!="linux") return false;
-#elif defined(IOS_STK)
-            if(m_os!="ios") return false;
 #elif defined(WIN32)
             if(m_os!="windows") return false;
 #elif defined(__APPLE__)
             if(m_os!="osx") return false;
 #elif defined(BSD)
             if(m_os!="bsd") return false;
-#elif defined(ANDROID)
-            if(m_os!="android") return false;
 #else
             return false;
 #endif

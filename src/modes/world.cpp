@@ -46,9 +46,6 @@
 #include "karts/kart_rewinder.hpp"
 #include "main_loop.hpp"
 #include "modes/overworld.hpp"
-#ifndef SERVER_ONLY
-#include "modes/tutorial_utils.hpp"
-#endif
 #include "network/child_loop.hpp"
 #include "network/network_config.hpp"
 #include "network/rewind_manager.hpp"
@@ -273,31 +270,6 @@ void World::initTeamArrows(AbstractKart* k)
 {
     if (!hasTeam() || GUIEngine::isNoGraphics())
         return;
-#ifndef SERVER_ONLY
-    //Loading the indicator textures
-    std::string red_path =
-            file_manager->getAsset(FileManager::GUI_ICON, "red_arrow.png");
-    std::string blue_path =
-            file_manager->getAsset(FileManager::GUI_ICON, "blue_arrow.png");
-
-    // Assigning indicators
-    scene::ISceneNode *arrow_node = NULL;
-
-    KartModel* km = k->getKartModel();
-    // Color of karts can be changed using shaders if the model supports
-    if (km->supportColorization() && CVS->supportsColorization())
-        return;
-
-    float arrow_pos_height = km->getHeight() + 0.5f;
-    KartTeam team = getKartTeam(k->getWorldKartId());
-
-    arrow_node = irr_driver->addBillboard(
-        core::dimension2d<irr::f32>(0.3f,0.3f),
-        team == KART_TEAM_BLUE ? blue_path : red_path,
-        k->getNode());
-
-    arrow_node->setPosition(core::vector3df(0, arrow_pos_height, 0));
-#endif
 }   // initTeamArrows
 
 //-----------------------------------------------------------------------------
@@ -682,15 +654,6 @@ void World::terminateRace()
 
     if (!GUIEngine::isNoGraphics())
     {
-#ifndef SERVER_ONLY
-        RaceResultGUI* results = RaceResultGUI::getInstance();
-        m_race_gui = results;
-        if (best_highscore_rank > 0)
-            results->setHighscore(best_highscore_rank);
-        else
-            results->clearHighscores();
-        results->push();
-#endif
     }
 
     WorldStatus::terminateRace();
@@ -949,17 +912,10 @@ void World::updateWorld(int ticks)
             RaceManager::get()->exitRace(false);
             RaceManager::get()->setAIKartOverride("");
 
-#ifndef SERVER_ONLY
-            StateManager::get()->resetAndGoToScreen(MainMenuScreen::getInstance());
-#endif
-
             if (m_schedule_tutorial)
             {
                 m_schedule_tutorial = false;
                 delete this;
-#ifndef SERVER_ONLY
-                TutorialUtils::startTutorial(true /*from overworld*/);
-#endif
             }
             else
             {
@@ -967,9 +923,6 @@ void World::updateWorld(int ticks)
 
                 if (RaceManager::get()->raceWasStartedFromOverworld())
                 {
-#ifndef SERVER_ONLY
-                    OverWorld::enterOverWorld();
-#endif
                 }
 
             }
@@ -1336,20 +1289,6 @@ void World::unpause()
 //-----------------------------------------------------------------------------
 void World::escapePressed()
 {
-#ifndef SERVER_ONLY
-    for (unsigned i = 0; i < m_karts.size(); i++)
-    {
-        for (unsigned j = 0; j < PA_PAUSE_RACE; j++)
-        {
-            if (m_karts[i]->isEliminated() || !m_karts[i]->getController()
-                ->isLocalPlayerController())
-                continue;
-            m_karts[i]->getController()->action((PlayerAction)j, 0);
-        }
-    }
-
-    new RacePausedDialog(0.8f, 0.6f);
-#endif
 }   // escapePressed
 
 // ----------------------------------------------------------------------------

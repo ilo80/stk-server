@@ -142,13 +142,6 @@ void Plunger::init(const XMLNode &node, scene::IMesh *plunger_model)
 void Plunger::updateGraphics(float dt)
 {
     Flyable::updateGraphics(dt);
-#ifndef SERVER_ONLY
-    scene::ISceneNode *node = getNode();
-    if (node && m_moved_to_infinity)
-        node->setVisible(false);
-    else if (node && !m_moved_to_infinity)
-        node->setVisible(true);
-#endif
     if (m_rubber_band)
         m_rubber_band->updateGraphics(dt);
 }   // updateGraphics

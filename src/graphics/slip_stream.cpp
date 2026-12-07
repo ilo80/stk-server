@@ -44,11 +44,6 @@
 #include <SMeshBuffer.h>
 #include <SMesh.h>
 
-#ifndef SERVER_ONLY
-#include <ge_main.hpp>
-#include <ge_render_info.hpp>
-#endif
-
 //-----------------------------------------------------------------------------
 const char* g_slipstream_textures[3] =
 {
@@ -70,84 +65,6 @@ SlipStream::SlipStream(AbstractKart* kart)
     m_node_fast = NULL;
     m_bonus_node = NULL;
     m_length = 0.0f;
-
-#ifndef SERVER_ONLY
-    if (!GUIEngine::isNoGraphics())
-    {
-        m_moving = new MovingTexture(0.0f, 0.0f);
-
-        scene::IAnimatedMesh* mesh = NULL;
-        if (CVS->isGLSL())
-            mesh = createMeshSP(0, false);
-        else
-            mesh = createMesh(0, false);
-        m_node = irr_driver->addMesh(mesh, "slipstream");
-        mesh->drop();
-        std::string debug_name = m_kart->getIdent()+" (slip-stream)";
-        m_node->setName(debug_name.c_str());
-        m_node->setPosition(core::vector3df(0, 0 * 0.25f + 2.5f,
-            m_kart->getKartLength()));
-        m_node->setVisible(false);
-        SP::SPMeshNode* spmn = dynamic_cast<SP::SPMeshNode*>(m_node);
-        if (spmn)
-            m_moving->setSPTM(spmn->getTextureMatrix(0).data());
-        else
-        {
-            m_moving->setTextureMatrix(&(m_node->getMaterial(0)
-                .getTextureMatrix(0)));
-            m_node->getMaterial(0).getRenderInfo() =
-                std::make_shared<GE::GERenderInfo>();
-        }
-
-        m_moving_fast = new MovingTexture(0.0f, 0.0f);
-
-        if (CVS->isGLSL())
-            mesh = createMeshSP(1, false);
-        else
-            mesh = createMesh(1, false);
-        m_node_fast = irr_driver->addMesh(mesh, "slipstream2");
-        mesh->drop();
-        debug_name = m_kart->getIdent()+" (slip-stream2)";
-        m_node_fast->setName(debug_name.c_str());
-        m_node_fast->setPosition(core::vector3df(0, 0 * 0.25f + 2.5f,
-            m_kart->getKartLength()));
-        m_node_fast->setVisible(false);
-        spmn = dynamic_cast<SP::SPMeshNode*>(m_node_fast);
-        if (spmn)
-            m_moving_fast->setSPTM(spmn->getTextureMatrix(0).data());
-        else
-        {
-            m_moving_fast->setTextureMatrix(&(m_node_fast->getMaterial(0)
-                .getTextureMatrix(0)));
-            m_node_fast->getMaterial(0).getRenderInfo() =
-                std::make_shared<GE::GERenderInfo>();
-        }
-
-        m_moving_bonus = new MovingTexture(0.0f, 0.0f);
-
-        if (CVS->isGLSL())
-            mesh = createMeshSP(2, true);
-        else
-            mesh = createMesh(2, true);
-        m_bonus_node = irr_driver->addMesh(mesh, "slipstream-bonus");
-        mesh->drop();
-        debug_name = m_kart->getIdent()+" (slip-stream-bonus)";
-        m_bonus_node->setName(debug_name.c_str());
-        m_bonus_node->setPosition(core::vector3df(0, 0 * 0.25f + 2.5f,
-            m_kart->getKartLength()));
-        m_bonus_node->setVisible(true);
-        spmn = dynamic_cast<SP::SPMeshNode*>(m_bonus_node);
-        if (spmn)
-            m_moving_bonus->setSPTM(spmn->getTextureMatrix(0).data());
-        else
-        {
-            m_moving_bonus->setTextureMatrix(&(m_bonus_node->getMaterial(0)
-                .getTextureMatrix(0)));
-            m_bonus_node->getMaterial(0).getRenderInfo() =
-                std::make_shared<GE::GERenderInfo>();
-        }
-    }
-#endif
 
     m_slipstream_time      = 0.0f;
     m_bonus_time           = 0.0f;
@@ -174,45 +91,6 @@ SlipStream::SlipStream(AbstractKart* kart)
     m_slipstream_inner_quad    = new Quad(p[0], p[1], p[2], p[3]);
     //The position will be corrected in the update anyway
     m_slipstream_outer_quad    = new Quad(p[0], p[1], p[2], p[3]);
-#ifndef SERVER_ONLY
-    if (UserConfigParams::m_slipstream_debug && CVS->isGLSL())
-    {
-        m_debug_dc = std::make_shared<SP::SPDynamicDrawCall>
-            (scene::EPT_TRIANGLE_STRIP,
-            SP::SPShaderManager::get()->getSPShader("additive"),
-            material_manager->getDefaultSPMaterial("additive"));
-        m_debug_dc->getVerticesVector().resize(4);
-        video::S3DVertexSkinnedMesh* v =
-            m_debug_dc->getVerticesVector().data();
-        video::SColor red(128, 255, 0, 0);
-        unsigned idx[] = { 0, 3, 1, 2 };
-        for (unsigned i = 0; i < 4; i++)
-        {
-            v[i].m_position = p[idx[i]].toIrrVector();
-            v[i].m_normal = 0x1FF << 10;
-            v[i].m_color = red;
-        }
-        m_debug_dc->recalculateBoundingBox();
-        m_debug_dc->setParent(m_kart->getNode());
-        SP::addDynamicDrawCall(m_debug_dc);
-
-        m_debug_dc2 = std::make_shared<SP::SPDynamicDrawCall>
-            (scene::EPT_TRIANGLE_STRIP,
-            SP::SPShaderManager::get()->getSPShader("additive"),
-            material_manager->getDefaultSPMaterial("additive"));
-        m_debug_dc2->getVerticesVector().resize(4);
-        v = m_debug_dc2->getVerticesVector().data();
-        for (unsigned i = 0; i < 4; i++)
-        {
-            v[i].m_position = p[idx[i]].toIrrVector();
-            v[i].m_normal = 0x1FF << 10;
-            v[i].m_color = red;
-        }
-        m_debug_dc2->recalculateBoundingBox();
-        m_debug_dc2->setParent(m_kart->getNode());
-        SP::addDynamicDrawCall(m_debug_dc2);
-    }
-#endif
 }   // SlipStream
 
 //-----------------------------------------------------------------------------
@@ -246,18 +124,6 @@ SlipStream::~SlipStream()
     delete m_moving;
     delete m_moving_fast;
     delete m_moving_bonus;
-#ifndef SERVER_ONLY
-    if (!GUIEngine::isNoGraphics() && !CVS->isGLSL())
-    {
-        scene::IMeshCache* mc = irr_driver->getSceneManager()->getMeshCache();
-        for (const char* texture : g_slipstream_textures)
-        {
-            scene::IAnimatedMesh* amesh = mc->getMeshByName(texture);
-            if (amesh && amesh->getReferenceCount() == 1)
-                mc->removeMesh(amesh);
-        }
-    }
-#endif
 }   // ~SlipStream
 
 //-----------------------------------------------------------------------------
@@ -399,16 +265,6 @@ scene::IAnimatedMesh* SlipStream::createMesh(unsigned material_id,
     mesh->recalculateBoundingBox();
 
     buffer->drop();
-#ifndef SERVER_ONLY
-    if (GE::getDriver()->getDriverType() == video::EDT_VULKAN)
-    {
-        amesh = GE::convertIrrlichtMeshToSPM(mesh);
-        mesh->drop();
-        mc->addMesh(cache_key, amesh);
-        return amesh;
-    }
-    else
-#endif
         mc->addMesh(cache_key, mesh);
 
     return mesh;
@@ -424,135 +280,6 @@ scene::IAnimatedMesh* SlipStream::createMesh(unsigned material_id,
 SP::SPMesh* SlipStream::createMeshSP(unsigned material_id, bool bonus_mesh)
 {
     SP::SPMesh* spm = NULL;
-#ifndef SERVER_ONLY
-    // All radius, starting with the one closest to the kart (and
-    // widest) to the one furthest away. A 0 indicates the end of the list
-
-    std::vector<float> radius = {1.5f, 1.0f, 0.5f, 0.0f};
-
-    if (bonus_mesh)
-    {
-        radius = {0.9f,0.6f,0.3f,0.0f};
-    }
-
-    // The distance of each of the circle from the kart. The number of
-    // entries in this array must be the same as the number of non-zero
-    // entries in the radius[] array above. No 'end of list' entry required.
-    // Note also that in order to avoid a 'bent' in the texture the
-    // difference between the distances must be linearly correlated to the
-    // difference in the corresponding radius, see the following sideview:
-    //            +
-    //       +    |
-    //  +    |    |    three radius
-    //  |    |    |
-    //  +----+----+
-    //  0    1    2
-    //  distances
-    // (radius1-radius0)/(distance1-distance0) = (radius2-radius1)/(distnace2-distance0)
-    // This way the line connecting the upper "+" is a straight line,
-    // and so the 3d cone shape will not be disturbed.
-    std::vector<float> distance = {2.0f, 6.0f, 10.0f };
-
-    if (bonus_mesh)
-    {
-        distance = {0.4f, 0.8f, 1.2f };
-    }
-
-    // The alpha values for the rings, no 'end of list' entry required.
-    int alphas[]     = {0, 255, 0};
-
-    // Loop through all given radius to determine the number
-    // of segments to create.
-    unsigned int num_circles=0;
-    while(radius[num_circles]>0.0f) num_circles++;
-
-    assert(num_circles > 0);
-
-    // Length is distance of last circle to distance of first circle:
-    float length = distance[num_circles-1] - distance[0];
-
-    if (!bonus_mesh)
-        m_length = length;
-
-    // The number of points for each circle. Since part of the slip stream
-    // might be under the ground (esp. first and last segment), specify
-    // which one is the first and last to be actually drawn.
-    const unsigned int  num_segments   = 15;
-    const unsigned int  first_segment  = 0;
-    const unsigned int  last_segment   = 14;
-    const float         f              = 2*M_PI/float(num_segments);
-    SP::SPMeshBuffer* buffer           = new SP::SPMeshBuffer();
-
-    if(!bonus_mesh)
-    {
-        static_cast<SP::SPPerObjectUniform*>(buffer)->addAssignerFunction
-            ("custom_alpha", [this](SP::SPUniformAssigner* ua)->void
-            {
-                // In sp shader it's assigned reverse by 1.0 - custom_alpha
-                ua->setValue(1.0f - m_slipstream_time);
-            });
-    }
-    else
-    {
-        static_cast<SP::SPPerObjectUniform*>(buffer)->addAssignerFunction
-            ("custom_alpha", [this](SP::SPUniformAssigner* ua)->void
-            {
-                // In sp shader it's assigned reverse by 1.0 - custom_alpha
-                ua->setValue(1.0f - m_bonus_time);
-            });
-    }
-
-    std::vector<uint16_t> indices;
-    std::vector<video::S3DVertexSkinnedMesh> vertices;
-    for(unsigned int j=0; j<num_circles; j++)
-    {
-        float curr_distance = distance[j]-distance[0];
-        // Create the vertices for each of the circle
-        for(unsigned int i=first_segment; i<=last_segment; i++)
-        {
-            video::S3DVertexSkinnedMesh v;
-            // Offset every 2nd circle by one half segment to increase
-            // the number of planes so it looks better.
-            v.m_position.X =  sinf((i+(j%2)*0.5f)*f)*radius[j];
-            v.m_position.Y = -cosf((i+(j%2)*0.5f)*f)*radius[j];
-            v.m_position.Z = distance[j];
-            // Enable texture matrix and dummy normal for visualization
-            v.m_normal = 0x1FF << 10 | 1 << 30;
-            v.m_color = video::SColor(alphas[j], 255, 255, 255);
-            v.m_all_uvs[0] = MiniGLM::toFloat16(curr_distance/length);
-            v.m_all_uvs[1] = MiniGLM::toFloat16(
-                (float)(i-first_segment)/(last_segment-first_segment)
-                + (j%2)*(.5f/num_segments));
-            vertices.push_back(v);
-        }   // for i<num_segments
-    }   // while radius[num_circles]!=0
-
-    // Now create the triangles from circle j to j+1 (so the loop
-    // only goes to num_circles-1).
-    const int diff_segments = last_segment-first_segment+1;
-    for(unsigned int j=0; j<num_circles-1; j++)
-    {
-        for(unsigned int i=first_segment; i<last_segment; i++)
-        {
-            indices.push_back(uint16_t( j   *diff_segments+i  ));
-            indices.push_back(uint16_t((j+1)*diff_segments+i  ));
-            indices.push_back(uint16_t( j   *diff_segments+i+1));
-            indices.push_back(uint16_t( j   *diff_segments+i+1));
-            indices.push_back(uint16_t((j+1)*diff_segments+i  ));
-            indices.push_back(uint16_t((j+1)*diff_segments+i+1));
-        }
-    }   // for j<num_circles-1
-    buffer->setSPMVertices(vertices);
-    buffer->setIndices(indices);
-    Material* material = material_manager->getMaterialSPM(
-        g_slipstream_textures[material_id], "");
-    buffer->setSTKMaterial(material);
-    buffer->uploadGLMesh();
-
-    spm = new SP::SPMesh();
-    spm->addSPMeshBuffer(buffer);
-    spm->updateBoundingBox();
-#endif
     return spm;
 }   // createMeshSP
 
@@ -593,17 +320,6 @@ void SlipStream::updateSlipstreamingTextures(float f, const AbstractKart *kart)
 
     m_node->setVisible(f>0.0f && f<ktf);
     m_node_fast->setVisible(f>=ktf);
-#ifndef SERVER_ONLY
-    if (!CVS->isGLSL())
-    {
-        float a = m_slipstream_time * 255.0f;
-        if (a > 255.0f)
-            a = 255.0f;
-        m_node->getMaterial(0).getRenderInfo()->getVertexColor().setAlpha(a);
-        m_node_fast->getMaterial(0).getRenderInfo()->getVertexColor()
-            .setAlpha(a);
-    }
-#endif
 
     //specify the texture speed movement
     float max_f = m_kart->getKartProperties()->getSlipstreamMaxCollectTime();
@@ -640,18 +356,6 @@ void SlipStream::updateBonusTexture()
     m_bonus_node->setRotation(rotation);
 
     m_bonus_node->setVisible(m_bonus_time > 0.0f && m_kart->getSpeed() > 2.0f);
-#ifndef SERVER_ONLY
-    if (!CVS->isGLSL())
-    {
-        float a = m_bonus_time * 255.0f;
-        if (a < 0.0f)
-            a = 0.0f;
-        if (a > 255.0f)
-            a = 255.0f;
-        m_bonus_node->getMaterial(0).getRenderInfo()->getVertexColor()
-            .setAlpha(a);
-    }
-#endif
 
     float bonus_speed = 1.0f + std::max(m_bonus_time/1.5f,0.0f);
     m_moving_bonus->setSpeed(bonus_speed, 0);
@@ -782,22 +486,6 @@ void SlipStream::updateQuad()
     //Update the slipstreaming outer quad
     m_slipstream_outer_quad->setQuad(p[0], p[1], p[2], p[3]);
 
-#ifndef SERVER_ONLY
-    //recalculate quad position for debug drawing
-    if (UserConfigParams::m_slipstream_debug && CVS->isGLSL())
-    {
-        video::S3DVertexSkinnedMesh* v =
-            m_debug_dc->getVerticesVector().data();
-        unsigned idx[] = { 0, 3, 1, 2 };
-        for (unsigned i = 0; i < 4; i++)
-        {
-            v[i].m_position = p[idx[i]].toIrrVector();
-        }
-        m_debug_dc->recalculateBoundingBox();
-        m_debug_dc->setParent(m_kart->getNode());
-        SP::addDynamicDrawCall(m_debug_dc);
-    }
-#endif
     float inner_factor = m_kart->getKartProperties()->getSlipstreamInnerFactor()*sqrt(speed_factor);
     length = length*inner_factor;
     ew = ew*inner_factor;
@@ -813,39 +501,11 @@ void SlipStream::updateQuad()
     //Update the slipstreaming inner quad
     m_slipstream_inner_quad->setQuad(p[0], p[1], p[2], p[3]);
 
-#ifndef SERVER_ONLY
-    //recalculate inner quad position for debug drawing
-    if (UserConfigParams::m_slipstream_debug && CVS->isGLSL())
-    {
-        video::S3DVertexSkinnedMesh* v =
-            m_debug_dc2->getVerticesVector().data();
-        unsigned idx[] = { 0, 3, 1, 2 };
-        for (unsigned i = 0; i < 4; i++)
-        {
-            v[i].m_position = p[idx[i]].toIrrVector();
-        }
-        m_debug_dc2->recalculateBoundingBox();
-        m_debug_dc2->setParent(m_kart->getNode());
-        SP::addDynamicDrawCall(m_debug_dc2);
-    }
-#endif
-
 }   // updateQuad
 
 //-----------------------------------------------------------------------------
 void SlipStream::hideAllNodes()
 {
-#ifndef SERVER_ONLY
-    if (!GUIEngine::isNoGraphics())
-    {
-        if (m_node && m_node->isVisible())
-            m_node->setVisible(false);
-        if (m_node_fast && m_node_fast->isVisible())
-            m_node_fast->setVisible(false);
-        if (m_bonus_node && m_bonus_node->isVisible())
-            m_bonus_node->setVisible(false);
-    }
-#endif
 }   // hideAllNodes
 
 //-----------------------------------------------------------------------------
@@ -872,14 +532,6 @@ void SlipStream::update(int ticks)
     }
 
     float dt = stk_config->ticks2Time(ticks);
-#ifndef SERVER_ONLY
-    if (!GUIEngine::isNoGraphics())
-    {
-        m_moving->update(dt);
-        m_moving_fast->update(dt);
-        m_moving_bonus->update(dt);
-    }
-#endif
 
     m_bonus_time -= dt;
     if (m_bonus_time <= 0) m_bonus_active = false;
@@ -895,13 +547,6 @@ void SlipStream::update(int ticks)
 #ifndef DISPLAY_SLIPSTREAM_WITH_0_SPEED_FOR_DEBUGGING
     if(m_kart->getSpeed() < kp->getSlipstreamMinSpeed() - 2.0f)
     {
-#ifndef SERVER_ONLY
-        if (!GUIEngine::isNoGraphics())
-        {
-            updateSlipstreamingTextures(0,NULL);
-            updateBonusTexture();
-        }
-#endif
         m_slipstream_mode = SS_NONE;
         if(UserConfigParams::m_slipstream_debug)
         {
@@ -1087,13 +732,6 @@ void SlipStream::update(int ticks)
         else
             m_slipstream_time -=3*dt;
         if(m_slipstream_time<0) m_slipstream_mode = SS_NONE;
-#ifndef SERVER_ONLY
-        if (!GUIEngine::isNoGraphics())
-        {
-            updateSlipstreamingTextures(0,NULL);
-            updateBonusTexture();
-        }
-#endif
         return;
     }   // if !is_sstreaming
 
@@ -1122,13 +760,6 @@ void SlipStream::update(int ticks)
 
     if(isSlipstreamReady())
         m_kart->setSlipstreamEffect(9.0f);
-#ifndef SERVER_ONLY
-    if (!GUIEngine::isNoGraphics())
-    {
-        updateSlipstreamingTextures(m_slipstream_time, m_target_kart);
-        updateBonusTexture();
-    }
-#endif
     m_slipstream_mode = SS_COLLECT;
 }   // update
 

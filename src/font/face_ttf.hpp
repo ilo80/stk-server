@@ -27,11 +27,6 @@
 #include <utility>
 #include <vector>
 
-#ifndef SERVER_ONLY
-#include <ft2build.h>
-#include FT_FREETYPE_H
-#endif
-
 /** Glyph metrics for each glyph loaded. */
 struct FontArea
 {
@@ -55,12 +50,6 @@ struct FontArea
  */
 class FaceTTF : public NoCopy
 {
-#ifndef SERVER_ONLY
-private:
-    /** Contains all FT_Face with a list of loaded glyph index with the
-     *  \ref FontArea. */
-    std::vector<std::pair<FT_Face, std::map<unsigned, FontArea> > > m_ft_faces;
-#endif
 public:
     LEAK_CHECK()
     // ------------------------------------------------------------------------
@@ -70,66 +59,7 @@ public:
     // ------------------------------------------------------------------------
     void reset()
     {
-#ifndef SERVER_ONLY
-        for (unsigned int i = 0; i < m_ft_faces.size(); i++)
-             m_ft_faces[i].second.clear();
-#endif
     }
-#ifndef SERVER_ONLY
-    // ------------------------------------------------------------------------
-    void loadTTF(std::vector<FT_Face> faces)
-    {
-        for (unsigned int i = 0; i < faces.size(); i++)
-            m_ft_faces.emplace_back(faces[i], std::map<unsigned, FontArea>());
-    }
-    // ------------------------------------------------------------------------
-    /** Return a TTF in \ref m_ft_faces.
-    *  \param i index of TTF file in \ref m_ft_faces.
-    */
-    FT_Face getFace(unsigned int i) const
-    {
-        assert(i < m_ft_faces.size());
-        return m_ft_faces[i].first;
-    }
-    // ------------------------------------------------------------------------
-    /** Return the total TTF files loaded. */
-    unsigned int getTotalFaces() const
-                                    { return (unsigned int)m_ft_faces.size(); }
-    // ------------------------------------------------------------------------
-    void insertFontArea(const FontArea& a, unsigned font_index,
-                        unsigned glyph_index)
-    {
-        auto& ttf = m_ft_faces.at(font_index).second;
-        ttf[glyph_index] = a;
-    }
-    // ------------------------------------------------------------------------
-    bool enabledForFont(unsigned idx) const
-           { return m_ft_faces.size() > idx && m_ft_faces[idx].first != NULL; }
-    // ------------------------------------------------------------------------
-    const FontArea* getFontArea(unsigned font_index, unsigned glyph_index)
-    {
-        auto& ttf = m_ft_faces.at(font_index).second;
-        auto it = ttf.find(glyph_index);
-        if (it != ttf.end())
-            return &it->second;
-        return NULL;
-    }
-    // ------------------------------------------------------------------------
-    bool getFontAndGlyphFromChar(uint32_t c, unsigned* font, unsigned* glyph)
-    {
-        for (unsigned i = 0; i < m_ft_faces.size(); i++)
-        {
-            unsigned glyph_index = FT_Get_Char_Index(m_ft_faces[i].first, c);
-            if (glyph_index > 0)
-            {
-                *font = i;
-                *glyph = glyph_index;
-                return true;
-            }
-        }
-        return false;
-    }
-#endif
 
 };   // FaceTTF
 

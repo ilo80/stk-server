@@ -406,11 +406,7 @@ core::stringw PlayerController::getName(bool include_handicap_string) const
         name = rki.getPlayerName();
         if (include_handicap_string && rki.getHandicap() == HANDICAP_MEDIUM)
         {
-#ifdef SERVER_ONLY
             name += L" (handicapped)";
-#else
-            name = _("%s (handicapped)", name);
-#endif
         }
     }
     return name;

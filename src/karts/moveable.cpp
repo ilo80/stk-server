@@ -83,19 +83,6 @@ void Moveable::updateSmoothedGraphics(float dt)
 void Moveable::updateGraphics(const Vec3& offset_xyz,
                               const btQuaternion& rotation)
 {
-#ifndef SERVER_ONLY
-    if (!m_node)
-        return;
-    Vec3 xyz = getSmoothedTrans().getOrigin() + offset_xyz;
-    m_node->setPosition(xyz.toIrrVector());
-    btQuaternion r_all = getSmoothedTrans().getRotation() * rotation;
-    if(btFuzzyZero(r_all.getX()) && btFuzzyZero(r_all.getY()-0.70710677f) &&
-       btFuzzyZero(r_all.getZ()) && btFuzzyZero(r_all.getW()-0.70710677f)   )
-        r_all.setX(0.000001f);
-    Vec3 hpr;
-    hpr.setHPR(r_all);
-    m_node->setRotation(hpr.toIrrHPR());
-#endif
 }   // updateGraphics
 
 //-----------------------------------------------------------------------------
@@ -109,10 +96,6 @@ void Moveable::reset()
         m_body->setAngularVelocity(btVector3(0, 0, 0));
         m_body->setCenterOfMassTransform(m_transform);
     }
-#ifndef SERVER_ONLY
-    if (m_node)
-        m_node->setVisible(true);  // In case that the objects was eliminated
-#endif
 
     SmoothNetworkBody::reset();
     SmoothNetworkBody::setSmoothedTransform(m_transform);

@@ -43,29 +43,6 @@ Explosion::Explosion(const Vec3& coord, const char* explosion_sound, const char 
     m_remaining_ticks = stk_config->time2Ticks(0.1f);
     m_emission_frames = 0;
 
-#ifndef SERVER_ONLY
-    std::string filename = particle_file;
-
-#ifdef MOBILE_STK
-    // Use a lower quality effect on mobile for better performance
-    if (filename == "explosion.xml" ||
-        filename == "explosion_bomb.xml" ||
-        filename == "explosion_cake.xml")
-    {
-        filename = "explosion_low.xml";
-    }
-#endif
-
-    ParticleKindManager* pkm = ParticleKindManager::get();
-    ParticleKind* particles = pkm->getParticles(filename);
-    m_emitter = NULL;
-    
-    if (UserConfigParams::m_particles_effects > 1)
-    {
-        m_emitter = new ParticleEmitter(particles, coord,  NULL);
-        m_emitter->getNode()->setPreGenerating(false);
-    }
-#endif
 }   // Explosion
 
 //-----------------------------------------------------------------------------
@@ -73,12 +50,6 @@ Explosion::Explosion(const Vec3& coord, const char* explosion_sound, const char 
  */
 Explosion::~Explosion()
 {
-#ifndef SERVER_ONLY
-    if(m_emitter)
-    {
-        delete m_emitter;
-    }
-#endif
 }   // ~Explosion
 
 //-----------------------------------------------------------------------------
@@ -103,16 +74,6 @@ bool Explosion::updateAndDelete(int ticks)
     // object is removed.
     if (m_remaining_ticks > -m_explosion_ticks)
     {
-#ifndef SERVER_ONLY
-        // if framerate is very low, emit for at least a few frames, in case
-        // burst time is lower than the time of 1 frame
-        if (m_emission_frames > 2 && m_emitter != NULL)
-        {
-            // Stop the emitter and wait a little while for all particles to have time to fade out
-            m_emitter->getNode()->getEmitter()->setMinParticlesPerSecond(0);
-            m_emitter->getNode()->getEmitter()->setMaxParticlesPerSecond(0);
-        }
-#endif
     }
     else
     {

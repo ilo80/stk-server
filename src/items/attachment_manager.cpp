@@ -89,24 +89,7 @@ void AttachmentManager::loadModels()
         std::string full_path = file_manager->getAsset(FileManager::MODEL,iat[i].file);
         scene::IAnimatedMesh* mesh = irr_driver->getAnimatedMesh(full_path);
         mesh->grab();
-#ifndef SERVER_ONLY
-        SP::uploadSPM(mesh);
-#endif
         m_attachments[iat[i].attachment] = mesh;
-#ifndef SERVER_ONLY
-        if(iat[i].icon_file)
-        {
-            std::string full_icon_path     =
-                GUIEngine::getSkin()->getThemedIcon(std::string("gui/icons/")
-                                                    + iat[i].icon_file);
-            m_all_icons[iat[i].attachment] =
-                material_manager->getMaterial(full_icon_path,
-                                              /*full_path*/             true,
-                                              /*make_permanent*/        true,
-                                              /*complain_if_not_found*/ true,
-                                              /*strip_path*/            false);
-        }
-#endif
         if (GUIEngine::isNoGraphics())
             mesh->freeMeshVertexBuffer();
     }   // for

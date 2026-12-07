@@ -289,10 +289,6 @@ public:
     class GPUTimer        &getGPUTimer(unsigned);
     const char*           getGPUQueryPhaseName(unsigned);
 
-#ifndef SERVER_ONLY
-    std::unique_ptr<RenderTarget> createRenderTarget(const irr::core::dimension2du &dimension,
-                                                     const std::string &name);
-#endif
     // ------------------------------------------------------------------------
     /** Returns the color to clear the back buffer. */
     const irr::video::SColor& getClearColor() const { return m_clear_color; }

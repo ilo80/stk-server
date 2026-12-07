@@ -19,12 +19,7 @@
 #ifndef HEADER_SFX_BUFFER_HPP
 #define HEADER_SFX_BUFFER_HPP
 
-#ifdef ENABLE_SOUND
-#  include <AL/al.h>
-#  include <AL/alc.h>
-#else
 typedef unsigned int ALuint;
-#endif
 
 #include "utils/no_copy.hpp"
 #include "utils/vec3.hpp"
