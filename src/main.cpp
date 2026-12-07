@@ -1598,16 +1598,10 @@ void initRest()
     track_manager->loadTrackList();
     music_manager->addMusicToTracks();
 
-    GUIEngine::addLoadingIcon(irr_driver->getTexture(FileManager::GUI_ICON,
-                                                     "notes.png"      ) );
-
     grand_prix_manager      = new GrandPrixManager     ();
     // Consistency check for challenges, and enable all challenges
     // that have all prerequisites fulfilled
     grand_prix_manager->checkConsistency();
-    GUIEngine::addLoadingIcon( irr_driver->getTexture(FileManager::GUI_ICON,
-                                                      "cup_gold.png"    ) );
-
     RaceManager::create();
     // default settings for Quickstart
     RaceManager::get()->setNumPlayers(1);
@@ -1761,7 +1755,6 @@ int main(int argc, char *argv[])
         story_mode_timer = new StoryModeTimer();
         initRest();
 
-        GUIEngine::reserveLoadingIcons(1);
         int parent_pid;
         bool has_parent_process = false;
         if (CommandLine::has("--parent-process", &parent_pid))
@@ -1790,9 +1783,6 @@ int main(int argc, char *argv[])
         // initialise the game slots of all players and the AchievementsManager
         // to initialise the AchievementsStatus, so it is done only now.
         PlayerManager::get()->initRemainingData();
-
-        GUIEngine::addLoadingIcon( irr_driver->getTexture(FileManager::GUI_ICON,
-                                                          "gui_lock.png"  ) );
 
         //handleCmdLine() needs InitTuxkart() so it can't be called first
         if (!handleCmdLine(!server_config.empty(), has_parent_process))

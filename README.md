@@ -72,7 +72,8 @@ The output layout is `<package>/data`. Point `SUPERTUXKART_DATADIR` at `<package
 
 The package contains `.music` and `sfx.xml` descriptors used to initialise
 headless dummy audio objects. It does not contain encoded audio, images, or
-font, skin, translation, shader, replay, or GUI files.
+font, skin, translation, shader, replay, or GUI files, and the server does not
+require their directories.
 
 Validate a full package without writing it:
 

@@ -135,7 +135,6 @@ public:
     void raceFinished();
     void saveSession(int user_id, const std::string &token);
     void clearSession(bool save=true);
-    void addIcon();
 
     /** Abstract virtual classes, to be implemented by the OnlinePlayer. */
     virtual void setUserDetails(std::shared_ptr<Online::HTTPRequest> request,
@@ -153,7 +152,6 @@ public:
                          const irr::core::stringw &info) = 0;
     virtual void requestSignOut() = 0;
     virtual bool isLoggedIn() const { return false;  }
-    const std::string getIconFilename() const;
     // ----------------------------------------------------------------------------------------
     /** Sets the name of this player. */
     void setName(const core::stringw& name)

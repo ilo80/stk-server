@@ -188,7 +188,7 @@ void KartPropertiesManager::removeKart(const std::string &ident)
 //-----------------------------------------------------------------------------
 /** Loads all kart properties and models.
  */
-void KartPropertiesManager::loadAllKarts(bool loading_icon)
+void KartPropertiesManager::loadAllKarts()
 {
     m_all_kart_dirs.clear();
     std::vector<std::string>::const_iterator dir;
@@ -207,19 +207,10 @@ void KartPropertiesManager::loadAllKarts(bool loading_icon)
         // --------------------------------------------
         std::set<std::string> result;
         file_manager->listFiles(result, *dir);
-        GUIEngine::reserveLoadingIcons(result.size());
         for(std::set<std::string>::const_iterator subdir=result.begin();
             subdir!=result.end(); subdir++)
         {
-            const bool loaded = loadKart(*dir+*subdir);
-
-            if (loaded && loading_icon)
-            {
-                GUIEngine::addLoadingIcon(irr_driver->getTexture(
-                    m_karts_properties[m_karts_properties.size()-1]
-                            .getAbsoluteIconFile()              )
-                                          );
-            }
+            loadKart(*dir+*subdir);
         }   // for all files in the currently handled directory
     }   // for i
 }   // loadAllKarts

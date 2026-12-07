@@ -58,8 +58,6 @@ void render(float, bool) {}
 void clearLoadingTips() {}
 void renderLoading(bool, bool, bool) {}
 void flushRenderLoading(bool) {}
-void reserveLoadingIcons(int) {}
-void addLoadingIcon(irr::video::ITexture*) {}
 Widget* getWidget(const char*) { return nullptr; }
 Widget* getWidget(const int) { return nullptr; }
 void reloadSkin() {}

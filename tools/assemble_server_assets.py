@@ -14,7 +14,7 @@ from typing import Iterable, Sequence
 
 
 MANIFEST_NAME = ".stk-server-assets.json"
-PROFILE_NAME = "headless-compatible-v3"
+PROFILE_NAME = "headless-compatible-v4"
 
 SERVER_EXCLUDED_PATHS = {
     "models/referee.xml",
@@ -62,24 +62,27 @@ ASSET_DIRECTORIES = (
     "tracks",
 )
 BUILTIN_DIRECTORIES = ("gfx",)
+# Asset directories the server resolves at startup. They are created even
+# when a selection leaves them empty.
 REQUIRED_DATA_DIRECTORIES = (
-    "challenges",
     "gfx",
     "grandprix",
-    "gui/dialogs",
-    "gui/icons",
-    "gui/screens",
     "karts",
     "library",
     "models",
     "music",
-    "po",
-    "replay",
     "sfx",
-    "shaders",
-    "skins",
     "textures",
     "tracks",
+)
+# Client-only directories that headless-compatible-v3 packages created empty.
+CLIENT_DATA_DIRECTORIES = (
+    "challenges",
+    "gui",
+    "po",
+    "replay",
+    "shaders",
+    "skins",
     "ttf",
 )
 LEGAL_FILENAMES = {"copying", "copyright", "license", "license.txt", "licenses.txt"}

@@ -27,7 +27,16 @@ It excludes:
 - replays, tutorial definitions, and desktop/mobile packaging resources;
 - work-in-progress assets.
 
-The profile is named `headless-compatible-v3`. It is intentionally conservative because server physics still uses parts of Irrlicht's scene and mesh APIs.
+The profile is named `headless-compatible-v4`. It is intentionally conservative because server physics still uses parts of Irrlicht's scene and mesh APIs.
+Unlike `headless-compatible-v3`, it does not contain empty `challenges`,
+`gui`, `po`, `replay`, `shaders`, `skins`, or `ttf` directories: the file
+manager no longer resolves GUI, skin, font, translation, or replay asset
+types, and treats challenge and shader directories as optional.
+
+At runtime the server writes its configuration, logs, and player data below
+`SUPERTUXKART_SAVEDIR`, plus add-on and user grand prix directories. It does
+not create screenshot, replay, or texture-cache directories, and it does not
+copy kart icons into player profiles.
 
 The repository no longer ships translation units whose implementations are
 wholly disabled by `SERVER_ONLY`, including renderer backends, image codecs,

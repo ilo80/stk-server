@@ -178,18 +178,7 @@ void ThreeStrikesBattle::kartAdded(AbstractKart* kart, scene::ISceneNode* node)
     if (!node)
         return;
     if (kart->getType() == RaceManager::KartType::KT_SPARE_TIRE)
-    {
-        // Add heart billboard above it
-        std::string heart_path =
-            file_manager->getAsset(FileManager::GUI_ICON, "heart.png");
-        float height = kart->getKartHeight() + 0.5f;
-
-        scene::ISceneNode* billboard = irr_driver->addBillboard
-            (core::dimension2d<irr::f32>(0.8f, 0.8f), heart_path,
-            kart->getNode());
-        billboard->setPosition(core::vector3df(0, height, 0));
         return;
-    }
 
     float coord = -kart->getKartLength()*0.5f;
 

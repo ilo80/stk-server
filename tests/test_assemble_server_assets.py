@@ -125,6 +125,8 @@ class AssembleServerAssetsTest(unittest.TestCase):
         self.assertFalse((output / "data" / "tracks" / "lighthouse" / "lighthouse.png").exists())
         for directory in assets_tool.REQUIRED_DATA_DIRECTORIES:
             self.assertTrue((output / "data" / directory).is_dir())
+        for directory in assets_tool.CLIENT_DATA_DIRECTORIES:
+            self.assertFalse((output / "data" / directory).exists())
 
 
 if __name__ == "__main__":

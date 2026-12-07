@@ -162,8 +162,6 @@ private:
     void                 applyResolutionSettings(bool recreate_device);
     void                 createListOfVideoModes();
 
-    bool                 m_request_screenshot;
-
     bool                 m_ssaoviz;
     bool                 m_shadowviz;
     bool                 m_lightviz;
@@ -202,7 +200,6 @@ private:
     // ------------------------------------------------------------------------
     void resizeWindow();
 public:
-    void doScreenShot();
     void commonInit();
 public:
          IrrDriver();
@@ -285,7 +282,6 @@ public:
     core::position2di     getMouseLocation();
 
     void                  printRenderStats();
-    void                  requestScreenshot();
     class GPUTimer        &getGPUTimer(unsigned);
     const char*           getGPUQueryPhaseName(unsigned);
 

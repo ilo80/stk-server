@@ -54,14 +54,6 @@ SPTexture::~SPTexture()
 }   // ~SPTexture
 
 // ----------------------------------------------------------------------------
-std::string SPTexture::getCacheDirectory()
-{
-    std::string cache_subdir = "hd";
-    return file_manager->getCachedTexturesDir() +
-        cache_subdir + "/" + m_container_id;
-}   // getCacheDirectory
-
-// ----------------------------------------------------------------------------
 std::shared_ptr<video::IImage> SPTexture::getImageFromPath
                                                 (const std::string& path) const
 {

@@ -110,7 +110,6 @@ IrrDriver::IrrDriver()
 
     m_device = createDeviceEx(p);
 
-    m_request_screenshot = false;
     m_renderer            = NULL;
     m_wind                = new Wind();
     m_ssaoviz = false;
@@ -635,12 +634,8 @@ void IrrDriver::applyResolutionSettings(bool recreate_device)
 /* Set of init steps common between main.cpp and applyResolutionSettings */
 void IrrDriver::commonInit()
 {
-    GUIEngine::reserveLoadingIcons(3);
-
     material_manager->loadMaterial();
     ParticleKindManager::get()->preloadExplosions();
-
-    GUIEngine::addLoadingIcon(irr_driver->getTexture(FileManager::GUI_ICON,"options_video.png"));
 
     // Both item_manager and powerup_manager load models and therefore textures from the model
     // directory. To avoid reading the materials.xml twice, we do this here once for both:
@@ -656,13 +651,9 @@ void IrrDriver::commonInit()
 
     powerup_manager->loadPowerupsModels();
     ItemManager::loadDefaultItemMeshes();
-    GUIEngine::addLoadingIcon(irr_driver->getTexture(FileManager::GUI_ICON, "gift.png"));
-
     ProjectileManager::get()->loadData();
     attachment_manager->loadModels();
     file_manager->popTextureSearchPath();
-
-    GUIEngine::addLoadingIcon(irr_driver->getTexture(FileManager::GUI_ICON, "banana.png"));
 
     kart_properties_manager->loadAllKarts();
     kart_properties_manager->onDemandLoadKartTextures(
@@ -1250,43 +1241,6 @@ void IrrDriver::displayStoryModeTimer()
 } // displayStoryModeTimer
 
 // --------------------------------------------------------------------------------------------
-/** Requess a screenshot from irrlicht, and save it in a file.
- */
-void IrrDriver::doScreenShot()
-{
-    m_request_screenshot = false;
-
-    video::IImage* image = m_video_driver->createScreenShot();
-    if(!image)
-    {
-        Log::error("irr_driver", "Could not create screen shot.");
-        return;
-    }
-
-    // Screenshot was successful.
-    time_t rawtime;
-    time ( &rawtime );
-    tm* timeInfo = localtime( &rawtime );
-    char time_buffer[256];
-    snprintf(time_buffer, 256, "%i.%02i.%02i_%02i.%02i.%02i",
-            timeInfo->tm_year + 1900, timeInfo->tm_mon+1,
-            timeInfo->tm_mday, timeInfo->tm_hour,
-            timeInfo->tm_min, timeInfo->tm_sec);
-
-    std::string track_name = RaceManager::get()->getTrackName();
-    if (World::getWorld() == NULL) track_name = "menu";
-    std::string path = file_manager->getScreenshotDir()+track_name+"-"
-                     + time_buffer+".png";
-
-    if (irr_driver->getVideoDriver()->writeImageToFile(image, path.c_str(), 0))
-        MessageQueue::add(MessageQueue::MT_GENERIC, _("Screenshot saved to %s", path.c_str()));
-    else // if failed writing the screenshot file
-        MessageQueue::add(MessageQueue::MT_GENERIC, _("Failed to save the screenshot to %s", path.c_str()));
-
-    image->drop();
-}   // doScreenShot
-
-// --------------------------------------------------------------------------------------------
 void IrrDriver::handleWindowResize()
 {
     // This will allow main menu auto resize if missed a resize event
@@ -1366,8 +1320,6 @@ void IrrDriver::update(float dt, bool is_loading)
     {
     }
 
-    if (m_request_screenshot) doScreenShot();
-
     // Enable this next print statement to get render information printed
     // E.g. number of triangles rendered, culled etc. The stats is only
     // printed while the race is running and not while the in-game menu
@@ -1394,18 +1346,6 @@ void IrrDriver::setRecording(bool val)
 
 // --------------------------------------------------------------------------------------------
 
-void IrrDriver::requestScreenshot()
-{
-    RaceGUIBase* base = World::getWorld()
-                         ? World::getWorld()->getRaceGUI()
-                         : NULL;
-    if (base)
-    {
-        base->clearAllMessages();
-    }
-
-    m_request_screenshot = true;
-}
 
 // --------------------------------------------------------------------------------------------
 /** This is not really used to process events, it's only used to shut down

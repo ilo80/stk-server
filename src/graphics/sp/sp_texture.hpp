@@ -144,8 +144,6 @@ public:
     unsigned getHeight() const                      { return m_height.load(); }
     // ------------------------------------------------------------------------
     bool threadedLoad(const std::string& cache_directory);
-    // ------------------------------------------------------------------------
-    std::string getCacheDirectory();
 
 };
 

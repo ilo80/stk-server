@@ -59,11 +59,12 @@ class FileManager : public NoCopy
 {
 public:
     /** The various asset types (and directories) STK might request.
-     *  The last entry ASSET_COUNT specifies the number of entries. */
+     *  The last entry ASSET_COUNT specifies the number of entries.
+     *  Challenge and shader directories are optional: dedicated-server
+     *  packages do not ship them. */
     enum AssetType {ASSET_MIN,
                     CHALLENGE=ASSET_MIN,
-                    GFX, GRANDPRIX, GUI_ICON, GUI_SCREEN, GUI_DIALOG,
-                    REPLAY, SHADER, SKIN,  TTF, TRANSLATION, BUILTIN_ASSETS=TRANSLATION,
+                    GFX, GRANDPRIX, SHADER,
                     LIBRARY, MODEL, MUSIC, SFX, TEXTURE, SCRIPT, ASSET_MAX = SCRIPT,
                     ASSET_COUNT};
 
@@ -89,23 +90,11 @@ private:
     /** Directory of stdout file. */
     static std::string m_stdout_dir;
 
-    /** Directory to store screenshots in. */
-    std::string       m_screenshot_dir;
-
-    /** Directory to store replays in. */
-    std::string       m_replay_dir;
-
-    /** Directory where resized textures are cached. */
-    std::string       m_cached_textures_dir;
-
     /** Directory where user-defined grand prix are stored. */
     std::string       m_gp_dir;
 
     /** Location of the certificate bundle. */
     std::string       m_cert_bundle_location;
-
-    /** Mobile stk specific to download stk-assets in the first. */
-    std::string       m_stk_assets_download_dir;
 
     std::vector<TextureSearchPath> m_texture_search_path;
 
@@ -125,9 +114,6 @@ private:
     io::path          createAbsoluteFilename(const std::string &f);
     void              checkAndCreateConfigDir();
     void              checkAndCreateAddonsDir();
-    void              checkAndCreateScreenshotDir();
-    void              checkAndCreateReplayDir();
-    void              checkAndCreateCachedTexturesDir();
     void              checkAndCreateGPDir();
     void              discoverPaths();
     void              addAssetsSearchPath();
@@ -143,7 +129,6 @@ public:
                       FileManager();
                      ~FileManager();
     void              init();
-    void              reinitAfterDownloadAssets();
     static void       addRootDirs(const std::string &roots);
     static void       setStdoutName(const std::string &name);
     static void       setStdoutDir(const std::string &dir);
@@ -151,9 +136,6 @@ public:
     XMLNode          *createXMLTree(const std::string &filename);
     XMLNode          *createXMLTreeFromString(const std::string & content);
 
-    std::string       getScreenshotDir() const;
-    std::string       getReplayDir() const;
-    std::string       getCachedTexturesDir() const;
     std::string       getGPDir() const;
     std::string       getStdoutDir() const;
     static std::string obfuscateUsername(const std::string &path);
@@ -241,9 +223,6 @@ public:
     {
         return m_subdir_name[SHADER];
     }
-    // ------------------------------------------------------------------------
-    const std::string& getSTKAssetsDownloadDir() const
-                                          { return m_stk_assets_download_dir; }
     // ------------------------------------------------------------------------
     const std::string& getCertBundleLocation() const
                                              { return m_cert_bundle_location; }
