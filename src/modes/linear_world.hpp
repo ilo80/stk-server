@@ -144,7 +144,6 @@ public:
     float         getDistanceToCenterForKart(const int kart_id) const;
     float         getEstimatedFinishTime(const int kart_id) const;
     int           getLapForKart(const int kart_id) const;
-    int           getTicksAtLapForKart(const int kart_id) const;
     float         getLiveTimeDifference() const { return m_live_time_difference; }
     bool          hasValidTimeDifference() const { return m_valid_reference_time; }
 
@@ -225,7 +224,6 @@ public:
     // ------------------------------------------------------------------------
     void updateCheckLinesClient(const BareNetworkString& b);
     // ------------------------------------------------------------------------
-    void handleServerCheckStructureCount(unsigned count);
     // ------------------------------------------------------------------------
     virtual bool showLapsTarget() OVERRIDE { return true; }
 };   // LinearWorld

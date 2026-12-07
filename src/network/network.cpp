@@ -116,10 +116,6 @@ Network::~Network()
 }   // ~Network
 
 // ----------------------------------------------------------------------------
-ENetPeer* Network::connectTo(const ENetAddress &address)
-{
-    return enet_host_connect(m_host, &address, EVENT_CHANNEL_COUNT, 0);
-}   // connectTo
 
 // ----------------------------------------------------------------------------
 /** \brief Sends a packet whithout ENet adding its headers.
@@ -206,17 +202,6 @@ int Network::receiveRawPacket(char *buffer, int buf_len,
 }   // receiveRawPacket
 
 // ----------------------------------------------------------------------------
-/** \brief Broadcasts a packet to all peers.
- *  \param data : Data to send.
- */
-void Network::broadcastPacket(NetworkString *data, bool reliable)
-{
-    ENetPacket* packet = enet_packet_create(data->getData(), data->size() + 1,
-        (reliable ? ENET_PACKET_FLAG_RELIABLE :
-        (ENET_PACKET_FLAG_UNSEQUENCED | ENET_PACKET_FLAG_UNRELIABLE_FRAGMENT))
-        );
-    enet_host_broadcast(m_host, 0, packet);
-}   // broadcastPacket
 
 // ----------------------------------------------------------------------------
 void Network::openLog()

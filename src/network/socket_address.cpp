@@ -710,29 +710,3 @@ void SocketAddress::unitTesting()
 }   // unitTesting
 
 // ----------------------------------------------------------------------------
-ENetAddress SocketAddress::toENetAddress() const
-{
-    ENetAddress ea = {};
-    uint32_t ip = getIP();
-#ifdef ENABLE_IPV6
-    if (isIPv6Socket())
-    {
-        struct sockaddr_in6* in6 = (struct sockaddr_in6*)m_sockaddr.data();
-        memcpy(&ea.host.p0, in6->sin6_addr.s6_addr, 16);
-        ea.host.p4 = in6->sin6_scope_id;
-    }
-    else
-    {
-        // because ENet wants little endian
-        ea.host.p0 = ((ip & 0xff000000) >> 24) +
-            ((ip & 0x00ff0000) >> 8) + ((ip & 0x0000ff00) << 8) +
-            ((ip & 0x000000ff) << 24);
-    }
-#else
-    ea.host = ((ip & 0xff000000) >> 24) +
-        ((ip & 0x00ff0000) >> 8) + ((ip & 0x0000ff00) << 8) +
-        ((ip & 0x000000ff) << 24);
-#endif
-    ea.port = getPort();
-    return ea;
-}   // toENetAddress

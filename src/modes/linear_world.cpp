@@ -485,11 +485,6 @@ float LinearWorld::getEstimatedFinishTime(const int kart_id) const
 }   // getEstimatedFinishTime
 
 //-----------------------------------------------------------------------------
-int LinearWorld::getTicksAtLapForKart(const int kart_id) const
-{
-    assert(kart_id < (int)m_kart_info.size());
-    return m_kart_info[kart_id].m_ticks_at_last_lap;
-}   // getTicksAtLapForKart
 
 //-----------------------------------------------------------------------------
 /** Estimate the arrival time of any karts that haven't arrived yet by using
@@ -1022,14 +1017,3 @@ void LinearWorld::updateCheckLinesClient(const BareNetworkString& b)
 }   // updateCheckLinesClient
 
 // ----------------------------------------------------------------------------
-void LinearWorld::handleServerCheckStructureCount(unsigned count)
-{
-    if (count != Track::getCurrentTrack()->getCheckManager()->getCheckStructureCount())
-    {
-        Log::warn("LinearWorld",
-            "Server has different check structures size.");
-        m_check_structure_compatible = false;
-    }
-    else
-        m_check_structure_compatible = true;
-}   // handleServerCheckStructureCount

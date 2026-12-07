@@ -193,11 +193,3 @@ void GameEventsProtocol::kartFinishedRace(const NetworkString &ns)
 }   // kartFinishedRace
 
 // ----------------------------------------------------------------------------
-void GameEventsProtocol::sendStartupBoost(uint8_t kart_id)
-{
-    NetworkString *ns = ProtocolUtils::getNetworkString(m_type);
-    ns->setSynchronous(true);
-    ns->addUInt8(GE_STARTUP_BOOST).addUInt8(kart_id);
-    sendToServer(ns, /*reliable*/true);
-    delete ns;
-}   // sendStartupBoost

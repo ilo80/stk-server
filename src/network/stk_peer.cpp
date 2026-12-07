@@ -134,13 +134,6 @@ void STKPeer::sendPacket(NetworkString *data, bool reliable, bool encrypted)
 }   // sendPacket
 
 //-----------------------------------------------------------------------------
-/** Returns if the peer is connected or not.
- */
-bool STKPeer::isConnected() const
-{
-    Log::debug("STKPeer", "The peer state is %i", m_enet_peer->state);
-    return (m_enet_peer->state == ENET_PEER_STATE_CONNECTED);
-}   // isConnected
 
 //-----------------------------------------------------------------------------
 /** Returns if this STKPeer is the same as the given peer.

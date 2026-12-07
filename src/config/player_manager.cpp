@@ -134,13 +134,6 @@ void PlayerManager::requestSignOut()
 }   // requestSignOut
 
 // ----------------------------------------------------------------------------
-/** Returns the current online profile (which is the list of all achievements
- *  and friends).
- */
-Online::OnlineProfile* PlayerManager::getCurrentOnlineProfile()
-{
-    return getCurrentPlayer()->getProfile();
-}   // getCurrentOnlineProfile
 
 // ============================================================================
 /** Constructor.
@@ -284,25 +277,8 @@ void PlayerManager::save()
 }   // save
 
 // ----------------------------------------------------------------------------
-/** Adds a new player to the list of all players.
- *  \param name Name of the new player.
- */
-PlayerProfile* PlayerManager::addNewPlayer(const core::stringw& name)
-{
-    PlayerProfile *profile = new Online::OnlinePlayerProfile(name);
-    m_all_players.push_back(profile);
-    return profile;
-}   // addNewPlayer
 
 // ----------------------------------------------------------------------------
-/** Deletes a player profile from the list of all profiles.
- */
-void PlayerManager::deletePlayer(PlayerProfile *player)
-{
-    m_all_players.erase(player);
-    if(player==m_current_player)
-        m_current_player = NULL;
-}   // deletePlayer
 
 // ----------------------------------------------------------------------------
 /** This function makes sure that a current player is defined. This is called
@@ -377,45 +353,8 @@ void PlayerManager::addDefaultPlayer()
 }   // addDefaultPlayer
 
 // ----------------------------------------------------------------------------
-/** Makes sure at least n guest players exist. This is used by the multiplayer
- *  KartSelection screen to make sure enough guest players can be picked by
- *  the players.
- *  \param n Minimum number of guest players that must exist.
- */
-void PlayerManager::createGuestPlayers(int n)
-{
-    int num_guests = m_all_players.size() - getNumNonGuestPlayers();
-    for(int i=num_guests; i<n; i++)
-    {
-        core::stringw guest_name;
-        if(i==0)
-        {
-            // I18N: Name of first guest player (without number)
-            guest_name = _("Guest");
-        }
-        else
-        {
-            // I18N: Name of further guest players, with a 1, 2, ... attached
-            guest_name = _("Guest %d", i);
-        }
-        PlayerProfile *guest = new Online::OnlinePlayerProfile(guest_name,
-                                                               /*guest*/ true);
-        m_all_players.push_back(guest);
-    }
-}   // createGuestPlayers
 
 // ----------------------------------------------------------------------------
-/** Returns the number of 'real' (non-guest) players.
- */
-unsigned int PlayerManager::getNumNonGuestPlayers() const
-{
-    unsigned int count=0;
-    for (const PlayerProfile* player : m_all_players)
-    {
-        if(!player->isGuestAccount()) count ++;
-    }
-    return count;
-}   // getNumNonGuestPlayers
 
 // ----------------------------------------------------------------------------
 /** This returns a unique id. This is 1 + largest id used so far.
@@ -432,20 +371,6 @@ unsigned int PlayerManager::getUniqueId() const
 }   // getUniqueId
 
 // ----------------------------------------------------------------------------
-/** Returns a PlayerProfile with a given id. It searches linearly through
- *  the list of all players.
- *  \returns The profile, or NULL if no such profile exists.
- *  \param id The id of the player to look for.
- */
-const PlayerProfile *PlayerManager::getPlayerById(unsigned int id)
-{
-    for (const PlayerProfile* player : m_all_players)
-    {
-        if(player->getUniqueID()==id)
-            return player;
-    }
-    return NULL;
-}   // getPlayerById
 
 // ----------------------------------------------------------------------------
 /** Returns a player with a given name.
@@ -462,26 +387,3 @@ PlayerProfile *PlayerManager::getPlayer(const irr::core::stringw &name)
     return NULL;
 }   // getPlayer
 // ----------------------------------------------------------------------------
-/** Sets the current player. This is the player that is used for story mode
- *  and achievements.
- *  \param Player profile to be the current player.
- */
-void PlayerManager::setCurrentPlayer(PlayerProfile *player)
-{
-    bool player_has_changed = false;
-    if (m_current_player != player)
-    {
-        player_has_changed = true;
-        save();
-        RaceManager::get()->clearKartLastPositionOnOverworld();
-    }
-
-    m_current_player = player;
-    if(m_current_player)
-    {
-        m_current_player->computeActive();
-    }
-
-    if (player_has_changed)
-        story_mode_timer->playerHasChanged();
-}   // setCurrentPlayer

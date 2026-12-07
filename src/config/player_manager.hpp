@@ -91,19 +91,12 @@ public:
     void initRemainingData();
     unsigned int getUniqueId() const;
     void addDefaultPlayer();
-    PlayerProfile* addNewPlayer(const irr::core::stringw& name);
-    void createGuestPlayers(int n);
-    void deletePlayer(PlayerProfile *player);
-    void setCurrentPlayer(PlayerProfile *player);
-    const PlayerProfile *getPlayerById(unsigned int id);
     void enforceCurrentPlayer();
-    unsigned int getNumNonGuestPlayers() const;
     static void setUserDetails(std::shared_ptr<Online::HTTPRequest> request,
                                const std::string &action,
                                const std::string &php_name = "");
     static unsigned int getCurrentOnlineId();
     static bool isCurrentLoggedIn();
-    static Online::OnlineProfile* getCurrentOnlineProfile();
 
     static PlayerProfile::OnlineState getCurrentOnlineState();
     static void requestOnlinePoll();

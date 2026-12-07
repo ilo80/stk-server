@@ -121,6 +121,10 @@ asset assembler
    only contains files that the server compiles.
 4. Continue isolating simulation from rendering interfaces, beginning with scene nodes and kart models.
 5. Continue removing client-only interfaces still retained by simulation code.
+   `tools/report_unused_functions.py` lists functions the linker discards as
+   unreferenced. Candidates are removed only when the build still succeeds and
+   no other reference to their name remains, which also protects code that
+   only other platforms or optional dependencies compile.
 6. Add a stable server extension API only after compatibility tests cover deterministic simulation and protocol behavior.
 
 ## Non-goals for the first milestone

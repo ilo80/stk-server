@@ -145,13 +145,6 @@ void EasterEggHunt::collectedItem(const AbstractKart *kart,
 }   // collectedItem
 
 //-----------------------------------------------------------------------------
-/** Called when a ghost kart has collected an egg.
- *  \param world_id The world id of the ghost kart that collected an egg.
- */
-void EasterEggHunt::collectedEasterEggGhost(int world_id)
-{
-    m_eggs_collected[world_id]++;
-}   // collectedEasterEgg
 
 //-----------------------------------------------------------------------------
 /** Update the world and the track.

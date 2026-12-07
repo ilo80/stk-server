@@ -59,13 +59,10 @@ public:
     // ------------------------------------------------------------------------
     irr::video::ITexture* addTexture(irr::video::ITexture* texture);
     // ------------------------------------------------------------------------
-    bool hasTexture(const std::string& path);
     // ------------------------------------------------------------------------
     bool removeTexture(irr::video::ITexture* texture, bool remove_all = false);
     // ------------------------------------------------------------------------
-    int dumpTextureUsage();
     // ------------------------------------------------------------------------
-    void reloadAllTextures(bool mesh_texture_only = false);
     // ------------------------------------------------------------------------
     /** Returns the currently defined texture error message, which is used
      *  by event_handler.cpp to print additional info about irrlicht

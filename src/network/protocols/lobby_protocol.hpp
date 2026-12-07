@@ -221,7 +221,6 @@ public:
     // -----------------------------------------------------------------------
     void addVote(uint32_t host_id, const PeerVote &vote);
     // -----------------------------------------------------------------------
-    const PeerVote* getVote(uint32_t host_id) const;
     // -----------------------------------------------------------------------
     void resetVotingTime()                   { m_end_voting_period.store(0); }
     // -----------------------------------------------------------------------
@@ -261,7 +260,6 @@ public:
         return m_current_track;
     }
     // ------------------------------------------------------------------------
-    Track* getPlayingTrack() const;
 };   // class LobbyProtocol
 
 #endif // LOBBY_PROTOCOL_HPP

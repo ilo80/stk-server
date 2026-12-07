@@ -56,11 +56,6 @@ public:
               MaterialManager();
              ~MaterialManager();
     void      loadMaterial     ();
-    Material* getMaterialFor(video::ITexture* t,
-                             scene::IMeshBuffer *mb);
-    Material* getMaterialFor(video::ITexture* t,
-                             video::E_MATERIAL_TYPE material_type);
-    Material* getMaterialFor(video::ITexture* t);
     Material* getMaterialSPM(std::string lay_one_tex_lc,
                              std::string lay_two_tex_lc,
                              const std::string& def_shader_name = "solid");
@@ -68,7 +63,6 @@ public:
                                   scene::IMeshBuffer *mb);
     void      setAllUntexturedMaterialFlags(scene::IMeshBuffer *mb);
 
-    int       addEntity        (Material *m);
     Material *getMaterial      (const std::string& t,
                                 bool is_full_path=false,
                                 bool make_permanent=false,

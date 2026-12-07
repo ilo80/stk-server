@@ -226,28 +226,12 @@ void CaptureTheFlag::checkScoring(FlagColor color)
 }   // checkScoring
 
 // ----------------------------------------------------------------------------
-int CaptureTheFlag::getRedHolder() const
-{
-    return m_red_flag->getHolder();
-}   // getRedHolder
 
 // ----------------------------------------------------------------------------
-int CaptureTheFlag::getBlueHolder() const
-{
-    return m_blue_flag->getHolder();
-}   // getBlueHolder
 
 // ----------------------------------------------------------------------------
-bool CaptureTheFlag::isRedFlagInBase() const
-{
-    return m_red_flag->isInBase();
-}   // isRedFlagInBase
 
 // ----------------------------------------------------------------------------
-bool CaptureTheFlag::isBlueFlagInBase() const
-{
-    return m_blue_flag->isInBase();
-}   // isBlueFlagInBase
 
 // ----------------------------------------------------------------------------
 const Vec3& CaptureTheFlag::getRedFlag() const

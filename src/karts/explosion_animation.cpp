@@ -273,11 +273,6 @@ void ExplosionAnimation::update(int ticks)
 }   // update
 
 // ----------------------------------------------------------------------------
-bool ExplosionAnimation::hasResetAlready() const
-{
-    return m_reset_ticks != -1 &&
-        World::getWorld()->getTicksSinceStart() > m_reset_ticks;
-}   // update
 
 // ----------------------------------------------------------------------------
 void ExplosionAnimation::saveState(BareNetworkString* buffer)

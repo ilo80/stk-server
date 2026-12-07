@@ -203,15 +203,6 @@ void LobbyProtocol::addVote(uint32_t host_id, const PeerVote &vote)
 }   // addVote
 
 //-----------------------------------------------------------------------------
-/** Returns the voting data for one host. Returns NULL if the vote from
- *  the given host id has not yet arrived (or if it is an invalid host id).
- */
-const PeerVote* LobbyProtocol::getVote(uint32_t host_id) const
-{
-    auto it = m_peers_votes.find(host_id);
-    if (it == m_peers_votes.end()) return NULL;
-    return &(it->second);
-}   // getVote
 
 //-----------------------------------------------------------------------------
 void LobbyProtocol::addLiveJoiningKart(int kart_id, const RemoteKartInfo& rki,
@@ -243,13 +234,6 @@ bool LobbyProtocol::hasLiveJoiningRecently() const
 }   // hasLiveJoiningRecently
 
 //-----------------------------------------------------------------------------
-Track* LobbyProtocol::getPlayingTrack() const
-{
-    std::unique_lock<std::mutex> ul(m_current_track_mutex);
-    std::string track_ident = m_current_track;
-    ul.unlock();
-    return track_manager->getTrack(track_ident);
-}   // getPlayingTrack
 
 //-----------------------------------------------------------------------------
 void LobbyProtocol::exitGameState()

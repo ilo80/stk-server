@@ -155,7 +155,6 @@ public:
     // ------------------------------------------------------------------------
     void convertForIPv6Socket(bool ipv6);
     // ------------------------------------------------------------------------
-    ENetAddress toENetAddress() const;
 };   // SocketAddress
 
 #endif // HEADER_SOCKET_ADDRESS_HPP

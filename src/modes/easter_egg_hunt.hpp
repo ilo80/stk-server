@@ -64,7 +64,6 @@ public:
     virtual void update(int ticks) OVERRIDE;
     virtual void collectedItem(const AbstractKart *kart,
                                const ItemState *item     ) OVERRIDE;
-    void collectedEasterEggGhost(int world_id);
 
     const int  numberOfEggsFound() { return m_eggs_found; }
     const int  numberOfEggsToFind() { return m_number_of_eggs; }

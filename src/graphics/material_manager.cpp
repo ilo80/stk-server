@@ -73,11 +73,6 @@ MaterialManager::~MaterialManager()
 
 //-----------------------------------------------------------------------------
 
-Material* MaterialManager::getMaterialFor(video::ITexture* t,
-    scene::IMeshBuffer *mb)
-{
-    return getMaterialFor(t, mb->getMaterial().MaterialType);
-}
 
 //-----------------------------------------------------------------------------
 Material* MaterialManager::getMaterialSPM(std::string lay_one_tex_lc,
@@ -147,50 +142,8 @@ Material* MaterialManager::getMaterialSPM(std::string lay_one_tex_lc,
 }
 
 //-----------------------------------------------------------------------------
-Material* MaterialManager::getMaterialFor(video::ITexture* t)
-{
-    const io::path& img_path = t->getName().getInternalName();
-
-    if (!img_path.empty() && (img_path.findFirst('/') != -1 || img_path.findFirst('\\') != -1))
-    {
-        // Search backward so that temporary (track) textures are found first
-        for (int i = (int)m_materials.size() - 1; i >= 0; i--)
-        {
-            if (m_materials[i]->getTexFullPath() == img_path.c_str())
-            {
-                return m_materials[i];
-            }
-        }
-    }
-    else
-    {
-        core::stringc image(StringUtils::getBasename(img_path.c_str()).c_str());
-        image.make_lower();
-
-        for (int i = (int)m_materials.size() - 1; i >= 0; i--)
-        {
-            if (m_materials[i]->getTexFname() == image.c_str())
-            {
-                return m_materials[i];
-            }
-        }   // for i
-    }
-    return NULL;
-}
 
 //-----------------------------------------------------------------------------
-Material* MaterialManager::getMaterialFor(video::ITexture* t,
-    video::E_MATERIAL_TYPE material_type)
-{
-    if (t == NULL)
-        return getDefaultSPMaterial("solid");
-
-    Material* m = getMaterialFor(t);
-    if (m != NULL)
-        return m;
-
-    return getDefaultSPMaterial("solid");
-}
 
 //-----------------------------------------------------------------------------
 /** Searches for the material in the given texture, and calls a function
@@ -249,11 +202,6 @@ void MaterialManager::setAllUntexturedMaterialFlags(scene::IMeshBuffer *mb)
 }
 
 //-----------------------------------------------------------------------------
-int MaterialManager::addEntity(Material *m)
-{
-    m_materials.push_back(m);
-    return (int)m_materials.size()-1;
-}
 
 //-----------------------------------------------------------------------------
 void MaterialManager::loadMaterial()

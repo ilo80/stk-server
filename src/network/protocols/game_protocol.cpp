@@ -143,38 +143,6 @@ bool GameProtocol::notifyEventAsynchronous(Event* event)
 }   // notifyEventAsynchronous
 
 //-----------------------------------------------------------------------------
-/** Called from the local kart controller when an action (like steering,
- *  acceleration, ...) was triggered. It sends a message with the new info
- *  to the server and informs the rewind manager to store the event.
- *  \param Kart id that triggered the action.
- *  \param action Which action was triggered.
- *  \param value New value for the given action.
- */
-void GameProtocol::controllerAction(int kart_id, PlayerAction action,
-                                    int value, int val_l, int val_r)
-{
-    // Store the action in the list of actions that will be sent to the
-    // server next.
-    assert(NetworkConfig::get()->isClient());
-    Action a;
-    a.m_kart_id = kart_id;
-    a.m_action  = action;
-    a.m_value   = value;
-    a.m_value_l = val_l;
-    a.m_value_r = val_r;
-    a.m_ticks   = World::getWorld()->getTicksSinceStart();
-
-    m_all_actions.push_back(a);
-    const auto& c = compressAction(a);
-    // Store the event in the rewind manager, which is responsible
-    // for freeing the allocated memory
-    BareNetworkString *s = new BareNetworkString(4);
-    s->addUInt8(kart_id).addUInt8(std::get<0>(c)).addUInt16(std::get<1>(c))
-        .addUInt16(std::get<2>(c)).addUInt16(std::get<3>(c));
-
-    RewindManager::get()->addEvent(this, s, /*confirmed*/true,
-                                   World::getWorld()->getTicksSinceStart());
-}   // controllerAction
 
 // ----------------------------------------------------------------------------
 /** Called when a controller event is received - either on the server from

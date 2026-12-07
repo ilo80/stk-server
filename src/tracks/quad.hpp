@@ -75,8 +75,6 @@ public:
     // ------------------------------------------------------------------------
     void getVertices(video::S3DVertex *v, const video::SColor &color) const;
     // ------------------------------------------------------------------------
-    void getSPMVertices(video::S3DVertexSkinnedMesh *v,
-                        const video::SColor &color) const;
     // ------------------------------------------------------------------------
     /** Returns the i-th. point of a quad. */
     const Vec3& operator[](int i) const                      { return m_p[i]; }
