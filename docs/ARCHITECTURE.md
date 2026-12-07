@@ -21,14 +21,18 @@ The runtime package contains:
 
 It excludes:
 
-- textures and screenshots;
-- encoded music and sound effects;
+- texture and encoded audio content, which is replaced by empty marker files
+  so that surface materials resolve exactly as on upstream servers;
+- screenshots;
 - skins, fonts, translations, GUI layouts, and shaders;
 - replays, tutorial definitions, and desktop/mobile packaging resources;
 - work-in-progress assets.
 
-The profile is named `headless-compatible-v4`. It is intentionally conservative because server physics still uses parts of Irrlicht's scene and mesh APIs.
-Unlike `headless-compatible-v3`, it does not contain empty `challenges`,
+The profile is named `headless-compatible-v5`. It is intentionally conservative because server physics still uses parts of Irrlicht's scene and mesh APIs.
+Unlike `headless-compatible-v4`, it contains an empty marker for every image
+and encoded audio file, listed under `media_markers` in the manifest. Material
+lookup is path based, so without them no track surface material resolved on
+the server. Unlike `headless-compatible-v3`, it does not contain empty `challenges`,
 `gui`, `po`, `replay`, `shaders`, `skins`, or `ttf` directories: the file
 manager no longer resolves GUI, skin, font, translation, or replay asset
 types, and treats challenge and shader directories as optional.

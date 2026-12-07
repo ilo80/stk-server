@@ -14,7 +14,7 @@ from typing import Iterable, Sequence
 
 
 MANIFEST_NAME = ".stk-server-assets.json"
-PROFILE_NAME = "headless-compatible-v4"
+PROFILE_NAME = "headless-compatible-v5"
 
 SERVER_EXCLUDED_PATHS = {
     "models/referee.xml",
@@ -87,6 +87,24 @@ CLIENT_DATA_DIRECTORIES = (
 )
 LEGAL_FILENAMES = {"copying", "copyright", "license", "license.txt", "licenses.txt"}
 
+# Images and encoded audio are replaced by empty files with the same path.
+# The server never decodes them, but it resolves media files exactly as
+# upstream does, and simulation depends on the outcome: a texture's resolved
+# path selects its surface material (reset, zipper, slowdown, ...), and a
+# material whose sound file is missing is discarded altogether. Without these
+# markers, track surfaces differ from upstream servers and clients.
+MEDIA_EXTENSIONS = {
+    ".bmp",
+    ".dds",
+    ".jpeg",
+    ".jpg",
+    ".ogg",
+    ".png",
+    ".tga",
+    ".wav",
+    ".webp",
+}
+
 
 class AssemblyError(RuntimeError):
     """Raised when an input or output cannot be assembled safely."""
@@ -98,6 +116,10 @@ def _is_legal_file(path: Path) -> bool:
 
 def _is_server_file(path: Path) -> bool:
     return path.suffix.casefold() in SERVER_EXTENSIONS or _is_legal_file(path)
+
+
+def _is_media_file(path: Path) -> bool:
+    return path.suffix.casefold() in MEDIA_EXTENSIONS
 
 
 def _validate_identifier(value: str, kind: str) -> str:
@@ -179,6 +201,19 @@ def collect_files(
         if source.parent == assets and _is_legal_file(source):
             add(source, Path("data") / source.name)
 
+    for source, relative in _iter_selected_asset_files(assets, tracks, karts):
+        if _is_server_file(source) and relative.as_posix() not in SERVER_EXCLUDED_PATHS:
+            add(source, Path("data") / relative)
+
+    return sorted(files.values(), key=lambda pair: pair[1].as_posix())
+
+
+def _iter_selected_asset_files(
+    assets: Path,
+    tracks: Sequence[str],
+    karts: Sequence[str],
+) -> Iterable[tuple[Path, Path]]:
+    """Yield ``(source, path relative to assets)`` for the selected assets."""
     for directory_name in ASSET_DIRECTORIES:
         source_root = assets / directory_name
         if not source_root.is_dir():
@@ -193,14 +228,24 @@ def collect_files(
 
         for selected_root in roots:
             for source in _iter_tree_files(selected_root):
-                relative = source.relative_to(assets)
-                if (
-                    _is_server_file(source)
-                    and relative.as_posix() not in SERVER_EXCLUDED_PATHS
-                ):
-                    add(source, Path("data") / relative)
+                yield source, source.relative_to(assets)
 
-    return sorted(files.values(), key=lambda pair: pair[1].as_posix())
+
+def collect_media_markers(
+    assets: Path,
+    tracks: Sequence[str] = (),
+    karts: Sequence[str] = (),
+) -> list[Path]:
+    """Return the sorted package paths of empty media marker files."""
+    assets = _ensure_directory(assets, "Asset source")
+    return sorted(
+        (
+            Path("data") / relative
+            for source, relative in _iter_selected_asset_files(assets, tracks, karts)
+            if _is_media_file(source)
+        ),
+        key=lambda path: path.as_posix(),
+    )
 
 
 def _sha256(path: Path) -> str:
@@ -211,7 +256,12 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _manifest(files: Sequence[tuple[Path, Path]], tracks: Sequence[str], karts: Sequence[str]) -> dict:
+def _manifest(
+    files: Sequence[tuple[Path, Path]],
+    markers: Sequence[Path],
+    tracks: Sequence[str],
+    karts: Sequence[str],
+) -> dict:
     entries = []
     for source, relative in files:
         entries.append(
@@ -230,6 +280,7 @@ def _manifest(files: Sequence[tuple[Path, Path]], tracks: Sequence[str], karts: 
             "tracks": sorted(set(tracks)) if tracks else "all",
         },
         "files": entries,
+        "media_markers": [path.as_posix() for path in markers],
     }
 
 
@@ -259,7 +310,12 @@ def assemble(
             raise AssemblyError(f"Output must not be inside an input directory: {output}")
 
     files = collect_files(code_data, assets, tracks, karts)
-    manifest = _manifest(files, tracks, karts)
+    markers = collect_media_markers(assets, tracks, karts)
+    copied = {relative.as_posix().casefold() for _, relative in files}
+    for marker_path in markers:
+        if marker_path.as_posix().casefold() in copied:
+            raise AssemblyError(f"Media marker collides with a data file: {marker_path}")
+    manifest = _manifest(files, markers, tracks, karts)
 
     if output.exists():
         marker = output / MANIFEST_NAME
@@ -278,6 +334,11 @@ def assemble(
             destination = staging / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, destination)
+
+        for marker_path in markers:
+            destination = staging / marker_path
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.touch(exist_ok=False)
 
         project_license = Path(__file__).resolve().parents[1] / "COPYING"
         if project_license.is_file():
@@ -312,9 +373,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         files = collect_files(args.code_data, args.assets, args.track, args.kart)
+        markers = collect_media_markers(args.assets, args.track, args.kart)
         total_size = sum(source.stat().st_size for source, _ in files)
         if args.dry_run:
-            print(f"Would copy {len(files)} files ({total_size / (1024 * 1024):.2f} MiB).")
+            print(f"Would copy {len(files)} files ({total_size / (1024 * 1024):.2f} MiB) "
+                  f"and write {len(markers)} empty media markers.")
             return 0
 
         manifest = assemble(
@@ -326,7 +389,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             replace=args.replace,
         )
         print(f"Created {args.output.resolve()} with {len(manifest['files'])} data files "
-              f"({total_size / (1024 * 1024):.2f} MiB).")
+              f"({total_size / (1024 * 1024):.2f} MiB) and "
+              f"{len(manifest['media_markers'])} empty media markers.")
         return 0
     except (AssemblyError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)

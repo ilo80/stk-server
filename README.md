@@ -75,6 +75,15 @@ headless dummy audio objects. It does not contain encoded audio, images, or
 font, skin, translation, shader, replay, or GUI files, and the server does not
 require their directories.
 
+Every image and encoded audio file of the selected assets is replaced by an
+empty file with the same path. The server never reads these markers, but
+track surfaces depend on them: a mesh finds its surface material (water and
+lava resets, zippers, slowdowns, see-through surfaces) through the path of its
+texture file, and a material whose sound file is missing is discarded. Without
+the markers, karts can drive off the track without being rescued and clients
+see their position corrected. The server logs an error at startup when a
+package has none of them.
+
 Validate a full package without writing it:
 
 ```sh
