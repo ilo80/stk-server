@@ -28,8 +28,10 @@ It excludes:
 - replays, tutorial definitions, and desktop/mobile packaging resources;
 - work-in-progress assets.
 
-The profile is named `headless-compatible-v5`. It is intentionally conservative because server physics still uses parts of Irrlicht's scene and mesh APIs.
-Unlike `headless-compatible-v4`, it contains an empty marker for every image
+The profile is named `headless-compatible-v6`. It is intentionally conservative because server physics still uses parts of Irrlicht's scene and mesh APIs.
+It leaves out tracks marked `internal="Y"` (cutscenes, the story-mode
+overworld, and the tutorial), which servers never offer to players. Like
+`headless-compatible-v5`, it contains an empty marker for every image
 and encoded audio file, listed under `media_markers` in the manifest. Material
 lookup is path based, so without them no track surface material resolved on
 the server. Unlike `headless-compatible-v3`, it does not contain empty `challenges`,
@@ -105,6 +107,13 @@ asset assembler
    prix, and free-for-all battles with upstream network AI clients. Capture
    the flag, soccer, and WAN servers still need a client that can play them.
 2. Record runtime file access and tighten the profile from extension-based filtering to an explicit dependency closure.
+   `network_compat_test.py --trace-file-access` records the server's file
+   system calls and `tools/report_file_access.py` reports opened, checked, and
+   untouched package files. Loading every 1.4 track touched 3436 of 4178
+   files. The untouched ones are licenses, particle definitions loaded on
+   demand, library objects that add-on tracks may use, and the internal
+   tracks, which the profile now excludes. Excluding the rest would need
+   coverage of every mode and add-on, so the profile stays extension based.
 3. Replace the remaining globbed source list with explicit server targets.
    Done: `sources.cmake` lists every server source, `tests/test_sources_cmake.py`
    keeps it in sync with `src/`, and the build files no longer carry client,

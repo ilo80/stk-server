@@ -86,6 +86,19 @@ the markers, karts can drive off the track without being rescued and clients
 see their position corrected. The server logs an error at startup when a
 package has none of them.
 
+Tracks marked `internal="Y"` (cutscenes, the story-mode overworld, and the
+tutorial) are left out unless selected with `--track`: servers never offer
+them.
+
+To see which package files a server actually reads, run the network
+compatibility test below with `--trace-file-access` (requires `strace`) and
+summarise the traces:
+
+```sh
+python tools/report_file_access.py --package build/runtime \
+  --untouched untouched.txt work/*/server.trace
+```
+
 Validate a full package without writing it:
 
 ```sh

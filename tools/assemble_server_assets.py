@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import sys
 import tempfile
@@ -14,7 +15,7 @@ from typing import Iterable, Sequence
 
 
 MANIFEST_NAME = ".stk-server-assets.json"
-PROFILE_NAME = "headless-compatible-v5"
+PROFILE_NAME = "headless-compatible-v6"
 
 SERVER_EXCLUDED_PATHS = {
     "models/referee.xml",
@@ -143,9 +144,29 @@ def _iter_tree_files(root: Path) -> Iterable[Path]:
             yield path
 
 
+_INTERNAL_TRACK = re.compile(rb"\binternal\s*=\s*[\"']Y", re.IGNORECASE)
+
+
+def is_internal_track(track_dir: Path) -> bool:
+    """Return True for story-mode, cutscene, and tutorial tracks.
+
+    Servers never offer tracks marked ``internal="Y"``: they are excluded
+    from votes, grand prix, and the official track list sent to clients.
+    """
+    config = track_dir / "track.xml"
+    return config.is_file() and _INTERNAL_TRACK.search(config.read_bytes()) is not None
+
+
 def _selected_directories(root: Path, names: Sequence[str], kind: str) -> list[Path]:
     if not names:
-        return sorted((path for path in root.iterdir() if path.is_dir()), key=lambda path: path.name)
+        return sorted(
+            (
+                path
+                for path in root.iterdir()
+                if path.is_dir() and not (kind == "track" and is_internal_track(path))
+            ),
+            key=lambda path: path.name,
+        )
 
     selected = []
     for name in names:
