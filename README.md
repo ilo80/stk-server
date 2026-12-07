@@ -12,12 +12,19 @@ The repository currently provides the first safe boundary:
   graphical debug tools, replay and ghost-kart support, local player and
   client-side network-AI controllers, Discord presence, mobile asset
   extraction, and packaging implementations;
-- a reproducible asset assembler that keeps simulation data and removes visual/audio media;
-- a content-addressed manifest for every generated runtime package.
+- no graphics-mode code paths: the race GUI, menu screens, dialogs, video
+  modes, and the per-frame graphics update are gone;
+- a reproducible asset assembler that keeps simulation data, replaces images
+  and encoded audio with empty markers, and leaves out internal tracks;
+- a content-addressed manifest for every generated runtime package;
+- a network compatibility test that plays complete games with unmodified
+  upstream network AI clients, and reports of the server's file access and of
+  unreferenced functions to guide further pruning.
 
-This is an early development baseline, not yet a production release. Further
-simulation/rendering separation and a modding API are later milestones
-described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+This is a development baseline, not yet a production release. The status of
+each migration milestone, including the remaining simulation/rendering
+separation and the later modding API, is tracked in
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Build
 

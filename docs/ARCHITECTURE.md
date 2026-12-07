@@ -120,12 +120,20 @@ asset assembler
    mobile, console, recorder, wiimote, or audio options. The bundled Irrlicht
    only contains files that the server compiles.
 4. Continue isolating simulation from rendering interfaces, beginning with scene nodes and kart models.
+   Not started as such. Graphics updates no longer run, but karts, items,
+   track objects, and physical objects still create Irrlicht scene nodes and
+   meshes, and collision shapes are built from those meshes. Replacing them
+   needs a mesh-only loading path whose collision output is compared with the
+   current one on every track, as was done for surface materials.
 5. Continue removing client-only interfaces still retained by simulation code.
    `tools/report_unused_functions.py` lists functions the linker discards as
    unreferenced. Candidates are removed only when the build still succeeds and
    no other reference to their name remains, which also protects code that
    only other platforms or optional dependencies compile.
 6. Add a stable server extension API only after compatibility tests cover deterministic simulation and protocol behavior.
+   Not started. The compatibility test covers the lobby and game flow, but not
+   deterministic simulation; capture the flag, soccer, and WAN servers also
+   still need a client that can play them.
 
 ## Non-goals for the first milestone
 
