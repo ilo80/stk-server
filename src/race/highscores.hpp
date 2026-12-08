@@ -114,10 +114,6 @@ public:
     int addGPData  (const std::string& kart_name,
                     const irr::core::stringw& name, std::string gp_name, const float time);
     // ------------------------------------------------------------------------
-    int  getNumberEntries() const;
-    // ------------------------------------------------------------------------
-    void getEntry  (int number, std::string &kart_name,
-                    irr::core::stringw &name, float *const time) const;
     // ------------------------------------------------------------------------
     static void setSortOrder(SortOrder so)  { m_sort_order = so; }
 };  // Highscores

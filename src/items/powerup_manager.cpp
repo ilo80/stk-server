@@ -74,22 +74,6 @@ PowerupManager::~PowerupManager()
 }   // ~PowerupManager
 
 //-----------------------------------------------------------------------------
-/** Removes any textures so that they can be reloaded.
- */
-void PowerupManager::unloadPowerups()
-{
-    for(unsigned int i=POWERUP_FIRST; i<=POWERUP_LAST; i++)
-    {
-        if(m_all_meshes[(PowerupType)i])
-            m_all_meshes[(PowerupType)i]->drop();
-
-        //FIXME: I'm not sure if this is OK or if I need to ->drop(),
-        //       or delete them, or...
-        m_all_icons[i]  = (Material*)nullptr;
-    }
-}   // removeTextures
-
-//-----------------------------------------------------------------------------
 /** Determines the powerup type for a given name.
  *  \param name Name of the powerup to look up.
  *  \return The type, or POWERUP_NOTHING if the name is not found

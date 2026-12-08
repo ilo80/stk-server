@@ -90,7 +90,6 @@ public:
     // ------------------------------------------------------------------------
     virtual void restoreState(BareNetworkString* buffer);
     // ------------------------------------------------------------------------
-    bool hasResetAlready() const;
 
 };   // ExplosionAnimation
 #endif

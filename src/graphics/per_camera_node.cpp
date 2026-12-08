@@ -76,12 +76,3 @@ void PerCameraNode::OnRegisterSceneNode()
         irr_driver->getSceneManager()->registerNodeForRendering(this, scene::ESNRP_CAMERA);
 }
 
-void PerCameraNode::setCamera(scene::ICameraSceneNode* camera)
-{
-    m_camera = camera;
-
-#ifdef DEBUG
-    if (camera)
-        setName(camera->getName());
-#endif
-}

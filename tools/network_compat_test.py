@@ -82,6 +82,7 @@ SERVER_CYCLE = (
     "ServerLobby: End of game message sent",
 )
 CLIENT_FINISHED = "ClientLobby: Server notified that the race is finished."
+RESULT_GRACE_SECONDS = 10.0
 FAILURE_MARKERS = ("[fatal", "Segmentation fault", "Aborted", "terminate called")
 
 
@@ -160,6 +161,11 @@ def run_scenario(scenario: Scenario, args: argparse.Namespace, work: Path) -> st
         f"--server-config={config}",
         *scenario.server_args,
     ]
+    if args.trace_file_access:
+        # Record every file system call of the server for
+        # tools/report_file_access.py.
+        server_cmd = ["strace", "-f", "-qq", "-e", "trace=%file",
+                      "-o", str(root / "server.trace"), *server_cmd]
     client_cmd = [
         str(args.client),
         f"--connect-now=127.0.0.1:{port}",
@@ -201,6 +207,12 @@ def run_scenario(scenario: Scenario, args: argparse.Namespace, work: Path) -> st
                         f"{scenario.games} game cycles before the timeout"
                     )
                 time.sleep(0.5)
+            # The server logs the end of a game as it sends the message, so
+            # give the client time to receive the last result.
+            deadline = time.monotonic() + RESULT_GRACE_SECONDS
+            while (_read_log(client_log_path).count(CLIENT_FINISHED) < scenario.games
+                   and time.monotonic() < deadline and client.poll() is None):
+                time.sleep(0.2)
         finally:
             client_status = _stop(client) if client is not None else None
             server_status = _stop(server)
@@ -257,6 +269,9 @@ def _parser() -> argparse.ArgumentParser:
                         help="Seconds allowed per scenario after the client starts")
     parser.add_argument("--startup-timeout", type=float, default=60.0,
                         help="Seconds allowed for the server to start listening")
+    parser.add_argument("--trace-file-access", action="store_true",
+                        help="Run the server under strace and keep server.trace "
+                             "in each scenario directory")
     return parser
 
 

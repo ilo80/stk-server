@@ -60,9 +60,6 @@ private:
     void setLanServers(const std::map<irr::core::stringw,
                                       std::shared_ptr<Server> >& servers);
                                       
-    std::vector<SocketAddress> getDefaultBroadcastAddresses();
-    void addAllBroadcastAddresses(const SocketAddress &a, int len,
-                                  std::vector<SocketAddress>* result);
 public:
     // ------------------------------------------------------------------------
     // Singleton
@@ -70,11 +67,8 @@ public:
     // ------------------------------------------------------------------------
     static void deallocate();
     // ------------------------------------------------------------------------
-    std::vector<SocketAddress> getBroadcastAddresses(bool ipv6);
     // ------------------------------------------------------------------------
-    std::shared_ptr<ServerList> getWANRefreshRequest() const;
     // ------------------------------------------------------------------------
-    std::shared_ptr<ServerList> getLANRefreshRequest() const;
 
 };   // class ServersManager
 #endif // HEADER_SERVERS_MANAGER_HPP

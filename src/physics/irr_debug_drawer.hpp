@@ -74,7 +74,6 @@ public:
     void            nextDebugMode();
     void            setDebugMode(DebugModeType mode);
 
-    void            beginNextFrame();
     const std::map<video::SColor, std::vector<float> >& getLines() const { return m_lines; }
 };   // IrrDebugDrawer
 

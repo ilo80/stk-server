@@ -66,13 +66,10 @@ public:
     static void openLog();
     static void logPacket(const BareNetworkString &ns, bool incoming);
     static void closeLog();
-    ENetPeer *connectTo(const ENetAddress &address);
     void     sendRawPacket(const BareNetworkString &buffer,
                            const SocketAddress& dst);
     int receiveRawPacket(char *buffer, int buf_len,
                          SocketAddress* sender, int max_tries = -1);
-    void     broadcastPacket(NetworkString *data,
-                             bool reliable = true);
     // ------------------------------------------------------------------------
     uint16_t getPort() const { return m_port; }
     // ------------------------------------------------------------------------

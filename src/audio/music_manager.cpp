@@ -32,7 +32,6 @@
 
 MusicManager* music_manager= NULL;
 
-
 MusicManager::MusicManager()
 {
     m_current_music= NULL;
@@ -188,16 +187,6 @@ void MusicManager::setTemporaryVolume(float gain)
         SFXManager::get()->queue(SFXManager::SFX_MUSIC_SET_TMP_VOLUME,
                                  m_current_music, gain);
 }   // setTemporaryVolume
-
-//-----------------------------------------------------------------------------
-/** Queues a command for the sfx manager to reset a temporary volume change.
- */
-void MusicManager::resetTemporaryVolume()
-{
-    if (m_current_music.load() != NULL)
-        SFXManager::get()->queue(SFXManager::SFX_MUSIC_DEFAULT_VOLUME,
-                                 m_current_music);
-}   // resetTemporaryVolume
 
 //-----------------------------------------------------------------------------
 /** Sets the master music volume.

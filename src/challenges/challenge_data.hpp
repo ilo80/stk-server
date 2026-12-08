@@ -24,7 +24,6 @@
 #include <stdio.h>
 #include <stdexcept>
 
-
 #include "race/race_manager.hpp"
 
 /**
@@ -64,7 +63,6 @@ public:
         irr::core::stringw m_user_name; // not all types of feature have one
         RewardType         m_type;
 
-        const irr::core::stringw getUnlockedMessage() const;
     };   // UnlockableFeature
     // ------------------------------------------------------------------------
 
@@ -90,7 +88,6 @@ public:
         SPECIAL_NONE,
         SPECIAL_MAX_REQ_IN_LOWER_DIFF
     };
-
 
 private:
 
@@ -232,11 +229,6 @@ public:
     // ------------------------------------------------------------------------
     /** Returns the minor mode of this challenge. */
     RaceManager::MinorRaceModeType getMinorMode()  const { return m_minor; }
-    // ------------------------------------------------------------------------
-    /** Returns the description of this challenge.
-     */
-    const irr::core::stringw getChallengeDescription() const;
-
     // ------------------------------------------------------------------------
     /** Returns the maximum position the player must have in order to win.
      */

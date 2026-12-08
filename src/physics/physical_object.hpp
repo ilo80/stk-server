@@ -235,9 +235,6 @@ public:
      *  it. */
     bool isExplodeKartObject () const { return m_explode_kart; }
     // ------------------------------------------------------------------------
-    /** Sets the interaction type */
-    void setInteraction(std::string interaction);
-    // ------------------------------------------------------------------------
     /** Remove body from dynamic world */
     void removeBody();
     // ------------------------------------------------------------------------

@@ -109,19 +109,6 @@ void TerrainInfo::update(const Vec3 &from, const Vec3 &towards)
 // -----------------------------------------------------------------------------
 /** Does a raycast upwards from the given position
 If the raycast indicated that the kart is 'under something' (i.e. a
- *  specially marked terrain), to another raycast up to detect under whic
- *  mesh the kart is. This is using the special gfx effect mesh only.
- *  This is used e.g. to detect if a kart is under water, and then to
- *  get the proper position for water effects. Note that the TerrainInfo
- *  objects keeps track of the previous raycast position.
- */
-bool TerrainInfo::getSurfaceInfo(const Vec3 &from, Vec3 *position,
-                                 const Material **material)
-{
-    Vec3 to=from+Vec3(0, 10000, 0);
-    const TriangleMesh &tm = Track::getCurrentTrack()->getGFXEffectMesh();
-    return tm.castRay(from, to, position, material);
-}   // getSurfaceInfo
 
 // -----------------------------------------------------------------------------
 /** Returns the pitch of the terrain depending on the heading

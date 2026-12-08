@@ -17,7 +17,6 @@
 //  along with this program; if not, write to the Free Software
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
-
 #include <vector>
 
 // The order here is important. If all_params is declared later (e.g. after
@@ -51,7 +50,6 @@ static std::vector<UserConfigParam*> all_params;
 #include <vector>
 
 const int UserConfig::m_current_config_version = 8;
-
 
 // ----------------------------------------------------------------------------
 UserConfigParam::~UserConfigParam()
@@ -522,7 +520,6 @@ BoolUserConfigParam::BoolUserConfigParam(bool default_value,
     if(comment != NULL) m_comment = comment;
 }   // BoolUserConfigParam
 
-
 // ----------------------------------------------------------------------------
 void BoolUserConfigParam::write(std::stringstream& stream) const
 {
@@ -709,7 +706,6 @@ bool UserConfig::loadConfig()
         all_params[i]->findYourDataInAChildOf(root.get());
     }
 
-
     // ---- Read Saved GP's
     UserConfigParams::m_saved_grand_prix_list.clearAndDeleteAll();
     std::vector<XMLNode*> saved_gps;
@@ -761,10 +757,6 @@ void UserConfig::saveConfig()
 // ----------------------------------------------------------------------------
 bool UserConfigParams::logMemory()
      { return (m_verbosity&LOG_MEMORY) == LOG_MEMORY;}
-
-// ----------------------------------------------------------------------------
-bool UserConfigParams::logGUI ()
-     { return (m_verbosity&LOG_GUI) == LOG_GUI;   }
 
 // ----------------------------------------------------------------------------
 bool UserConfigParams::logAddons()

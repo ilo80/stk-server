@@ -108,6 +108,22 @@ class AssembleServerAssetsTest(unittest.TestCase):
             markers,
         )
 
+    def test_internal_tracks_are_excluded_unless_selected(self) -> None:
+        self._make_vehicle("tracks", "overworld")
+        (self.assets / "tracks" / "overworld" / "track.xml").write_text(
+            '<track name="Overworld" internal = "Y"/>', encoding="utf-8"
+        )
+
+        default = {relative.as_posix() for _, relative in
+                   assets_tool.collect_files(self.code_data, self.assets)}
+        selected = {relative.as_posix() for _, relative in
+                    assets_tool.collect_files(self.code_data, self.assets,
+                                              tracks=["overworld"])}
+
+        self.assertNotIn("data/tracks/overworld/track.xml", default)
+        self.assertIn("data/tracks/lighthouse/track.xml", default)
+        self.assertIn("data/tracks/overworld/track.xml", selected)
+
     def test_selection_limits_tracks_and_karts(self) -> None:
         files = assets_tool.collect_files(
             self.code_data,

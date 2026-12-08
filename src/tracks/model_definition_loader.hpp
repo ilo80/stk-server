@@ -95,8 +95,6 @@ public:
 
     void clear();
 
-    scene::IMesh* getFirstMeshFor(const std::string& name);
-
     std::map<std::string, XMLNode*>& getLibraryNodes()
     {
         return m_library_nodes;

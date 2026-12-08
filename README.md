@@ -4,20 +4,27 @@ STK Server is a lightweight dedicated-server derivative of [SuperTuxKart](https:
 
 The repository currently provides the first safe boundary:
 
-- the upstream headless `SERVER_ONLY` build;
-- a CMake preset dedicated to that build;
+- a server-only CMake build with an explicit source list and no client
+  build options;
 - a physically pruned source tree without client renderer and audio backends,
   local input devices, mobile and console ports, GUI, cutscene, local demo,
   profiling, tutorial, client connection protocols, cameras, font rendering,
   graphical debug tools, replay and ghost-kart support, local player and
   client-side network-AI controllers, Discord presence, mobile asset
   extraction, and packaging implementations;
-- a reproducible asset assembler that keeps simulation data and removes visual/audio media;
-- a content-addressed manifest for every generated runtime package.
+- no graphics-mode code paths: the race GUI, menu screens, dialogs, video
+  modes, and the per-frame graphics update are gone;
+- a reproducible asset assembler that keeps simulation data, replaces images
+  and encoded audio with empty markers, and leaves out internal tracks;
+- a content-addressed manifest for every generated runtime package;
+- a network compatibility test that plays complete games with unmodified
+  upstream network AI clients, and reports of the server's file access and of
+  unreferenced functions to guide further pruning.
 
-This is an early development baseline, not yet a production release. Further
-simulation/rendering separation and a modding API are later milestones
-described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+This is a development baseline, not yet a production release. The status of
+each migration milestone, including the remaining simulation/rendering
+separation and the later modding API, is tracked in
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Build
 
@@ -42,7 +49,9 @@ cmake --preset server-release
 cmake --build --preset server-release
 ```
 
-The preset enables `SERVER_ONLY` and disables asset discovery during configuration. The current Windows checkout does not include STK's prebuilt dependency bundle, so a native Windows build requires that bundle or a separate dependency setup.
+The build always produces the dedicated server: there is no client option to
+enable, and no game assets are needed at build time. The source files are
+listed explicitly in `sources.cmake`; add new files there. The current Windows checkout does not include STK's prebuilt dependency bundle, so a native Windows build requires that bundle or a separate dependency setup.
 
 This fork supports server-only configurations. CMake rejects client builds and
 mobile or console targets because their source and packaging trees are not
@@ -83,6 +92,19 @@ texture file, and a material whose sound file is missing is discarded. Without
 the markers, karts can drive off the track without being rescued and clients
 see their position corrected. The server logs an error at startup when a
 package has none of them.
+
+Tracks marked `internal="Y"` (cutscenes, the story-mode overworld, and the
+tutorial) are left out unless selected with `--track`: servers never offer
+them.
+
+To see which package files a server actually reads, run the network
+compatibility test below with `--trace-file-access` (requires `strace`) and
+summarise the traces:
+
+```sh
+python tools/report_file_access.py --package build/runtime \
+  --untouched untouched.txt work/*/server.trace
+```
 
 Validate a full package without writing it:
 

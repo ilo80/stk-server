@@ -42,7 +42,6 @@ public:
     void startLightning() { m_lightning = 1.0f; }
     bool shouldLightning() { return m_lightning > 0.0f; }
     
-    irr::core::vector3df getIntensity();
 };
 
 #endif

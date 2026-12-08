@@ -288,44 +288,6 @@ ChallengeData::ChallengeData(const std::string& filename)
 }   // ChallengeData
 
 // ----------------------------------------------------------------------------
-
-const irr::core::stringw ChallengeData::getChallengeDescription() const
-{
-    core::stringw description;
-
-    if (m_is_unlock_list)
-        return description;
-
-    if (m_mode == CM_GRAND_PRIX)
-    {
-        if (m_minor == RaceManager::MINOR_MODE_NORMAL_RACE)
-            description = _("Normal Race (Grand Prix)");
-        else if (m_minor == RaceManager::MINOR_MODE_TIME_TRIAL)
-            description = _("Time-Trial (Grand Prix)");
-    }
-    else if (!m_track_id.empty())
-    {
-        if (m_is_ghost_replay)
-            description = _("Time-Trial - beat the replay");
-        else if (m_energy[0] > 0)
-            description = _("Time-Trial - nitro challenge");
-        else if (m_minor == RaceManager::MINOR_MODE_NORMAL_RACE)
-            description = _("Normal Race (single race)");
-        else if (m_minor == RaceManager::MINOR_MODE_TIME_TRIAL)
-            description = _("Time-Trial (single race)");
-        else if (m_minor == RaceManager::MINOR_MODE_FOLLOW_LEADER)
-            description = _("Follow the Leader (single race)");
-    }
-
-    if (m_reverse == true)
-    {
-        description += core::stringw(L"\n");
-        description += _("Mode: Reverse");
-    }
-    return description;
-}   // getChallengeDescription
-
-// ----------------------------------------------------------------------------
 void ChallengeData::error(const char *id) const
 {
     std::ostringstream msg;
@@ -562,55 +524,6 @@ ChallengeData::GPLevel ChallengeData::isGPFulfilled() const
         return GP_EASY;
     return GP_NONE;
 }   // isGPFulfilled
-
-// ----------------------------------------------------------------------------
-const irr::core::stringw
-                   ChallengeData::UnlockableFeature::getUnlockedMessage() const
-{
-    switch (m_type)
-    {
-        case UNLOCK_TRACK:
-        {    // {} avoids compiler warning
-            const Track* track = track_manager->getTrack(m_name);
-
-            // shouldn't happen but let's avoid crashes as much as possible...
-            if (track == NULL) return irr::core::stringw( L"????" );
-
-            return _("New track '%s' now available", track->getName());
-        }
-        case UNLOCK_MODE:
-        {
-            return _("New game mode '%s' now available", m_user_name);
-        }
-        case UNLOCK_GP:
-        {
-            const GrandPrixData* gp = grand_prix_manager->getGrandPrix(m_name);
-
-            // shouldn't happen but let's avoid crashes as much as possible...
-            if (gp == NULL) return irr::core::stringw( L"????" );
-
-            const irr::core::stringw& gp_user_name = gp->getName();
-            return _("New Grand Prix '%s' now available", gp_user_name);
-        }
-        case UNLOCK_DIFFICULTY:
-        {
-            return _("New difficulty '%s' now available", m_user_name);
-        }
-        case UNLOCK_KART:
-        {
-            const KartProperties* kp =
-            kart_properties_manager->getKart(m_name);
-
-            // shouldn't happen but let's avoid crashes as much as possible...
-            if (kp == NULL) return irr::core::stringw( L"????" );
-
-            return _("New kart '%s' now available", kp->getName());
-        }
-        default:
-            assert(false);
-            return L"";
-    }   // switch
-}   // UnlockableFeature::getUnlockedMessage
 
 //-----------------------------------------------------------------------------
 /** Sets that the given track will be unlocked if this challenge

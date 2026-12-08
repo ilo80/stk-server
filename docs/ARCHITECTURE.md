@@ -28,8 +28,10 @@ It excludes:
 - replays, tutorial definitions, and desktop/mobile packaging resources;
 - work-in-progress assets.
 
-The profile is named `headless-compatible-v5`. It is intentionally conservative because server physics still uses parts of Irrlicht's scene and mesh APIs.
-Unlike `headless-compatible-v4`, it contains an empty marker for every image
+The profile is named `headless-compatible-v6`. It is intentionally conservative because server physics still uses parts of Irrlicht's scene and mesh APIs.
+It leaves out tracks marked `internal="Y"` (cutscenes, the story-mode
+overworld, and the tutorial), which servers never offer to players. Like
+`headless-compatible-v5`, it contains an empty marker for every image
 and encoded audio file, listed under `media_markers` in the manifest. Material
 lookup is path based, so without them no track surface material resolved on
 the server. Unlike `headless-compatible-v3`, it does not contain empty `challenges`,
@@ -105,10 +107,33 @@ asset assembler
    prix, and free-for-all battles with upstream network AI clients. Capture
    the flag, soccer, and WAN servers still need a client that can play them.
 2. Record runtime file access and tighten the profile from extension-based filtering to an explicit dependency closure.
+   `network_compat_test.py --trace-file-access` records the server's file
+   system calls and `tools/report_file_access.py` reports opened, checked, and
+   untouched package files. Loading every 1.4 track touched 3436 of 4178
+   files. The untouched ones are licenses, particle definitions loaded on
+   demand, library objects that add-on tracks may use, and the internal
+   tracks, which the profile now excludes. Excluding the rest would need
+   coverage of every mode and add-on, so the profile stays extension based.
 3. Replace the remaining globbed source list with explicit server targets.
+   Done: `sources.cmake` lists every server source, `tests/test_sources_cmake.py`
+   keeps it in sync with `src/`, and the build files no longer carry client,
+   mobile, console, recorder, wiimote, or audio options. The bundled Irrlicht
+   only contains files that the server compiles.
 4. Continue isolating simulation from rendering interfaces, beginning with scene nodes and kart models.
+   Not started as such. Graphics updates no longer run, but karts, items,
+   track objects, and physical objects still create Irrlicht scene nodes and
+   meshes, and collision shapes are built from those meshes. Replacing them
+   needs a mesh-only loading path whose collision output is compared with the
+   current one on every track, as was done for surface materials.
 5. Continue removing client-only interfaces still retained by simulation code.
+   `tools/report_unused_functions.py` lists functions the linker discards as
+   unreferenced. Candidates are removed only when the build still succeeds and
+   no other reference to their name remains, which also protects code that
+   only other platforms or optional dependencies compile.
 6. Add a stable server extension API only after compatibility tests cover deterministic simulation and protocol behavior.
+   Not started. The compatibility test covers the lobby and game flow, but not
+   deterministic simulation; capture the flag, soccer, and WAN servers also
+   still need a client that can play them.
 
 ## Non-goals for the first milestone
 

@@ -637,7 +637,6 @@ namespace UserConfigParams
             PARAM_DEFAULT(  BoolUserConfigParam(false, "prev_fullscreen",
                             &m_video_group) );
 
-
     PARAM_PREFIX BoolUserConfigParam        m_remember_window_location
             PARAM_DEFAULT(  BoolUserConfigParam(false, "remember_window_location",
                             &m_video_group) );
@@ -1342,7 +1341,6 @@ namespace UserConfigParams
             PARAM_DEFAULT(  BoolUserConfigParam(false, "always_show_login_screen",
           "Always show the login screen even if last player's session was saved."));
 
-
     // ---- Addon server related entries
     PARAM_PREFIX GroupUserConfigParam       m_addon_group
             PARAM_DEFAULT( GroupUserConfigParam("AddonServer",
@@ -1423,15 +1421,12 @@ namespace UserConfigParams
 
     /** Returns true if the user want additional messages for memory usage. */
     bool   logMemory();
-    /** Returns true if the user want additional messages related to GUI. */
-    bool   logGUI   ();
     /** Returns true if the user want additional messages related to addons. */
     bool   logAddons();
     /** Returns true if the user want additional debug info for flyables */
     bool   logFlyable();
     /** Returns true if the user want additional messages for general items. */
     bool   logMisc  ();
-
 
 }
 #undef PARAM_PREFIX
@@ -1466,7 +1461,6 @@ public:
     void  setWarning(irr::core::stringw& warning) { m_warning=warning; }
 
 };   // UserConfig
-
 
 extern UserConfig *user_config;
 

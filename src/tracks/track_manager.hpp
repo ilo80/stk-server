@@ -86,7 +86,6 @@ private:
 
     void updateAllGroups(const Track* track);
     void updateGroups(TrackGroupType type, const Track* track);
-    void removeTrackFromGroups(TrackGroupType type, const Track* track);
 
 public:
                 TrackManager();
@@ -94,28 +93,13 @@ public:
     static void removeTrackSearchDirs();
     static void addTrackSearchDir(const std::string &dir);
 
-    /** Adds a track to the special group of favorite tracks.
-    * We need to treat it specially, because the list of tracks in this group
-    * depends on the player-profile, not on the track data. */
-    void setFavoriteTrackStatus(FavoriteStatus *status);
-
-    void clearFavoriteTrackStatus();
-
     /** Returns a list of all track identifiers. */
     std::vector<std::string> getAllTrackIdentifiers();
 
     /** Load all .track files from all directories */
     void  loadTrackList();
-    void  removeTrack(const std::string &ident);
     bool  loadTrack(const std::string& dirname);
-    void  removeAllCachedData();
-    int   getNumberOfRaceTracks() const;
     Track* getTrack(const std::string& ident) const;
-    // ------------------------------------------------------------------------
-    /** Sets a list of track as being unavailable (e.g. in network mode the
-     *  track is not on all connected machines.
-     *  \param tracks List of tracks to mark as unavilable. */
-    void setUnavailableTracks(const std::vector<std::string> &tracks);
     // ------------------------------------------------------------------------
     /** \brief Returns a list of all directories that contain a track. */
     const std::vector<std::string>* getAllTrackDirs() const
@@ -142,8 +126,6 @@ public:
     /** Returns the track with a given index number.
      *  \param index The index number of the track. */
     Track* getTrack(unsigned int index) const { return m_tracks[index];}
-    // ------------------------------------------------------------------------
-    int getTrackIndexByIdent(const std::string& ident) const;
     // ------------------------------------------------------------------------
     /** Checks if a certain track is available.
      *  \param n Index of the track to check. */

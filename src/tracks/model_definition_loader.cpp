@@ -132,19 +132,6 @@ void ModelDefinitionLoader::clear()
 
 // ----------------------------------------------------------------------------
 
-scene::IMesh* ModelDefinitionLoader::getFirstMeshFor(const std::string& name)
-{
-    if (name.size() > 0)
-    {
-        const std::vector<ModelDefinition>& md = m_lod_groups[name];
-        if (!md.empty())
-            return irr_driver->getMesh(md[0].m_model_file);
-    }
-    return NULL;
-}   // getFirstMeshFor
-
-// ----------------------------------------------------------------------------
-
 void ModelDefinitionLoader::cleanLibraryNodesAfterLoad()
 {
     for (std::map<std::string, XMLNode*>::iterator it = m_library_nodes.begin();

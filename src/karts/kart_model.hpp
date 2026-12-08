@@ -90,7 +90,6 @@ struct SpeedWeightedObject
 };
 typedef std::vector<SpeedWeightedObject>    SpeedWeightedObjectList;
 
-
 // ============================================================================
 enum HeadlightType : int
 {
@@ -180,8 +179,6 @@ public:
     // ------------------------------------------------------------------------
     /** Sets the mesh for this headlight object. */
     void setModel(scene::IMesh *mesh) { m_model = mesh; }
-    // ------------------------------------------------------------------------
-    void setLight(scene::ISceneNode* parent);
     // ------------------------------------------------------------------------
     void setLightNode(scene::ISceneNode* node) { m_node = node; }
     // ------------------------------------------------------------------------
@@ -510,9 +507,6 @@ public:
     bool supportColorization() const         { return m_support_colorization; }
     // ------------------------------------------------------------------------
     void toggleHeadlights(bool on);
-    // ------------------------------------------------------------------------
-    const core::matrix4&
-                      getInverseBoneMatrix(const std::string& bone_name) const;
     // ------------------------------------------------------------------------
     const std::string& getExhaustXML() const          { return m_exhaust_xml; }
     // ------------------------------------------------------------------------

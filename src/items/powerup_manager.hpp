@@ -165,7 +165,6 @@ public:
                  ~PowerupManager  ();
     void          loadPowerupsModels ();
     void          loadWeights(const XMLNode *node, const std::string &category);
-    void          unloadPowerups  ();
     void          computeWeightsForRace(int num_karts);
     void          loadPowerup     (PowerupType type, const XMLNode &node);
     PowerupManager::PowerupType

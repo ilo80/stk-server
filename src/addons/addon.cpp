@@ -111,123 +111,10 @@ Addon::Addon(const XMLNode &xml)
 };   // Addon(const XML&)
 
 // ----------------------------------------------------------------------------
-/** Copies the installation data (like description, revision, icon) from the
- *  downloaded online list to this entry.
-*/
-void Addon::copyInstallData(const Addon &addon)
-{
-    m_description   = addon.m_description;
-    m_dir_name      = addon.m_dir_name;
-    m_revision      = addon.m_revision;
-    m_zip_file      = addon.m_zip_file;
-    m_icon_url      = addon.m_icon_url;
-    m_icon_basename = addon.m_icon_basename;
-    m_icon_revision = addon.m_revision;
-    m_designer      = addon.m_designer;
-    m_status        = addon.m_status;
-    m_date          = addon.m_date;
-    m_min_include_ver=addon.m_min_include_ver;
-    m_max_include_ver=addon.m_max_include_ver;
-    m_rating        = addon.m_rating;
-    // Support if the type of an addon changes, e.g. this ie necessary
-    // when we introduce 'arena' as type (formerly arenas had type 'track').
-    m_type          = addon.m_type;
-}   // copyInstallData
 
 // ----------------------------------------------------------------------------
-/** Writes information about an installed addon (it is only called for
- *  installed addons).
- *  \param out_stream Output stream to write to.
- */
-void Addon::writeXML(std::ofstream *out_stream)
-{
-    // We write m_dir_name as 'id' to stay backwards compatible
-    (*out_stream) << "  <"                       << m_type
-                  << " name=\""
-                  << StringUtils::xmlEncode(m_name)
-                  << "\" id=\""                  << m_dir_name
-                  << "\" designer=\""
-                  << StringUtils::xmlEncode(m_designer)
-                  << "\" status=\""              << m_status
-                  << "\" date=\""                << m_date
-                  << "\" installed=\""
-                  << (m_installed ? "true" : "false" )
-                  << "\" installed-revision=\""  << m_installed_revision
-                  << "\" size=\""                << m_size
-                  << "\" icon-revision=\""       << m_icon_revision
-                  << "\" icon-name=\"" << m_icon_basename
-                  << "\"/>\n";
-}   // writeXML
 
 // ----------------------------------------------------------------------------
-std::string Addon::getDateAsString() const
-{
-    return StkTime::toString(m_date);
-}   // getDateAsString
-
-// ----------------------------------------------------------------------------
-bool Addon::testIncluded(const std::string &min_ver, const std::string &max_ver)
-{
-    if (min_ver.length() == 0 || max_ver.length() == 0)
-        return false;
-
-    int current_version = StringUtils::versionToInt(STK_VERSION);
-    int min_version = StringUtils::versionToInt(min_ver);
-    int max_version = StringUtils::versionToInt(max_ver);
-
-    return (min_version <= current_version && max_version >= current_version);
-}
-
-// ----------------------------------------------------------------------------
-/**
- * \brief Filter the add-on with a list of words.
- * \param words A list of words separated by ' '.
- * \return true if the add-on contains one of the words, otherwise false.
- */
-bool Addon::filterByWords(const core::stringw words) const
-{
-    if (words == NULL || words.empty())
-        return true;
-
-    std::vector<core::stringw> list = StringUtils::split(words, ' ', false);
-
-    for (unsigned int i = 0; i < list.size(); i++)
-    {
-        list[i].make_lower();
-        
-        core::stringw name = core::stringw(m_name).make_lower();
-        if (name.find(list[i].c_str()) != -1)
-        {
-            return true;
-        }
-        
-        core::stringw designer = core::stringw(m_designer).make_lower();
-        if (designer.find(list[i].c_str()) != -1)
-        {
-            return true;
-        }
-        
-        core::stringw description = core::stringw(m_description).make_lower();
-        if (description.find(list[i].c_str()) != -1)
-        {
-            return true;
-        }
-    }
-    
-    return false;
-} // filterByWords
-
-// ----------------------------------------------------------------------------
-/** Deletes the icon file of this addon, and marks it to be re-downloaded (next
- *  time AddonsManager::downloadIcons() is called.
- */
-void Addon::deleteInvalidIconFile()
-{
-    m_icon_ready = false;
-    std::string icon = file_manager->getAddonsFile("icons/"+m_icon_basename);
-    file_manager->removeFile(icon);
-    m_installed = false;
-}   // redownloadIcon
 
 // ----------------------------------------------------------------------------
 /** A static function that checks if the given ID is an addon. This is
@@ -239,8 +126,3 @@ bool Addon::isAddon(const std::string &directory)
 }   // isAddon
 
 // ----------------------------------------------------------------------------
-/** Returns the directory in which this addon is installed. */
-std::string Addon::getDataDir() const
-{
-    return file_manager->getAddonsFile(getTypeDirectory()+m_dir_name);
-}   // getDataDir

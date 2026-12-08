@@ -87,7 +87,6 @@ MusicInformation::MusicInformation(const XMLNode *root,
     m_faster_time       = 1.5f;
     m_gain              = 1.0f;
 
-
     // Otherwise read config file
     // --------------------------
     std::string title_raw;
@@ -141,29 +140,6 @@ void MusicInformation::addMusicToTracks()
         if(track) track->addMusic(this);
     }
 }   // addMusicToTracks
-
-//-----------------------------------------------------------------------------
-/** Return false if it should not be started, done in sfx thread.
- */
-bool MusicInformation::preStart()
-{
-    MusicInformation* old_mi = music_manager->m_current_music.load();
-    // If this music is already playing, ignore this call.
-    if (isPlaying() ||
-        (old_mi != NULL && old_mi == this && old_mi->isPlaying()))
-    {
-        return false;
-    }
-    // It is possible here that startMusic() will be called without first
-    // calling stopMusic(). This would cause a memory leak by overwriting
-    // m_current_music without first releasing its resources. Guard against
-    // this here by making sure that stopMusic() is called before starting
-    // new music.
-    if (old_mi)
-        old_mi->stopMusic();
-    music_manager->m_current_music.store(this);
-    return true;
-}   // preStart
 
 //-----------------------------------------------------------------------------
 /** Starts the music.
@@ -331,16 +307,6 @@ void MusicInformation::resumeMusic()
     if (m_normal_music != NULL) m_normal_music->resumeMusic();
     if (m_fast_music   != NULL) m_fast_music->resumeMusic();
 }   // resumeMusic
-
-//-----------------------------------------------------------------------------
-void MusicInformation::setDefaultVolume()
-{
-    m_temporary_volume = m_gain;
-    if (m_normal_music && m_normal_music->isPlaying())
-        m_normal_music->setVolume(m_gain);
-    if (m_fast_music && m_fast_music->isPlaying())
-        m_fast_music->setVolume(m_gain);
-} // setVolume
 
 //-----------------------------------------------------------------------------
 /** Overwrites the current volume with a temporary value (used e.g. to fade

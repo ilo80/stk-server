@@ -29,7 +29,6 @@ namespace irr
 }
 using namespace irr;
 
-
 namespace irr
 {
     namespace scene
@@ -67,8 +66,6 @@ public:
 
     //! Returns the relative transformation of the scene node.
     virtual core::matrix4 getRelativeTransformation() const { return RelativeTransformationMatrix; }
-
-    void setCamera(scene::ICameraSceneNode* camera);
 
     virtual void OnRegisterSceneNode();
     virtual void render();
